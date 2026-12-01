@@ -1,0 +1,17 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Foody" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/foody_accent</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondaryContainer">@color/foody_tint</item>
+        <item name="colorOnSecondaryContainer">@color/foody_accent</item>
+        <item name="colorSurface">@color/foody_surface</item>
+        <item name="colorOnSurface">@color/foody_ink</item>
+        <item name="colorOnSurfaceVariant">@color/foody_muted</item>
+        <item name="colorOutline">@color/foody_muted</item>
+        <item name="android:windowBackground">@color/foody_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.Foody" parent="Base.Theme.Foody" />
+</resources>

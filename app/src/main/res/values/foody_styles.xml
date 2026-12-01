@@ -1,0 +1,32 @@
+<resources>
+    <color name="foody_background">#FFF8F1</color>
+    <color name="foody_surface">#FFFFFF</color>
+    <color name="foody_ink">#28201D</color>
+    <color name="foody_muted">#67564E</color>
+    <color name="foody_accent">#A43D26</color>
+    <color name="foody_tint">#F7DCD0</color>
+    <color name="foody_line">#E9DAD0</color>
+
+    <style name="FoodyHeading">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textColor">@color/foody_ink</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="FoodyBody">
+        <item name="android:textColor">@color/foody_muted</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="FoodySection">
+        <item name="android:textColor">@color/foody_ink</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="FoodyInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/foody_surface</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+    </style>
+</resources>
