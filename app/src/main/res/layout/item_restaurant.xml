@@ -3,61 +3,72 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
+    android:layout_marginBottom="12dp"
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="@color/foody_surface"
-    app:cardCornerRadius="18dp"
+    app:cardCornerRadius="22dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/foody_line"
     app:strokeWidth="1dp">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="85dp"
-        android:gravity="center_vertical"
-        android:padding="10dp">
-        <TextView
-            android:id="@+id/rowIcon"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:background="@drawable/category_background"
-            android:gravity="center"
-            android:importantForAccessibility="no"
-            android:textSize="27sp" />
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/rowMedia"
+            android:layout_width="match_parent"
+            android:layout_height="184dp"
+            android:background="@color/foody_tint">
+            <ImageView
+                android:id="@+id/rowPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+            <TextView
+                android:id="@+id/rowNoPhoto"
+                style="@style/FoodyMeta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/no_photo"
+                android:visibility="gone" />
+        </FrameLayout>
+
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-            <TextView
-                android:id="@+id/rowCategory"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="13dp">
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/foody_accent"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-            <TextView
-                android:id="@+id/rowName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/foody_ink"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:gravity="top">
+                <TextView
+                    android:id="@+id/rowName"
+                    style="@style/FoodyCardTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+                <TextView
+                    android:id="@+id/rowScore"
+                    style="@style/FoodyScore"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:gravity="end"
+                    android:maxWidth="116dp" />
+            </LinearLayout>
             <TextView
                 android:id="@+id/rowAddress"
-                style="@style/FoodyBody"
+                style="@style/FoodyMeta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="13sp" />
+                android:layout_marginTop="6dp" />
         </LinearLayout>
-        <TextView
-            android:id="@+id/rowFavorite"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingEnd="7dp"
-            android:textColor="@color/foody_accent"
-            android:textSize="20sp" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

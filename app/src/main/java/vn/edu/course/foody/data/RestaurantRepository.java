@@ -23,7 +23,7 @@ public final class RestaurantRepository {
         this.disk = disk;
     }
 
-    public LiveData<List<Restaurant>> observeAll() {
+    public LiveData<List<RestaurantSummary>> observeAll() {
         return dao.observeAll();
     }
 

@@ -52,4 +52,32 @@
     <string name="close">Close</string>
     <string name="hero_caption">VIETNAMESE FOOD</string>
     <string name="hero_heading">Find your next\nfavorite spot</string>
+    <string name="search_example">Example: Phở Nhà Mộc</string>
+    <string name="filter_noodles">Noodles</string>
+    <string name="filter_cafe">Coffee</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="no_photo">No photo</string>
+    <string name="opening_hours">Opening hours</string>
+    <string name="unknown_hours">Not available</string>
+    <string name="no_rating">No rating yet</string>
+    <string name="rating_summary">★ %1$s (%2$d)</string>
+    <plurals name="rating_summary_description">
+        <item quantity="one">%1$s out of 5 stars, %2$d rating</item>
+        <item quantity="other">%1$s out of 5 stars, %2$d ratings</item>
+    </plurals>
+    <string name="review_score">★ %1$d/5</string>
+    <string name="your_review">You</string>
+    <string name="review_question">How would you rate it?</string>
+    <plurals name="rating_choice">
+        <item quantity="one">%1$d star</item>
+        <item quantity="other">%1$d stars</item>
+    </plurals>
+    <string name="review_example">Example: What was your favorite dish?</string>
+    <string name="review_photos">Review photos</string>
+    <string name="add_photo">Add photos</string>
+    <string name="remove_photo">Remove photo %1$d</string>
+    <string name="photo_number">Review photo %1$d</string>
+    <string name="photo_unavailable">This photo is unavailable.</string>
+    <string name="photo_limit">Add up to %1$d photos.</string>
+    <string name="return_to_detail">Back to restaurant</string>
 </resources>

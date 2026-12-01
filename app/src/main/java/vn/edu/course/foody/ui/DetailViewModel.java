@@ -10,25 +10,19 @@ import androidx.lifecycle.SavedStateHandle;
 import vn.edu.course.foody.FoodyApplication;
 import vn.edu.course.foody.data.RestaurantDetails;
 import vn.edu.course.foody.data.RestaurantRepository;
-import vn.edu.course.foody.data.Review;
 
 public final class DetailViewModel extends AndroidViewModel {
-    enum Notice { NONE, FAILED, REVIEW_SAVED }
-
     static final class State {
         final boolean loading;
         final RestaurantDetails details;
-        final boolean reviewing;
         final boolean toggling;
-        final Notice notice;
+        final boolean saveFailed;
 
-        State(boolean loading, RestaurantDetails details, boolean reviewing, boolean toggling,
-              Notice notice) {
+        State(boolean loading, RestaurantDetails details, boolean toggling, boolean saveFailed) {
             this.loading = loading;
             this.details = details;
-            this.reviewing = reviewing;
             this.toggling = toggling;
-            this.notice = notice;
+            this.saveFailed = saveFailed;
         }
     }
 
@@ -37,9 +31,8 @@ public final class DetailViewModel extends AndroidViewModel {
     private final MediatorLiveData<State> state = new MediatorLiveData<>();
     private boolean loading = true;
     private RestaurantDetails details;
-    private boolean reviewing;
     private boolean toggling;
-    private Notice notice = Notice.NONE;
+    private boolean saveFailed;
 
     public DetailViewModel(@NonNull Application application, SavedStateHandle saved) {
         super(application);
@@ -64,30 +57,17 @@ public final class DetailViewModel extends AndroidViewModel {
         publish();
         repository.toggleFavorite(restaurantId, success -> {
             toggling = false;
-            if (!success) notice = Notice.FAILED;
+            saveFailed = !success;
             publish();
         });
     }
 
-    boolean addReview(int rating, String comment) {
-        if (rating < 1 || rating > 5) return false;
-        if (details == null || reviewing) return true;
-        reviewing = true;
-        publish();
-        repository.addReview(new Review(0, restaurantId, rating, comment.trim()), success -> {
-            reviewing = false;
-            notice = success ? Notice.REVIEW_SAVED : Notice.FAILED;
-            publish();
-        });
-        return true;
-    }
-
-    void clearNotice() {
-        notice = Notice.NONE;
+    void clearFailure() {
+        saveFailed = false;
         publish();
     }
 
     private void publish() {
-        state.setValue(new State(loading, details, reviewing, toggling, notice));
+        state.setValue(new State(loading, details, toggling, saveFailed));
     }
 }

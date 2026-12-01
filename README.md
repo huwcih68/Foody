@@ -4,11 +4,11 @@ Foody là đồ án Food Review cho buổi 4, **App architecture and local data*
 
 ## Chức năng
 
-- Hiển thị danh sách quán bằng RecyclerView, ListAdapter và DiffUtil. Tìm theo tên hoặc địa chỉ, kể cả khi gõ tiếng Việt không dấu.
-- Xem chi tiết quán, số điện thoại, thực đơn và đánh giá. Nút gọi mở bàn phím gọi điện của Android.
+- Duyệt thẻ ảnh món ăn, tìm theo tên hoặc địa chỉ (kể cả tiếng Việt không dấu) và lọc theo loại món.
+- Xem chi tiết quán, điểm sao, địa chỉ, giờ mở cửa, thực đơn và nhận xét. Nút Gọi điện mở trình gọi điện của Android.
 - Thêm quán với tên, địa chỉ, loại hình và số điện thoại tùy chọn. Danh sách tự cập nhật sau khi Room ghi dữ liệu.
-- Lưu quán yêu thích và lọc theo danh sách đã lưu. Chấm điểm từ 1 đến 5 sao, kèm nhận xét tùy chọn.
-- Đổi ngôn ngữ Việt hoặc Anh và chọn thứ tự hiển thị trong Cài đặt. Dữ liệu do người dùng nhập được giữ nguyên theo ngôn ngữ gốc.
+- Lưu quán yêu thích và lọc theo danh sách đã lưu. Viết đánh giá từ 1 đến 5 sao, kèm nhận xét và tối đa bốn ảnh từ trình chọn ảnh Android.
+- Bản cài mới mở bằng tiếng Việt. Có thể đổi ngôn ngữ và thứ tự hiển thị trong Cài đặt.
 
 ## Cách chạy
 
@@ -25,17 +25,17 @@ Fragment ← LiveData  ← ViewModel  ← truy vấn Room
 
 - `FoodyApplication` khởi tạo một cơ sở dữ liệu `foody.db`, một repository và một executor cho thao tác ghi.
 - `RestaurantDao` trả về LiveData cho danh sách và chi tiết. Chi tiết lấy các món ăn và đánh giá liên quan theo khóa ngoại trong một truy vấn giao dịch Room.
-- Các Fragment quan sát LiveData bằng `getViewLifecycleOwner()`. Android lưu nội dung các trường nhập theo ID của view khi tạo lại màn hình. `SavedStateHandle` giữ từ khóa và bộ lọc danh sách.
+- Các Fragment quan sát LiveData theo vòng đời của giao diện. `SavedStateHandle` giữ từ khóa, bộ lọc và bản nháp đánh giá khi tạo lại màn hình.
 - `FoodyPreferences` dùng SharedPreferences để lưu thứ tự sắp xếp. Jetpack Navigation điều hướng giữa danh sách, chi tiết và biểu mẫu.
-- Room xuất lược đồ phiên bản 1 trong `app/schemas/`.
+- Room lưu lược đồ trong `app/schemas/` và nâng cấp từ phiên bản 1 lên 2 để lưu tên người nhận xét mẫu và ảnh đánh giá.
 
 ## Kịch bản demo
 
 1. Mở quán **Phở Nhà Mộc**, kiểm tra thực đơn rồi bấm **Gọi điện** để mở ứng dụng gọi. Các quán và số điện thoại mẫu chỉ minh họa.
-2. Bấm **Thêm**, nhập tên và địa chỉ, rồi xoay thiết bị. Kiểm tra nội dung các trường và loại hình, sau đó bấm **Lưu quán**.
+2. Bấm **Thêm quán**, nhập tên và địa chỉ, rồi xoay thiết bị. Kiểm tra nội dung các trường và loại hình, sau đó bấm **Lưu quán**.
 3. Kiểm tra quán mới xuất hiện trong danh sách. Đóng và mở lại ứng dụng để kiểm tra dữ liệu vẫn còn.
-4. Mở một quán, lưu vào mục yêu thích và đăng đánh giá. Quay lại danh sách, chọn **Đã lưu** rồi tìm theo tên.
+4. Lọc theo loại món rồi mở một quán. Bấm **Viết đánh giá**, chọn sao, thêm ảnh rồi gửi. Khi quay lại chi tiết, kiểm tra nhận xét mới và điểm sao. Sau khi lưu quán, có thể tìm lại bằng bộ lọc **Đã lưu**.
 5. Vào **Cài đặt** để chuyển giữa **Tiếng Việt** và **English**, hoặc đổi thứ tự hiển thị.
 6. Dùng **App Inspection → Database Inspector** trong Android Studio để xem các bảng `restaurants`, `dishes` và `reviews` khi chạy bản debug.
 
-Ảnh bìa trong `app/src/main/res/drawable-nodpi/foody_hero.png` được tạo bằng ImageGen với mô tả ảnh ẩm thực chân thực của một tô phở bò Việt Nam, có rau thơm, ớt và chanh trên bàn gỗ với ánh sáng ấm.
+Nguồn ảnh món ăn và quy ước giao diện được ghi trong [DESIGN.md](DESIGN.md).

@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/foody_background"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="18dp">
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            app:srcCompat="@drawable/ic_foody_arrow" />
+        <TextView
+            style="@style/FoodyCardTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:accessibilityHeading="true"
+            android:text="@string/write_review" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <ScrollView
+            android:id="@+id/reviewScroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scrollbars="none">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="22dp">
+
+                <LinearLayout
+                    android:id="@+id/reviewVenue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/foody_card_background"
+                    android:gravity="center_vertical"
+                    android:padding="14dp">
+                    <ImageView
+                        android:id="@+id/reviewVenuePhoto"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/foody_thumbnail_background"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:id="@+id/reviewVenueName"
+                            style="@style/FoodyCardTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+                        <TextView
+                            android:id="@+id/reviewVenueAddress"
+                            style="@style/FoodyMeta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    style="@style/FoodySection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:accessibilityHeading="true"
+                    android:text="@string/review_question" />
+                <LinearLayout
+                    android:id="@+id/rating"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:layoutDirection="ltr"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    style="@style/FoodyLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="8dp"
+                    android:labelFor="@+id/reviewComment"
+                    android:text="@string/comment" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/reviewCommentLayout"
+                    style="@style/FoodyInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:hintEnabled="false">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@id/reviewComment"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="126dp"
+                        android:gravity="top|start"
+                        android:textSize="16sp"
+                        android:textColorHint="@color/foody_muted"
+                        android:hint="@string/review_example"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:maxLength="500"
+                        android:saveEnabled="false" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    style="@style/FoodyCardTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:accessibilityHeading="true"
+                    android:text="@string/review_photos" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/addReviewPhoto"
+                    style="@style/FoodySecondaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/add_photo"
+                    app:icon="@drawable/ic_foody_photo"
+                    app:iconTint="@color/foody_accent" />
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/reviewPhotos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="8dp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <ScrollView
+            android:id="@+id/reviewSuccess"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="18dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/foody_card_background"
+                android:orientation="vertical"
+                android:padding="18dp">
+                <ImageView
+                    android:id="@+id/reviewCheck"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/foody_success_background"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerInside"
+                    app:srcCompat="@drawable/ic_foody_check" />
+                <TextView
+                    android:id="@+id/reviewSavedMessage"
+                    style="@style/FoodySection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:accessibilityHeading="true"
+                    android:accessibilityLiveRegion="polite"
+                    android:text="@string/review_saved" />
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/foody_line" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/sendReview"
+        style="@style/FoodyPrimaryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="18dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="10dp"
+        android:enabled="false"
+        android:text="@string/send_review" />
+</LinearLayout>

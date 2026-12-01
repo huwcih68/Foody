@@ -3,28 +3,37 @@ package vn.edu.course.foody.ui;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
+import androidx.core.view.OneShotPreDrawListener;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
+import androidx.navigation.fragment.FragmentNavigator;
 import androidx.navigation.fragment.NavHostFragment;
-import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
 import vn.edu.course.foody.R;
+import vn.edu.course.foody.data.RestaurantSummary;
 
 public final class BrowseFragment extends Fragment {
+    private boolean entered;
+
     public BrowseFragment() {
         super(R.layout.fragment_browse);
     }
@@ -36,18 +45,37 @@ public final class BrowseFragment extends Fragment {
         RecyclerView list = view.findViewById(R.id.restaurantList);
         View loading = view.findViewById(R.id.loading);
         View empty = view.findViewById(R.id.empty);
+        View results = view.findViewById(R.id.resultsPanel);
         View settings = view.findViewById(R.id.settings);
+        View add = view.findViewById(R.id.openForm);
+        View clear = view.findViewById(R.id.clearFilters);
         EditText search = view.findViewById(R.id.search);
         ChipGroup filters = view.findViewById(R.id.filters);
+        HorizontalScrollView filterScroll = view.findViewById(R.id.filterScroll);
+        boolean returning = entered && FoodyMotion.enabled(view.getContext());
+        if (returning) postponeEnterTransition(400, TimeUnit.MILLISECONDS);
+        boolean[] waitingForReturn = {returning};
 
-        RestaurantAdapter items = new RestaurantAdapter(restaurant -> {
+        RestaurantAdapter items = new RestaurantAdapter((restaurant, photo) -> {
+            if (navigation.getCurrentDestination() == null
+                    || navigation.getCurrentDestination().getId() != R.id.browseFragment) return;
+            WindowInsetsControllerCompat controller = ViewCompat.getWindowInsetsController(view);
+            if (controller != null) controller.hide(WindowInsetsCompat.Type.ime());
             Bundle arguments = new Bundle();
             arguments.putLong("restaurantId", restaurant.id);
-            navigation.navigate(R.id.openDetail, arguments);
+            if (photo.getVisibility() == View.VISIBLE && FoodyMotion.enabled(view.getContext())) {
+                String transitionName = RestaurantPresentation.nameForTransition(restaurant.id);
+                arguments.putBoolean("sharedPhoto", true);
+                FragmentNavigator.Extras extras = new FragmentNavigator.Extras.Builder()
+                        .addSharedElement(photo, transitionName).build();
+                navigation.navigate(R.id.openDetail, arguments, null, extras);
+            } else {
+                navigation.navigate(R.id.openDetail, arguments);
+            }
         });
-        HeroAdapter hero = new HeroAdapter();
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
-        list.setAdapter(new ConcatAdapter(hero, items));
+        list.setItemAnimator(null);
+        list.setAdapter(items);
 
         search.setText(model.query());
         search.addTextChangedListener(new TextWatcher() {
@@ -57,18 +85,74 @@ public final class BrowseFragment extends Fragment {
             }
             @Override public void afterTextChanged(Editable editable) {}
         });
-        filters.check(model.favoritesOnly() ? R.id.filterFavorites : R.id.filterAll);
-        filters.setOnCheckedStateChangeListener((group, checked) ->
-                model.setFavoritesOnly(checked.contains(R.id.filterFavorites)));
+        filters.check(model.filter().chipId);
+        filterScroll.post(() -> {
+            View selected = filters.findViewById(model.filter().chipId);
+            if (selected != null && selected.getRight() > filterScroll.getWidth()) {
+                filterScroll.scrollTo(selected.getRight() - filterScroll.getWidth(), 0);
+            }
+        });
+        filters.setOnCheckedStateChangeListener((group, checked) -> {
+            if (!checked.isEmpty()) model.setFilter(BrowseViewModel.Filter.fromChip(checked.get(0)));
+        });
 
-        view.findViewById(R.id.openForm).setOnClickListener(v -> navigation.navigate(R.id.openForm));
+        add.setOnClickListener(v -> navigation.navigate(R.id.openForm));
         settings.setOnClickListener(v -> showSettings(model));
+        clear.setOnClickListener(v -> {
+            model.clearFilters();
+            search.setText("");
+            filters.check(R.id.filterAll);
+            filterScroll.scrollTo(0, 0);
+        });
+        FoodyMotion.press(add);
+        FoodyMotion.press(settings);
+        FoodyMotion.press(clear);
+        for (int i = 0; i < filters.getChildCount(); i++) {
+            FoodyMotion.press(filters.getChildAt(i));
+        }
+
+        BrowseViewModel.Filter[] lastFilter = {model.filter()};
+        boolean[] pendingFilterFade = {false};
+        boolean[] keepNewFirstCardVisible = {false};
         model.state().observe(getViewLifecycleOwner(), state -> {
             loading.setVisibility(state.loading ? View.VISIBLE : View.GONE);
-            empty.setVisibility(!state.loading && state.items.isEmpty() ? View.VISIBLE : View.GONE);
-            hero.setVisible(!state.items.isEmpty()
-                    && model.query().trim().isEmpty() && !model.favoritesOnly());
-            items.submitList(state.items);
+            if (state.loading) return;
+            BrowseViewModel.Filter filter = model.filter();
+            pendingFilterFade[0] |= lastFilter[0] != filter;
+            lastFilter[0] = filter;
+            List<RestaurantSummary> previous = items.getCurrentList();
+            if (!previous.isEmpty() && !state.items.isEmpty() && !list.canScrollVertically(-1)) {
+                long firstId = state.items.get(0).restaurant.id;
+                // The layout manager otherwise keeps the old first card anchored below the insertion.
+                keepNewFirstCardVisible[0] |= previous.stream()
+                        .noneMatch(summary -> summary.restaurant.id == firstId);
+            }
+            items.submitList(state.items, () -> {
+                if (getView() != view) return;
+                empty.setVisibility(state.items.isEmpty() ? View.VISIBLE : View.GONE);
+                if (!entered && !state.items.isEmpty()) {
+                    entered = true;
+                    items.setPlayEntry(true);
+                    OneShotPreDrawListener.add(list, () -> items.setPlayEntry(false));
+                }
+                if (waitingForReturn[0]) {
+                    waitingForReturn[0] = false;
+                    OneShotPreDrawListener.add(list, this::startPostponedEnterTransition);
+                }
+                if (!state.items.isEmpty() && (keepNewFirstCardVisible[0] || pendingFilterFade[0])) {
+                    list.scrollToPosition(0);
+                }
+                keepNewFirstCardVisible[0] = false;
+                if (!pendingFilterFade[0]) return;
+                pendingFilterFade[0] = false;
+                results.animate().cancel();
+                if (FoodyMotion.enabled(view.getContext())) {
+                    results.setAlpha(.36f);
+                    results.animate().alpha(1f).setDuration(190).start();
+                } else {
+                    results.setAlpha(1f);
+                }
+            });
         });
     }
 
@@ -113,27 +197,4 @@ public final class BrowseFragment extends Fragment {
                 .show();
     }
 
-    private static final class HeroAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-        private boolean visible;
-
-        void setVisible(boolean visible) {
-            if (this.visible == visible) return;
-            this.visible = visible;
-            if (visible) notifyItemInserted(0);
-            else notifyItemRemoved(0);
-        }
-
-        @NonNull @Override
-        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
-            View view = LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.browse_hero, parent, false);
-            return new RecyclerView.ViewHolder(view) {};
-        }
-
-        @Override public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {}
-
-        @Override public int getItemCount() {
-            return visible ? 1 : 0;
-        }
-    }
 }

@@ -19,11 +19,12 @@ public final class FoodyApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        preferences = new FoodyPreferences(this);
         FoodyDatabase database = Room.databaseBuilder(this, FoodyDatabase.class, "foody.db")
+                .addMigrations(FoodyDatabase.MIGRATION_1_2)
                 .addCallback(FoodyDatabase.SAMPLE_DATA)
                 .build();
         repository = new RestaurantRepository(database.restaurantDao(), disk);
-        preferences = new FoodyPreferences(this);
     }
 
     public RestaurantRepository repository() {
@@ -32,5 +33,9 @@ public final class FoodyApplication extends Application {
 
     public FoodyPreferences preferences() {
         return preferences;
+    }
+
+    boolean isNewInstall() {
+        return !getDatabasePath("foody.db").exists();
     }
 }

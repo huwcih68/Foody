@@ -10,8 +10,11 @@ import java.util.List;
 
 @Dao
 public interface RestaurantDao {
-    @Query("SELECT * FROM restaurants ORDER BY id DESC")
-    LiveData<List<Restaurant>> observeAll();
+    @Query("SELECT restaurants.*, COALESCE(AVG(reviews.rating), 0) AS ratingAverage, "
+            + "COUNT(reviews.id) AS ratingCount FROM restaurants "
+            + "LEFT JOIN reviews ON reviews.restaurantId = restaurants.id "
+            + "GROUP BY restaurants.id ORDER BY restaurants.id DESC")
+    LiveData<List<RestaurantSummary>> observeAll();
 
     @Transaction
     @Query("SELECT * FROM restaurants WHERE id = :id")

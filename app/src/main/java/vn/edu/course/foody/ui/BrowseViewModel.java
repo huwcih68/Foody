@@ -1,6 +1,7 @@
 package vn.edu.course.foody.ui;
 
 import android.app.Application;
+import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
@@ -15,15 +16,46 @@ import java.util.List;
 import java.util.Locale;
 
 import vn.edu.course.foody.FoodyApplication;
+import vn.edu.course.foody.R;
 import vn.edu.course.foody.data.FoodyPreferences;
 import vn.edu.course.foody.data.Restaurant;
+import vn.edu.course.foody.data.RestaurantSummary;
 
 public final class BrowseViewModel extends AndroidViewModel {
+    enum Filter {
+        ALL(R.id.filterAll, null),
+        NOODLES(R.id.filterNoodles, Cuisine.NOODLES),
+        RICE(R.id.filterRice, Cuisine.RICE),
+        CAFE(R.id.filterCafe, Cuisine.CAFE),
+        OTHER(R.id.filterOther, Cuisine.OTHER),
+        SAVED(R.id.filterFavorites, null);
+
+        @IdRes final int chipId;
+        final Cuisine cuisine;
+
+        Filter(@IdRes int chipId, Cuisine cuisine) {
+            this.chipId = chipId;
+            this.cuisine = cuisine;
+        }
+
+        static Filter fromChip(int chipId) {
+            for (Filter filter : values()) {
+                if (filter.chipId == chipId) return filter;
+            }
+            return ALL;
+        }
+
+        boolean includes(Restaurant restaurant) {
+            if (this == SAVED) return restaurant.favorite;
+            return cuisine == null || cuisine == Cuisine.fromKey(restaurant.category);
+        }
+    }
+
     static final class State {
         final boolean loading;
-        final List<Restaurant> items;
+        final List<RestaurantSummary> items;
 
-        State(boolean loading, List<Restaurant> items) {
+        State(boolean loading, List<RestaurantSummary> items) {
             this.loading = loading;
             this.items = Collections.unmodifiableList(items);
         }
@@ -33,7 +65,7 @@ public final class BrowseViewModel extends AndroidViewModel {
     private final FoodyPreferences preferences;
     private final MediatorLiveData<State> state =
             new MediatorLiveData<>(new State(true, Collections.emptyList()));
-    private List<Restaurant> restaurants;
+    private List<RestaurantSummary> restaurants;
 
     public BrowseViewModel(@NonNull Application application, SavedStateHandle saved) {
         super(application);
@@ -55,8 +87,12 @@ public final class BrowseViewModel extends AndroidViewModel {
         return query == null ? "" : query;
     }
 
-    boolean favoritesOnly() {
-        return Boolean.TRUE.equals(saved.get("favorites"));
+    Filter filter() {
+        String name = saved.get("filter");
+        for (Filter filter : Filter.values()) {
+            if (filter.name().equals(name)) return filter;
+        }
+        return Boolean.TRUE.equals(saved.get("favorites")) ? Filter.SAVED : Filter.ALL;
     }
 
     boolean nameOrder() {
@@ -69,8 +105,15 @@ public final class BrowseViewModel extends AndroidViewModel {
         publish();
     }
 
-    void setFavoritesOnly(boolean enabled) {
-        saved.set("favorites", enabled);
+    void setFilter(Filter filter) {
+        if (filter == filter()) return;
+        saved.set("filter", filter.name());
+        publish();
+    }
+
+    void clearFilters() {
+        saved.set("query", "");
+        saved.set("filter", Filter.ALL.name());
         publish();
     }
 
@@ -82,14 +125,16 @@ public final class BrowseViewModel extends AndroidViewModel {
     private void publish() {
         if (restaurants == null) return;
         String needle = normalize(query().trim());
-        List<Restaurant> visible = new ArrayList<>();
-        for (Restaurant restaurant : restaurants) {
-            if (favoritesOnly() && !restaurant.favorite) continue;
+        Filter filter = filter();
+        List<RestaurantSummary> visible = new ArrayList<>();
+        for (RestaurantSummary summary : restaurants) {
+            Restaurant restaurant = summary.restaurant;
+            if (!filter.includes(restaurant)) continue;
             if (normalize(restaurant.name + " " + restaurant.address).contains(needle)) {
-                visible.add(restaurant);
+                visible.add(summary);
             }
         }
-        if (nameOrder()) visible.sort(Comparator.comparing(item -> normalize(item.name)));
+        if (nameOrder()) visible.sort(Comparator.comparing(item -> normalize(item.restaurant.name)));
         state.setValue(new State(false, visible));
     }
 

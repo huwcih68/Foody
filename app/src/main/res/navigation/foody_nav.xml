@@ -13,6 +13,13 @@
         android:name="vn.edu.course.foody.ui.DetailFragment"
         android:label="@string/restaurants">
         <argument android:name="restaurantId" app:argType="long" />
+        <argument android:name="sharedPhoto" app:argType="boolean" android:defaultValue="false" />
+        <action android:id="@+id/openReview" app:destination="@id/reviewFragment" />
+    </fragment>
+    <fragment android:id="@+id/reviewFragment"
+        android:name="vn.edu.course.foody.ui.ReviewFragment"
+        android:label="@string/write_review">
+        <argument android:name="restaurantId" app:argType="long" />
     </fragment>
     <fragment android:id="@+id/restaurantFormFragment"
         android:name="vn.edu.course.foody.ui.RestaurantFormFragment"

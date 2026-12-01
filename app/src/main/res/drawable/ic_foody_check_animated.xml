@@ -1,0 +1,4 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_foody_check">
+    <target android:name="checkPath" android:animation="@animator/foody_draw_check" />
+</animated-vector>

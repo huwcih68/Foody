@@ -4,22 +4,27 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.button.MaterialButton;
 
 import java.text.NumberFormat;
-import java.util.Locale;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import vn.edu.course.foody.R;
 import vn.edu.course.foody.data.Dish;
@@ -33,86 +38,147 @@ public final class DetailFragment extends Fragment {
     }
 
     @Override
+    public void onCreate(Bundle savedState) {
+        super.onCreate(savedState);
+        if (requireArguments().getBoolean("sharedPhoto") && FoodyMotion.enabled(requireContext())) {
+            setSharedElementEnterTransition(FoodyMotion.photoTransition());
+            setSharedElementReturnTransition(FoodyMotion.photoTransition());
+        }
+    }
+
+    @Override
     public void onViewCreated(@NonNull View view, Bundle savedState) {
         DetailViewModel model = new ViewModelProvider(this).get(DetailViewModel.class);
+        NavController navigation = NavHostFragment.findNavController(this);
         View loading = view.findViewById(R.id.loading);
         View missing = view.findViewById(R.id.detailMissing);
         View content = view.findViewById(R.id.detailScroll);
+        View action = view.findViewById(R.id.detailAction);
+        View back = view.findViewById(R.id.back);
+        ImageView photo = view.findViewById(R.id.detailPhoto);
+        ((View) photo.getParent()).setClipToOutline(true);
+        View noPhoto = view.findViewById(R.id.detailNoPhoto);
         TextView name = view.findViewById(R.id.detailName);
         TextView category = view.findViewById(R.id.detailCategory);
         TextView address = view.findViewById(R.id.detailAddress);
-        TextView phone = view.findViewById(R.id.detailPhone);
+        TextView hours = view.findViewById(R.id.detailHours);
+        TextView score = view.findViewById(R.id.detailScore);
         MaterialButton call = view.findViewById(R.id.call);
         MaterialButton favorite = view.findViewById(R.id.favorite);
-        MaterialButton post = view.findViewById(R.id.sendReview);
+        MaterialButton compose = view.findViewById(R.id.openReview);
         LinearLayout dishes = view.findViewById(R.id.dishes);
         LinearLayout reviews = view.findViewById(R.id.reviewList);
-        RatingBar rating = view.findViewById(R.id.rating);
-        EditText comment = view.findViewById(R.id.reviewComment);
+        boolean[] waitingForPhoto = {savedState == null && getSharedElementEnterTransition() != null};
+        if (waitingForPhoto[0]) postponeEnterTransition(400, TimeUnit.MILLISECONDS);
 
-        view.findViewById(R.id.back).setOnClickListener(v ->
-                NavHostFragment.findNavController(this).popBackStack());
+        back.setOnClickListener(v -> leaveDetail(navigation));
         favorite.setOnClickListener(v -> model.toggleFavorite());
-        post.setOnClickListener(v -> {
-            if (!model.addReview((int) rating.getRating(), comment.getText().toString())) {
-                Toast.makeText(requireContext(), R.string.choose_rating, Toast.LENGTH_SHORT).show();
-            }
+        compose.setOnClickListener(v -> {
+            if (navigation.getCurrentDestination() == null
+                    || navigation.getCurrentDestination().getId() != R.id.detailFragment) return;
+            Bundle arguments = new Bundle();
+            arguments.putLong("restaurantId", requireArguments().getLong("restaurantId"));
+            navigation.navigate(R.id.openReview, arguments);
         });
+        FoodyMotion.press(back);
+        FoodyMotion.press(call);
+        FoodyMotion.press(favorite);
+        FoodyMotion.press(compose);
+
+        RestaurantDetails[] rendered = {null};
         model.state().observe(getViewLifecycleOwner(), state -> {
             loading.setVisibility(state.loading ? View.VISIBLE : View.GONE);
             missing.setVisibility(!state.loading && state.details == null ? View.VISIBLE : View.GONE);
             content.setVisibility(state.details == null ? View.GONE : View.VISIBLE);
+            action.setVisibility(content.getVisibility());
+            if (!state.loading && waitingForPhoto[0]) {
+                waitingForPhoto[0] = false;
+                OneShotPreDrawListener.add(view, this::startPostponedEnterTransition);
+            }
             if (state.details == null) return;
 
             Restaurant item = state.details.restaurant;
-            name.setText(item.name);
-            category.setText(Cuisine.fromKey(item.category).label);
-            address.setText(item.address);
-            phone.setText(item.phone.isEmpty() ? getText(R.string.no_phone) : item.phone);
-            call.setEnabled(!item.phone.isEmpty());
-            call.setOnClickListener(v -> dial(item.phone));
+            if (rendered[0] != state.details) {
+                rendered[0] = state.details;
+                RestaurantPresentation.bindPhoto(photo, noPhoto, item.id);
+                RestaurantPresentation.bindHours(hours, item.id);
+                name.setText(item.name);
+                Cuisine cuisine = Cuisine.fromKey(item.category);
+                category.setText(cuisine == Cuisine.NOODLES ? R.string.filter_noodles : cuisine.label);
+                address.setText(item.address);
+                int stars = 0;
+                for (Review review : state.details.reviews) stars += review.rating;
+                int count = state.details.reviews.size();
+                RestaurantPresentation.bindScore(score, count == 0 ? 0 : (double) stars / count, count);
+                call.setVisibility(item.phone.isEmpty() ? View.GONE : View.VISIBLE);
+                call.setOnClickListener(v -> dial(item.phone));
+                renderDishes(dishes, state.details.dishes);
+                renderReviews(reviews, state.details.reviews);
+            }
             favorite.setEnabled(!state.toggling);
             favorite.setText(item.favorite ? R.string.remove_favorite : R.string.save_favorite);
-            post.setEnabled(!state.reviewing);
-            post.setText(state.reviewing ? R.string.saving : R.string.send_review);
-            renderRelated(dishes, reviews, state.details);
-
-            if (state.notice == DetailViewModel.Notice.REVIEW_SAVED) {
-                rating.setRating(0);
-                comment.setText("");
-                Toast.makeText(requireContext(), R.string.review_saved, Toast.LENGTH_SHORT).show();
-                model.clearNotice();
-            } else if (state.notice == DetailViewModel.Notice.FAILED) {
+            if (state.saveFailed) {
                 Toast.makeText(requireContext(), R.string.error_save, Toast.LENGTH_SHORT).show();
-                model.clearNotice();
+                model.clearFailure();
             }
         });
     }
 
-    private void renderRelated(LinearLayout dishes, LinearLayout reviews, RestaurantDetails details) {
-        dishes.removeAllViews();
-        reviews.removeAllViews();
-        NumberFormat money = NumberFormat.getIntegerInstance(
-                Locale.forLanguageTag("vi-VN"));
-        if (details.dishes.isEmpty()) addLine(dishes, getText(R.string.no_dishes));
-        for (Dish dish : details.dishes) {
-            addLine(dishes, dish.name + "  ·  " + getString(R.string.price, money.format(dish.price)));
-        }
-        if (details.reviews.isEmpty()) addLine(reviews, getText(R.string.no_reviews));
-        for (int i = details.reviews.size() - 1; i >= 0; i--) {
-            Review review = details.reviews.get(i);
-            String score = getString(R.string.stars, review.rating);
-            addLine(reviews, review.comment.isEmpty() ? score : score + "\n" + review.comment);
+    private void leaveDetail(NavController navigation) {
+        if (!FoodyMotion.enabled(requireContext())) setSharedElementReturnTransition(null);
+        navigation.popBackStack();
+    }
+
+    private void renderDishes(LinearLayout parent, List<Dish> dishes) {
+        parent.removeAllViews();
+        NumberFormat format = NumberFormat.getIntegerInstance(
+                getResources().getConfiguration().getLocales().get(0));
+        if (dishes.isEmpty()) parent.addView(body(getText(R.string.no_dishes)));
+        for (Dish dish : dishes) {
+            LinearLayout row = new LinearLayout(requireContext());
+            int gap = Math.round(4 * getResources().getDisplayMetrics().density);
+            row.setPadding(0, gap, 0, gap);
+            TextView dishName = body(dish.name);
+            TextView price = body(getString(R.string.price, format.format(dish.price)));
+            price.setTextAppearance(R.style.FoodyLabel);
+            LinearLayout.LayoutParams nameSize = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+            nameSize.setMarginEnd(gap * 2);
+            row.addView(dishName, nameSize);
+            row.addView(price);
+            parent.addView(row);
         }
     }
 
-    private void addLine(LinearLayout parent, CharSequence text) {
-        TextView line = new TextView(requireContext());
-        line.setTextAppearance(R.style.FoodyBody);
-        line.setText(text);
-        int vertical = Math.round(6 * getResources().getDisplayMetrics().density);
-        line.setPadding(0, vertical, 0, vertical);
-        parent.addView(line);
+    private void renderReviews(LinearLayout parent, List<Review> reviews) {
+        parent.removeAllViews();
+        if (reviews.isEmpty()) {
+            parent.addView(body(getText(R.string.no_reviews)));
+            return;
+        }
+        List<Review> newestFirst = new ArrayList<>(reviews);
+        newestFirst.sort(Comparator.comparingLong((Review review) -> review.id).reversed());
+        LayoutInflater inflater = getLayoutInflater();
+        for (Review review : newestFirst) {
+            View row = inflater.inflate(R.layout.item_review, parent, false);
+            TextView author = row.findViewById(R.id.reviewAuthor);
+            TextView score = row.findViewById(R.id.reviewScore);
+            TextView comment = row.findViewById(R.id.reviewText);
+            author.setText(review.author.isEmpty() ? getText(R.string.your_review) : review.author);
+            score.setText(getString(R.string.review_score, review.rating));
+            score.setContentDescription(getString(R.string.stars, review.rating));
+            comment.setText(review.comment);
+            comment.setVisibility(review.comment.isEmpty() ? View.GONE : View.VISIBLE);
+            ReviewPhotos.show(row.findViewById(R.id.publishedPhotos), ReviewPhotos.parse(review.photos), null);
+            parent.addView(row);
+        }
+    }
+
+    private TextView body(CharSequence text) {
+        TextView view = new TextView(requireContext());
+        view.setTextAppearance(R.style.FoodyBody);
+        view.setText(text);
+        return view;
     }
 
     private void dial(String phone) {

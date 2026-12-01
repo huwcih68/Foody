@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Foody</string>
-    <string name="search">Tìm tên quán hoặc địa chỉ</string>
+    <string name="search">Tìm quán hoặc địa chỉ</string>
     <string name="settings">Cài đặt</string>
     <string name="all">Tất cả</string>
     <string name="favorites">Đã lưu</string>
@@ -32,8 +32,8 @@
     <string name="menu">Thực đơn</string>
     <string name="no_dishes">Quán chưa có món ăn trong thực đơn.</string>
     <string name="price">%1$s ₫</string>
-    <string name="reviews">Đánh giá</string>
-    <string name="no_reviews">Chưa có đánh giá.</string>
+    <string name="reviews">Nhận xét</string>
+    <string name="no_reviews">Chưa có nhận xét.</string>
     <string name="write_review">Viết đánh giá</string>
     <string name="rating">Điểm đánh giá</string>
     <string name="comment">Nhận xét (không bắt buộc)</string>
@@ -52,4 +52,30 @@
     <string name="close">Đóng</string>
     <string name="hero_caption">ẨM THỰC VIỆT</string>
     <string name="hero_heading">Tìm quán ngon\ncho hôm nay</string>
+    <string name="search_example">Ví dụ: Phở Nhà Mộc</string>
+    <string name="filter_noodles">Món nước</string>
+    <string name="filter_cafe">Cà phê</string>
+    <string name="clear_filters">Xóa bộ lọc</string>
+    <string name="no_photo">Chưa có ảnh</string>
+    <string name="opening_hours">Giờ mở cửa</string>
+    <string name="unknown_hours">Chưa cập nhật</string>
+    <string name="no_rating">Chưa có điểm</string>
+    <string name="rating_summary">★ %1$s (%2$d)</string>
+    <plurals name="rating_summary_description">
+        <item quantity="other">%1$s trên 5 sao, %2$d lượt đánh giá</item>
+    </plurals>
+    <string name="review_score">★ %1$d/5</string>
+    <string name="your_review">Bạn</string>
+    <string name="review_question">Bạn chấm mấy sao?</string>
+    <plurals name="rating_choice">
+        <item quantity="other">%1$d sao</item>
+    </plurals>
+    <string name="review_example">Ví dụ: Bạn thích món nào nhất?</string>
+    <string name="review_photos">Ảnh đánh giá</string>
+    <string name="add_photo">Thêm ảnh</string>
+    <string name="remove_photo">Bỏ ảnh %1$d</string>
+    <string name="photo_number">Ảnh đánh giá %1$d</string>
+    <string name="photo_unavailable">Không mở được ảnh này.</string>
+    <string name="photo_limit">Có thể thêm tối đa %1$d ảnh.</string>
+    <string name="return_to_detail">Về chi tiết quán</string>
 </resources>
