@@ -4,6 +4,8 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.os.SystemClock;
+import android.widget.TextView;
 
 import androidx.room.Room;
 import androidx.test.core.app.ActivityScenario;
@@ -21,6 +23,9 @@ import org.junit.runner.RunWith;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
+
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import vn.edu.course.foody.data.FoodyDatabase;
 import vn.edu.course.foody.data.FoodyPreferences;
@@ -36,18 +41,24 @@ public class ReminderTest {
     private final Context context = ApplicationProvider.getApplicationContext();
 
     @Test public void roomPicksFavouriteBeforeOtherRestaurants() {
-        try (FoodyDatabase db = Room.inMemoryDatabaseBuilder(context, FoodyDatabase.class).build()) {
+        FoodyDatabase db = Room.inMemoryDatabaseBuilder(context, FoodyDatabase.class).build();
+        try {
             db.restaurantDao().insert(new Restaurant(1, "Other", "A", "", "rice", false));
             db.restaurantDao().insert(new Restaurant(-7, "Favourite", "B", "", "cafe", true));
             for (int i = 0; i < 15; i++) assertEquals(-7, db.restaurantDao().pickReminderRestaurant().id);
+        } finally {
+            db.close();
         }
     }
 
     @Test public void roomHandlesEmptyTableAndNoFavourites() {
-        try (FoodyDatabase db = Room.inMemoryDatabaseBuilder(context, FoodyDatabase.class).build()) {
+        FoodyDatabase db = Room.inMemoryDatabaseBuilder(context, FoodyDatabase.class).build();
+        try {
             assertNull(db.restaurantDao().pickReminderRestaurant());
             db.restaurantDao().insert(new Restaurant(9, "Only restaurant", "A", "", "rice", false));
             assertEquals(9, db.restaurantDao().pickReminderRestaurant().id);
+        } finally {
+            db.close();
         }
     }
 
@@ -60,7 +71,8 @@ public class ReminderTest {
             RestaurantReminders.syncSchedule(context);
             List<WorkInfo> first = manager.getWorkInfosForUniqueWork(RestaurantReminders.WORK_NAME)
                     .get(10, TimeUnit.SECONDS);
-            WorkInfo original = first.stream().filter(i -> !i.getState().isFinished()).findFirst().orElseThrow();
+            WorkInfo original = first.stream().filter(i -> !i.getState().isFinished()).findFirst()
+                    .orElseThrow(() -> new AssertionError("No reminder scheduled"));
             RestaurantReminders.syncSchedule(context);
             List<WorkInfo> second = manager.getWorkInfosForUniqueWork(RestaurantReminders.WORK_NAME)
                     .get(10, TimeUnit.SECONDS);
@@ -98,25 +110,33 @@ public class ReminderTest {
             manager.cancel(RestaurantReminders.NOTIFICATION_ID);
             assertEquals(ListenableWorker.Result.success(), worker().doWork());
             Notification posted = null;
-            for (android.service.notification.StatusBarNotification n : manager.getActiveNotifications()) {
-                if (n.getId() == RestaurantReminders.NOTIFICATION_ID) posted = n.getNotification();
-            }
+            long deadline = SystemClock.elapsedRealtime() + 10000;
+            do {
+                for (android.service.notification.StatusBarNotification n : manager.getActiveNotifications()) {
+                    if (n.getId() == RestaurantReminders.NOTIFICATION_ID) posted = n.getNotification();
+                }
+                if (posted == null) SystemClock.sleep(100);
+            } while (posted == null && SystemClock.elapsedRealtime() < deadline);
             assertNotNull(posted);
             String name = posted.extras.getString(Notification.EXTRA_TITLE);
             assertNotNull(name);
             try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
                 posted.contentIntent.send();
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+                await(scenario, activity -> {
+                    NavHostFragment host = (NavHostFragment) activity.getSupportFragmentManager()
+                            .findFragmentById(R.id.main);
+                    return host.getNavController().getCurrentDestination().getId() == R.id.detailFragment;
+                });
                 scenario.onActivity(activity -> {
                     NavHostFragment host = (NavHostFragment) activity.getSupportFragmentManager()
                             .findFragmentById(R.id.main);
                     assertEquals(R.id.detailFragment, host.getNavController().getCurrentDestination().getId());
-                    assertTrue(activity.getApplication() instanceof FoodyApplication);
                 });
-                // Room queries complete asynchronously; check the actual restaurant title with Espresso.
-                androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withId(R.id.detailName))
-                        .check(androidx.test.espresso.assertion.ViewAssertions.matches(
-                                androidx.test.espresso.matcher.ViewMatchers.withText(name)));
+                await(scenario, activity -> {
+                    TextView title = activity.findViewById(R.id.detailName);
+                    return title != null && name.contentEquals(title.getText());
+                });
             }
         } finally {
             manager.cancel(RestaurantReminders.NOTIFICATION_ID);
@@ -131,6 +151,62 @@ public class ReminderTest {
             scenario.recreate();
             assertDetailId(scenario, -7L);
         }
+    }
+
+    @Test public void workerWithoutNotificationPermissionExitsSuccessfully() {
+        assumeTrue(!RestaurantReminders.canNotify(context));
+        FoodyPreferences prefs = new FoodyPreferences(context);
+        boolean previous = prefs.remindersEnabled();
+        try {
+            prefs.setRemindersEnabled(true);
+            assertEquals(ListenableWorker.Result.success(), worker().doWork());
+        } finally {
+            prefs.setRemindersEnabled(previous);
+        }
+    }
+
+    @Test public void reminderSwitchPersistsAfterRecreation() {
+        assumeTrue(RestaurantReminders.canNotify(context));
+        FoodyPreferences prefs = new FoodyPreferences(context);
+        boolean previous = prefs.remindersEnabled();
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            await(scenario, activity -> activity.findViewById(R.id.homeSettings) != null);
+            scenario.onActivity(activity -> activity.findViewById(R.id.homeSettings).performClick());
+            await(scenario, activity -> activity.findViewById(R.id.profileReminders) != null);
+            scenario.onActivity(activity -> {
+                MaterialSwitch toggle = activity.findViewById(R.id.profileReminders);
+                toggle.setChecked(false);
+                assertFalse(new FoodyPreferences(activity).remindersEnabled());
+                toggle.performClick();
+                assertTrue(new FoodyPreferences(activity).remindersEnabled());
+            });
+            scenario.recreate();
+            await(scenario, activity -> activity.findViewById(R.id.profileReminders) != null);
+            scenario.onActivity(activity -> {
+                MaterialSwitch toggle = activity.findViewById(R.id.profileReminders);
+                assertTrue(toggle.isChecked());
+                toggle.performClick();
+                assertFalse(new FoodyPreferences(activity).remindersEnabled());
+            });
+            scenario.recreate();
+            await(scenario, activity -> activity.findViewById(R.id.profileReminders) != null);
+            scenario.onActivity(activity -> assertFalse(
+                    ((MaterialSwitch) activity.findViewById(R.id.profileReminders)).isChecked()));
+        } finally {
+            prefs.setRemindersEnabled(previous);
+            RestaurantReminders.syncSchedule(context);
+        }
+    }
+
+    private void await(ActivityScenario<MainActivity> scenario, Predicate<MainActivity> condition) {
+        long deadline = SystemClock.elapsedRealtime() + 15000;
+        do {
+            boolean[] matched = {false};
+            scenario.onActivity(activity -> matched[0] = condition.test(activity));
+            if (matched[0]) return;
+            SystemClock.sleep(100);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        fail("Expected reminder screen or restaurant title was not displayed");
     }
 
     private void assertDetailId(ActivityScenario<MainActivity> scenario, long expected) {

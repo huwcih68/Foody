@@ -1,0 +1,21 @@
+<resources>
+    <declare-styleable name="CircularCarouselView">
+        <attr name="carouselCardWidth" format="dimension" />
+        <attr name="carouselCardHeight" format="dimension" />
+        <!-- Zero derives the radius from the card pitch and item count. -->
+        <attr name="carouselRadius" format="dimension" />
+        <attr name="carouselGap" format="dimension" />
+        <attr name="carouselCornerRadius" format="dimension" />
+        <attr name="carouselPerspective" format="dimension" />
+        <attr name="carouselTilt" format="float" />
+        <!-- 0 = planar cards; 1 = continuous cylindrical surface. -->
+        <attr name="carouselCurvature" format="float" />
+        <!-- Degrees per second. Visual motion never dispatches selection. -->
+        <attr name="carouselAutoSpeed" format="float" />
+        <attr name="carouselAutoRotate" format="boolean" />
+        <attr name="carouselResumeDelay" format="integer" />
+        <attr name="carouselInertia" format="float" />
+        <attr name="carouselSpringStiffness" format="float" />
+        <attr name="carouselSpringDamping" format="float" />
+    </declare-styleable>
+</resources>

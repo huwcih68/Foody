@@ -26,6 +26,8 @@ public class RestaurantFlowTest {
         String phone = "0901234567";
 
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            await(scenario, activity -> activity.findViewById(R.id.homeSearch) != null);
+            scenario.onActivity(activity -> activity.findViewById(R.id.homeSearch).performClick());
             await(scenario, activity -> activity.findViewById(R.id.openForm) != null);
             scenario.onActivity(activity -> activity.findViewById(R.id.openForm).performClick());
             await(scenario, activity -> activity.findViewById(R.id.restaurantName) != null);

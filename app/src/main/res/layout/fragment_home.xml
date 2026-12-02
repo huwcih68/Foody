@@ -62,17 +62,34 @@
                         android:textSize="16sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <TextView style="@style/FigmaSection" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="8dp"
-                android:paddingHorizontal="16dp" android:text="@string/figma_categories" />
-            <HorizontalScrollView android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="18dp"
-                android:scrollbars="none">
-                <LinearLayout android:id="@+id/homeCategories"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:paddingHorizontal="16dp" />
-            </HorizontalScrollView>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:paddingHorizontal="16dp"
+                android:gravity="center_vertical">
+                <TextView style="@style/FigmaSection" android:layout_width="0dp"
+                    android:layout_height="wrap_content" android:layout_weight="1"
+                    android:accessibilityHeading="true" android:text="@string/figma_categories" />
+                <TextView android:id="@+id/homeCategoryAll" style="@style/FigmaSeeAll"
+                    android:layout_width="wrap_content" android:layout_height="48dp"
+                    android:minWidth="48dp" android:gravity="center"
+                    android:clickable="true" android:focusable="true"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/home_category_clear"
+                    android:text="@string/home_category_all" />
+            </LinearLayout>
+            <vn.edu.course.foody.ui.CircularCarouselView
+                android:id="@+id/homeCategories"
+                android:layout_width="match_parent" android:layout_height="180dp"
+                android:contentDescription="@string/home_category_carousel"
+                app:carouselCardWidth="144dp" app:carouselCardHeight="138dp"
+                app:carouselCornerRadius="18dp" app:carouselGap="12dp"
+                app:carouselRadius="190dp"
+                app:carouselPerspective="1300dp" app:carouselTilt="-5"
+                app:carouselCurvature="1" app:carouselAutoRotate="true"
+                app:carouselAutoSpeed="5" app:carouselResumeDelay="6000"
+                app:carouselInertia="0.8" app:carouselSpringDamping="0.85"
+                app:carouselSpringStiffness="160" />
+            <LinearLayout android:id="@+id/homeDishesSection"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="26dp" android:gravity="center_vertical"
                 android:paddingHorizontal="16dp">
                 <TextView style="@style/FigmaSection" android:layout_width="0dp"
@@ -82,14 +99,15 @@
                     android:layout_width="wrap_content" android:layout_height="48dp"
                     android:gravity="center" android:text="@string/figma_see_all" />
             </LinearLayout>
-            <HorizontalScrollView android:layout_width="match_parent"
+            <HorizontalScrollView android:id="@+id/homeDishesScroll" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="8dp"
                 android:scrollbars="none">
                 <LinearLayout android:id="@+id/homeDishes"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:orientation="horizontal" android:paddingHorizontal="16dp" />
             </HorizontalScrollView>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            <LinearLayout android:id="@+id/homeDrinksSection"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="24dp" android:gravity="center_vertical"
                 android:paddingHorizontal="16dp">
                 <TextView style="@style/FigmaSection" android:layout_width="0dp"
@@ -99,7 +117,7 @@
                     android:layout_width="wrap_content" android:layout_height="48dp"
                     android:gravity="center" android:text="@string/figma_see_all" />
             </LinearLayout>
-            <HorizontalScrollView android:layout_width="match_parent"
+            <HorizontalScrollView android:id="@+id/homeDrinksScroll" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="8dp"
                 android:scrollbars="none">
                 <LinearLayout android:id="@+id/homeDrinks"

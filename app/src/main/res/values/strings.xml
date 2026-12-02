@@ -135,4 +135,7 @@
     <string name="reminders_off">Daily reminders are off.</string>
     <string name="reminders_permission_denied">Reminders are off because notifications are blocked. Enable notifications in system settings to receive them.</string>
     <string name="reminders_system_settings">Notification settings</string>
+    <string name="home_category_all">All</string>
+    <string name="home_category_clear">Show all featured food and drinks</string>
+    <string name="home_category_carousel">Food categories. Swipe left or right to choose; swipe up to scroll the page.</string>
 </resources>

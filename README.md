@@ -19,6 +19,12 @@ Foody là đồ án Food Review cho buổi 4, **App architecture and local data*
 
 ## Kiến trúc
 
+### Danh mục 3D trên Trang chủ
+
+`CircularCarouselView` là Custom ViewGroup Java/XML, uốn ảnh bằng Canvas Mesh quanh trụ 3D, có kéo/vuốt, quán tính, căn giữa bằng SpringAnimation và tự xoay chậm. Chỉ thao tác chọn của người dùng đổi bộ lọc; tự xoay không đổi danh sách. Chọn **Tất cả** cạnh Danh mục để trở lại các món/thức uống nổi bật ban đầu. Component giữ nguyên sáu danh mục, ảnh và ánh xạ bộ lọc cũ; kết quả lấy từ Room qua `HomeViewModel`.
+
+Chi tiết kiến trúc, XML attributes, vòng đời, trợ năng và kiểm thử ở [docs/CIRCULAR_CAROUSEL.md](docs/CIRCULAR_CAROUSEL.md).
+
 ```text
 Fragment → ViewModel → Repository → DAO → Room
 Fragment ← LiveData  ← ViewModel  ← truy vấn Room
