@@ -331,7 +331,11 @@ public final class CircularCarouselView extends ViewGroup {
         float previousFit = fit;
         radius = configuredRadius > 0 ? configuredRadius
                 : Math.max(cardWidth * .65f, Math.max(3, items.size()) * (cardWidth + gap) / TWO_PI);
-        fit = Math.min(1, Math.min((getWidth() - dp(16)) / (2 * radius + cardWidth * .35f),
+        // Projected cylinder bounds, rather than its unprojected diameter: this lets
+        // larger cards really grow while still fitting the complete 3D ring.
+        float boundRadius = radius + (1 - curvature) * cardWidth * .5f;
+        float projectedWidth = 2 * boundRadius / (float) Math.sqrt(1 + 2 * boundRadius / perspective);
+        fit = Math.min(1, Math.min((getWidth() - dp(16)) / projectedWidth,
                 (getHeight() - dp(18)) / (cardHeight + 2 * radius * Math.abs((float) Math.sin(tilt)))));
         fit = Math.max(.1f, fit);
         dragDistance = Math.max(1, (cardWidth + gap) * fit);
@@ -745,7 +749,7 @@ public final class CircularCarouselView extends ViewGroup {
             paint.setColor(Color.WHITE);
             // Compensate for fitting on narrow screens; the front caption stays 14sp.
             paint.setTextSize(14 * getResources().getDisplayMetrics().scaledDensity / Math.max(.65f, fit));
-            paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            paint.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.be_vietnam_pro_semibold));
             paint.setTextAlign(Paint.Align.LEFT);
             android.text.TextPaint text = new android.text.TextPaint(paint);
             android.text.StaticLayout title = android.text.StaticLayout.Builder.obtain(item.title, 0,

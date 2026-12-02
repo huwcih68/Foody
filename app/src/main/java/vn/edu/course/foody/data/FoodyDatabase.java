@@ -6,9 +6,19 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(entities = {Restaurant.class, Dish.class, Review.class}, version = 3, exportSchema = true)
+@Database(entities = {Restaurant.class, Dish.class, Review.class, RestaurantInfo.class}, version = 4, exportSchema = true)
 public abstract class FoodyDatabase extends RoomDatabase {
     public abstract RestaurantDao restaurantDao();
+
+    public static final Migration MIGRATION_3_4 = new Migration(3, 4) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE restaurants ADD COLUMN coverPhoto TEXT NOT NULL DEFAULT ''");
+            db.execSQL("CREATE TABLE IF NOT EXISTS restaurant_info (restaurantId INTEGER NOT NULL, "
+                    + "submissionId TEXT NOT NULL, ownerId TEXT NOT NULL, payload TEXT NOT NULL, createdAt INTEGER NOT NULL, "
+                    + "PRIMARY KEY(restaurantId), FOREIGN KEY(restaurantId) REFERENCES restaurants(id) ON UPDATE NO ACTION ON DELETE CASCADE)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_restaurant_info_submissionId ON restaurant_info(submissionId)");
+        }
+    };
 
     public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
         @Override

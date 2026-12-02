@@ -1,0 +1,34 @@
+<resources>
+    <string name="contribution_steps">Step %1$d of 4 · %2$s</string>
+    <string-array name="contribution_step_names"><item>Tell us about the place</item><item>Photos and location</item><item>Service and contact</item><item>Preview and publish</item></string-array>
+    <string name="contribution_intro">Share a place worth discovering. Your draft stays on this device.</string>
+    <string name="contribution_cuisine">Cuisine</string><string name="contribution_description">About this place</string>
+    <string name="contribution_dishes">Signature dishes</string><string name="contribution_city">City or province</string>
+    <string name="contribution_ward">Ward / neighbourhood</string><string name="contribution_website">Website or fanpage</string>
+    <string name="contribution_min_price">Price from (VND)</string><string name="contribution_max_price">Price to (VND)</string>
+    <string name="contribution_open">Opens at</string><string name="contribution_close">Closes at</string>
+    <string name="contribution_all_day">Open 24 hours</string><string name="contribution_days">Days of operation</string>
+    <string name="contribution_holidays">Holidays / exceptional closures</string><string name="contribution_facilities">Services and amenities</string>
+    <string name="contribution_upload">Show what makes this place special</string><string name="contribution_upload_hint">Up to 10 photos · JPEG, PNG, WebP or supported HEIF · 25 MB each. Hold and drag to reorder.</string>
+    <string name="contribution_library">Photo library</string><string name="contribution_camera">Camera</string>
+    <string name="contribution_cover">Cover photo</string><string name="contribution_set_cover">Use as cover</string>
+    <string name="contribution_replace_photo">Replace photo %1$d</string><string name="contribution_photo_count">%1$d / %2$d photos</string>
+    <string name="contribution_photo_progress">Optimised %1$d of %2$d photos</string><string name="contribution_processing">Preparing your photos…</string>
+    <string name="contribution_next">Continue</string><string name="contribution_publish">Publish place</string><string name="contribution_previous">Previous</string>
+    <string name="contribution_save_draft">Save draft</string><string name="contribution_draft_saved">Draft saved on this device.</string>
+    <string name="contribution_success">Thank you for contributing to the Foody community!</string><string name="contribution_view_place">View place</string>
+    <string name="contribution_saved_local">Your place and photos are saved on this device.</string><string name="contribution_saving">Saving your place…</string>
+    <string name="contribution_category_required">Choose a category.</string><string name="contribution_photo_required">Add at least one photo.</string>
+    <string name="contribution_price_error">Enter both prices as whole VND amounts. The minimum must not exceed the maximum.</string>
+    <string name="contribution_hours_error">Choose at least one day and different opening/closing times, or select Open 24 hours. Overnight hours are supported.</string>
+    <string name="contribution_website_error">Enter a valid http or https website address.</string><string name="contribution_photo_error">Cannot read this image. Choose a supported image under 25 MB.</string>
+    <string name="contribution_limit_error">You can add up to 10 photos.</string><string name="contribution_camera_error">Camera unavailable. You can choose a photo from the library.</string>
+    <string name="contribution_duplicate_title">A similar place already exists</string><string name="contribution_duplicate_body">A place with the same name and address is already saved. View it or edit your draft.</string>
+    <string name="contribution_edit_draft">Edit draft</string><string name="contribution_wait">Please wait for the current operation to finish.</string>
+    <string name="contribution_overnight">%1$s – %2$s (next day)</string><string name="contribution_hours">%1$s – %2$s</string>
+    <string name="contribution_map">Open address in Maps</string><string name="contribution_no_maps">No maps application is available.</string>
+    <string name="contribution_details">About this place</string><string name="contribution_local_note">Published locally · Photos and details are stored on this device.</string>
+    <string-array name="contribution_weekdays"><item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item></string-array>
+    <string-array name="contribution_amenities"><item>Dine in</item><item>Takeaway</item><item>Delivery</item><item>Reservations</item><item>Parking</item><item>Wi-Fi</item><item>Air conditioning</item><item>Cashless payment</item><item>Family friendly</item><item>Groups of friends</item><item>Date night</item></string-array>
+    <string-array name="contribution_cuisines"><item>Vietnamese</item><item>Korean</item><item>Japanese</item><item>Chinese</item><item>European / American</item><item>Vegetarian</item><item>Other</item></string-array>
+</resources>

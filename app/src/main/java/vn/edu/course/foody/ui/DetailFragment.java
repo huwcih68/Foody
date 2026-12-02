@@ -117,8 +117,16 @@ public final class DetailFragment extends Fragment {
             Restaurant item = state.details.restaurant;
             if (rendered[0] != state.details) {
                 rendered[0] = state.details;
-                RestaurantPresentation.bindPhoto(photo, noPhoto, item.id);
+                RestaurantPresentation.bindPhoto(photo, noPhoto, item);
                 RestaurantPresentation.bindHours(hours, item.id);
+                ContributionPreviewView contribution = view.findViewById(R.id.detailContribution);
+                contribution.setVisibility(state.details.info == null ? View.GONE : View.VISIBLE);
+                if (state.details.info != null) {
+                    vn.edu.course.foody.data.RestaurantSubmission data = vn.edu.course.foody.data.RestaurantSubmission.decode(state.details.info.payload);
+                    hours.setText(ContributionPreviewView.hours(requireContext(), data));
+                    contribution.setPhotoAction(uri -> PhotoPreviewDialog.create(uri).show(getParentFragmentManager(), "contributionPhoto"));
+                    contribution.bind(data, false);
+                }
                 name.setText(item.name);
                 Cuisine cuisine = Cuisine.fromKey(item.category);
                 category.setText(cuisine == Cuisine.NOODLES ? R.string.filter_noodles : cuisine.label);
@@ -183,6 +191,7 @@ public final class DetailFragment extends Fragment {
             TextView comment = row.findViewById(R.id.reviewText);
             author.setText(review.author.isEmpty() ? getText(R.string.your_review) : review.author);
             score.setText(getString(R.string.review_score, review.rating));
+            RestaurantPresentation.bindStar(score, true);
             score.setContentDescription(getString(R.string.stars, review.rating));
             comment.setText(review.comment);
             comment.setVisibility(review.comment.isEmpty() ? View.GONE : View.VISIBLE);

@@ -13,6 +13,17 @@ public final class RestaurantRepository {
     public interface WriteResult {
         void onComplete(boolean success);
     }
+    public interface PublishResult { void onComplete(long id, boolean duplicate, boolean success); }
+
+    public void publish(RestaurantSubmission submission, String owner, PublishResult result) {
+        // Freeze mutable draft data before handing it to the serial database executor.
+        RestaurantSubmission snapshot = RestaurantSubmission.decode(submission.encode());
+        disk.execute(() -> {
+            try { long id = dao.publish(snapshot, owner); main.post(() -> result.onComplete(id, false, true)); }
+            catch (RestaurantDao.DuplicateRestaurant duplicate) { main.post(() -> result.onComplete(duplicate.id, true, false)); }
+            catch (RuntimeException e) { Log.e("FoodyRepository", "Publish failed", e); main.post(() -> result.onComplete(0, false, false)); }
+        });
+    }
 
     private final RestaurantDao dao;
     private final Executor disk;

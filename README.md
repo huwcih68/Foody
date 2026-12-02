@@ -34,7 +34,11 @@ Fragment ← LiveData  ← ViewModel  ← truy vấn Room
 - `RestaurantDao` trả về LiveData cho danh sách và chi tiết. Chi tiết lấy các món ăn và đánh giá liên quan theo khóa ngoại trong một truy vấn giao dịch Room.
 - Các Fragment quan sát LiveData theo vòng đời của giao diện. `SavedStateHandle` giữ từ khóa, bộ lọc và bản nháp đánh giá khi tạo lại màn hình.
 - `FoodyPreferences` dùng SharedPreferences để lưu thứ tự sắp xếp. Jetpack Navigation điều hướng giữa danh sách, chi tiết và biểu mẫu.
-- Room lưu lược đồ trong `app/schemas/`, nâng cấp 1 → 2 cho tên người nhận xét và ảnh đánh giá, 2 → 3 cho dữ liệu mẫu mở rộng.
+- Room lưu lược đồ trong `app/schemas/`, nâng cấp 1 → 2 cho tên người nhận xét và ảnh đánh giá, 2 → 3 cho dữ liệu mẫu mở rộng, 3 → 4 cho ảnh bìa và thông tin quán đóng góp; giữ dữ liệu cũ.
+
+### Giao diện và đóng góp địa điểm
+
+Toàn ứng dụng dùng Be Vietnam Pro offline; thanh điều hướng giọt nước được vẽ bằng Canvas và spring. Thêm quán gồm bốn bước, có chọn/chụp nhiều ảnh, ảnh đại diện, đổi thứ tự, validation, lưu nháp và lưu Room thực tế. Ứng dụng hiện lưu trên thiết bị; chưa có máy chủ hoặc kiểm duyệt cộng đồng. Danh sách file, kiến trúc và giới hạn được ghi trong [báo cáo nâng cấp](docs/FOODY_UPGRADE.md).
 
 ## Session 5: nhắc khám phá quán
 
@@ -62,7 +66,7 @@ Kiểm thử tự động: `.\gradlew.bat :app:testDebugUnitTest :app:connectedD
 ## Kịch bản demo
 
 1. Mở quán **Phở Nhà Mộc**, kiểm tra thực đơn rồi bấm **Gọi điện** để mở ứng dụng gọi. Các quán và số điện thoại mẫu chỉ minh họa.
-2. Bấm **Thêm quán**, nhập tên và địa chỉ, rồi xoay thiết bị. Kiểm tra nội dung các trường và loại hình, sau đó bấm **Lưu quán**.
+2. Bấm **Thêm quán**, nhập tên/danh mục, sang bước 2 để chọn ít nhất một ảnh và nhập địa chỉ. Thử lưu nháp hoặc xoay màn hình, kiểm tra dữ liệu còn nguyên. Điền thông tin phục vụ ở bước 3, xem lại ở bước 4 rồi bấm **Đăng quán**. Chỉ khi lưu thành công mới hiện lời cảm ơn; bấm **Xem quán** để mở chi tiết.
 3. Kiểm tra quán mới xuất hiện trong danh sách. Đóng và mở lại ứng dụng để kiểm tra dữ liệu vẫn còn.
 4. Lọc theo loại món rồi mở một quán. Bấm **Viết đánh giá**, chọn sao, thêm ảnh rồi gửi. Khi quay lại chi tiết, kiểm tra nhận xét mới và điểm sao. Sau khi lưu quán, có thể tìm lại bằng bộ lọc **Đã lưu**.
 5. Vào **Cài đặt** để chuyển giữa **Tiếng Việt** và **English**, hoặc đổi thứ tự hiển thị.

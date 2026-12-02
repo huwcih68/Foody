@@ -1,0 +1,38 @@
+<resources>
+    <style name="TextAppearance.Foody.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/be_vietnam_pro_regular</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_regular</item>
+        <item name="android:includeFontPadding">true</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="TextAppearance.Foody.Medium" parent="TextAppearance.Foody.Body">
+        <item name="fontFamily">@font/be_vietnam_pro_medium</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_medium</item>
+    </style>
+    <style name="TextAppearance.Foody.Label" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="TextAppearance.Foody.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_semibold</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="TextAppearance.Foody.Heading" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/be_vietnam_pro_bold</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro_bold</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="ThemeOverlay.Foody.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Foody.Body</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Foody.Title</item>
+    </style>
+    <style name="ThemeOverlay.Foody.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+    </style>
+</resources>

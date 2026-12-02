@@ -24,7 +24,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
+
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -61,26 +61,15 @@ public final class BrowseFragment extends Fragment {
         View settings = view.findViewById(R.id.settings);
         View add = view.findViewById(R.id.openForm);
         View clear = view.findViewById(R.id.clearFilters);
-        BottomNavigationView bottom = view.findViewById(R.id.bottomNav);
-        bottom.setSelectedItemId(model.filter() == BrowseViewModel.Filter.SAVED
-                ? R.id.tabSaved : R.id.tabBrowse);
-        bottom.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.tabHome) navigation.popBackStack(R.id.homeFragment, false);
-            else if (id == R.id.tabProfile) navigation.navigate(R.id.profileFragment);
-            else if (id == R.id.tabSaved) {
-                model.setFilter(BrowseViewModel.Filter.SAVED);
-                view.<ChipGroup>findViewById(R.id.filters).check(R.id.filterFavorites);
-            }
-            else if (id == R.id.tabBrowse && model.filter() == BrowseViewModel.Filter.SAVED)
-                view.<ChipGroup>findViewById(R.id.filters).check(R.id.filterAll);
-            return true;
-        });
         EditText search = view.findViewById(R.id.search);
         ChipGroup filters = view.findViewById(R.id.filters);
         navigation.getCurrentBackStackEntry().getSavedStateHandle()
                 .<String>getLiveData("requestedFilter").observe(getViewLifecycleOwner(), requested -> {
-                    if ("SAVED".equals(requested)) filters.check(R.id.filterFavorites);
+                    if (requested != null) {
+                        if ("RESTORE".equals(requested)) model.restoreBeforeSaved();
+                        else try { model.setFilter(BrowseViewModel.Filter.valueOf(requested)); } catch (IllegalArgumentException ignored) { }
+                        filters.check(model.filter().chipId);
+                    }
                     navigation.getCurrentBackStackEntry().getSavedStateHandle()
                             .remove("requestedFilter");
                 });
@@ -137,7 +126,7 @@ public final class BrowseFragment extends Fragment {
         filters.setOnCheckedStateChangeListener((group, checked) -> {
             if (!checked.isEmpty()) {
                 model.setFilter(BrowseViewModel.Filter.fromChip(checked.get(0)));
-                bottom.setSelectedItemId(model.filter() == BrowseViewModel.Filter.SAVED
+                ((vn.edu.course.foody.MainActivity) requireActivity()).syncBottomTab(model.filter() == BrowseViewModel.Filter.SAVED
                         ? R.id.tabSaved : R.id.tabBrowse);
                 View selected = filters.findViewById(checked.get(0));
                 if (selected != null) {
@@ -225,7 +214,7 @@ public final class BrowseFragment extends Fragment {
     }
 
     private void showSettings(BrowseViewModel model) {
-        new MaterialAlertDialogBuilder(requireContext())
+        new FoodyDialogBuilder(requireContext())
                 .setTitle(R.string.settings)
                 .setItems(new CharSequence[]{getText(R.string.language), getText(R.string.sort)},
                         (dialog, choice) -> {
@@ -240,7 +229,7 @@ public final class BrowseFragment extends Fragment {
         String[] tags = {"", "vi", "en"};
         String current = AppCompatDelegate.getApplicationLocales().toLanguageTags();
         int selected = current.startsWith("vi") ? 1 : current.startsWith("en") ? 2 : 0;
-        new MaterialAlertDialogBuilder(requireContext())
+        new FoodyDialogBuilder(requireContext())
                 .setTitle(R.string.language)
                 .setSingleChoiceItems(new CharSequence[]{getText(R.string.language_system),
                         getText(R.string.language_vi), getText(R.string.language_en)}, selected,
@@ -253,7 +242,7 @@ public final class BrowseFragment extends Fragment {
     }
 
     private void showSort(BrowseViewModel model) {
-        new MaterialAlertDialogBuilder(requireContext())
+        new FoodyDialogBuilder(requireContext())
                 .setTitle(R.string.sort)
                 .setSingleChoiceItems(new CharSequence[]{getText(R.string.sort_recent),
                         getText(R.string.sort_name)}, model.nameOrder() ? 1 : 0,

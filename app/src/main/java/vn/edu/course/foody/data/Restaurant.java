@@ -13,6 +13,8 @@ public class Restaurant {
     @NonNull public final String phone;
     @NonNull public final String category;
     public final boolean favorite;
+    @androidx.room.ColumnInfo(defaultValue = "''")
+    @NonNull public String coverPhoto = "";
 
     public Restaurant(long id, @NonNull String name, @NonNull String address,
                       @NonNull String phone, @NonNull String category, boolean favorite) {

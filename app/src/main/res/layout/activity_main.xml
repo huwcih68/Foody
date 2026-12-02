@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.fragment.app.FragmentContainerView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/main"
-    android:name="androidx.navigation.fragment.NavHostFragment"
+    android:id="@+id/activityRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/foody_background"
-    app:defaultNavHost="true"
-    app:navGraph="@navigation/foody_nav" />
+    android:orientation="vertical" android:background="@color/foody_background">
+    <androidx.fragment.app.FragmentContainerView android:id="@+id/main"
+        android:name="androidx.navigation.fragment.NavHostFragment"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        app:defaultNavHost="true" app:navGraph="@navigation/foody_nav" />
+    <vn.edu.course.foody.ui.LiquidBottomNavigationView android:id="@+id/bottomNav"
+        android:layout_width="match_parent" android:layout_height="@dimen/foody_nav_height"
+        android:layout_marginHorizontal="16dp" android:layout_marginTop="4dp" android:layout_marginBottom="12dp" />
+</LinearLayout>

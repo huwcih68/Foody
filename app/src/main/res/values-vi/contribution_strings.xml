@@ -1,0 +1,34 @@
+<resources>
+    <string name="contribution_steps">Bước %1$d/4 · %2$s</string>
+    <string-array name="contribution_step_names"><item>Giới thiệu quán</item><item>Hình ảnh và vị trí</item><item>Phục vụ và liên hệ</item><item>Xem trước và đăng</item></string-array>
+    <string name="contribution_intro">Chia sẻ một địa điểm đáng khám phá. Bản nháp được giữ trên thiết bị này.</string>
+    <string name="contribution_cuisine">Loại hình ẩm thực</string><string name="contribution_description">Giới thiệu quán</string>
+    <string name="contribution_dishes">Món ăn nổi bật</string><string name="contribution_city">Tỉnh / thành phố</string>
+    <string name="contribution_ward">Khu vực, phường / xã</string><string name="contribution_website">Website hoặc fanpage</string>
+    <string name="contribution_min_price">Giá thấp nhất (VNĐ)</string><string name="contribution_max_price">Giá cao nhất (VNĐ)</string>
+    <string name="contribution_open">Giờ mở cửa</string><string name="contribution_close">Giờ đóng cửa</string>
+    <string name="contribution_all_day">Mở cửa 24 giờ</string><string name="contribution_days">Ngày hoạt động</string>
+    <string name="contribution_holidays">Ngày nghỉ / lịch nghỉ đặc biệt</string><string name="contribution_facilities">Phục vụ và tiện ích</string>
+    <string name="contribution_upload">Kể câu chuyện của quán qua ảnh</string><string name="contribution_upload_hint">Tối đa 10 ảnh · JPEG, PNG, WebP hoặc HEIF được hỗ trợ · 25 MB mỗi ảnh. Nhấn giữ và kéo để đổi thứ tự.</string>
+    <string name="contribution_library">Thư viện ảnh</string><string name="contribution_camera">Chụp ảnh</string>
+    <string name="contribution_cover">Ảnh đại diện</string><string name="contribution_set_cover">Đặt ảnh bìa</string>
+    <string name="contribution_replace_photo">Thay ảnh %1$d</string><string name="contribution_photo_count">%1$d / %2$d ảnh</string>
+    <string name="contribution_photo_progress">Đã tối ưu %1$d/%2$d ảnh</string><string name="contribution_processing">Đang chuẩn bị ảnh…</string>
+    <string name="contribution_next">Tiếp tục</string><string name="contribution_publish">Đăng quán</string><string name="contribution_previous">Quay lại</string>
+    <string name="contribution_save_draft">Lưu nháp</string><string name="contribution_draft_saved">Đã lưu bản nháp trên thiết bị.</string>
+    <string name="contribution_success">Cảm ơn bạn đã đóng góp cho cộng đồng Foody!</string><string name="contribution_view_place">Xem quán</string>
+    <string name="contribution_saved_local">Thông tin và ảnh quán đã được lưu trên thiết bị này.</string><string name="contribution_saving">Đang lưu quán…</string>
+    <string name="contribution_category_required">Vui lòng chọn một danh mục.</string><string name="contribution_photo_required">Vui lòng thêm ít nhất một ảnh.</string>
+    <string name="contribution_price_error">Nhập đủ hai mức giá bằng số nguyên VNĐ. Giá thấp nhất không được lớn hơn giá cao nhất.</string>
+    <string name="contribution_hours_error">Chọn ít nhất một ngày và giờ mở, đóng khác nhau hoặc bật Mở cửa 24 giờ. Có hỗ trợ mở qua nửa đêm.</string>
+    <string name="contribution_website_error">Nhập địa chỉ website http hoặc https hợp lệ.</string><string name="contribution_photo_error">Không đọc được ảnh. Hãy chọn định dạng được hỗ trợ, dưới 25 MB.</string>
+    <string name="contribution_limit_error">Bạn có thể thêm tối đa 10 ảnh.</string><string name="contribution_camera_error">Không mở được camera. Bạn có thể chọn ảnh từ thư viện.</string>
+    <string name="contribution_duplicate_title">Có thể quán đã tồn tại</string><string name="contribution_duplicate_body">Đã có quán cùng tên và địa chỉ. Bạn có thể xem quán hoặc chỉnh sửa bản nháp.</string>
+    <string name="contribution_edit_draft">Sửa bản nháp</string><string name="contribution_wait">Vui lòng đợi thao tác hiện tại hoàn tất.</string>
+    <string name="contribution_overnight">%1$s – %2$s (ngày hôm sau)</string><string name="contribution_hours">%1$s – %2$s</string>
+    <string name="contribution_map">Mở địa chỉ trên bản đồ</string><string name="contribution_no_maps">Chưa có ứng dụng bản đồ trên thiết bị.</string>
+    <string name="contribution_details">Thông tin quán</string><string name="contribution_local_note">Đăng trên thiết bị · Hình ảnh và thông tin được lưu cục bộ.</string>
+    <string-array name="contribution_weekdays"><item>Thứ 2</item><item>Thứ 3</item><item>Thứ 4</item><item>Thứ 5</item><item>Thứ 6</item><item>Thứ 7</item><item>Chủ nhật</item></string-array>
+    <string-array name="contribution_amenities"><item>Tại chỗ</item><item>Mang đi</item><item>Giao hàng</item><item>Đặt bàn</item><item>Giữ xe</item><item>Wi-Fi</item><item>Điều hòa</item><item>Thanh toán không tiền mặt</item><item>Gia đình</item><item>Nhóm bạn</item><item>Hẹn hò</item></string-array>
+    <string-array name="contribution_cuisines"><item>Việt Nam</item><item>Hàn Quốc</item><item>Nhật Bản</item><item>Trung Hoa</item><item>Âu / Mỹ</item><item>Chay</item><item>Khác</item></string-array>
+</resources>

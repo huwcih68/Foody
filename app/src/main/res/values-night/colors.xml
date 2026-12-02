@@ -5,6 +5,8 @@
     <color name="foody_ink">#FFF5EDE7</color>
     <color name="foody_muted">#FFCBBAB0</color>
     <color name="foody_accent">#FFFFA76E</color>
+    <color name="foody_primary">#FFFFA76E</color>
+    <color name="foody_on_primary">#FF211A16</color>
     <color name="foody_tint">#FF4A2B20</color>
     <color name="foody_line">#FF4B403A</color>
     <color name="foody_success">#FF85CDA7</color>

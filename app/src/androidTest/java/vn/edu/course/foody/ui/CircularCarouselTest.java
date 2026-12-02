@@ -35,6 +35,10 @@ import static org.junit.Assume.assumeTrue;
 
 @RunWith(AndroidJUnit4.class)
 public class CircularCarouselTest {
+    @org.junit.Before public void suppressInteractivePermissionPrompt() {
+        new vn.edu.course.foody.data.FoodyPreferences(InstrumentationRegistry.getInstrumentation()
+                .getTargetContext()).markNotificationPermissionRequested();
+    }
     @Test public void selectionFiltersRoomOnHomeAndSurvivesRecreation() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             await(scenario, a -> a.findViewById(R.id.homeCategories) != null);

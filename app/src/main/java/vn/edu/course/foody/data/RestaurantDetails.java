@@ -11,4 +11,6 @@ public class RestaurantDetails {
     public List<Dish> dishes;
     @Relation(parentColumn = "id", entityColumn = "restaurantId")
     public List<Review> reviews;
+    @Relation(parentColumn = "id", entityColumn = "restaurantId")
+    public RestaurantInfo info;
 }

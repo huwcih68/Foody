@@ -1,100 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="12dp">
-        <androidx.appcompat.widget.AppCompatImageButton
-            android:id="@+id/back"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/back"
-            app:srcCompat="@drawable/ic_foody_arrow" />
-        <TextView
-            style="@style/FoodySection"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="@string/add_restaurant" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/foody_background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="64dp" android:gravity="center_vertical" android:paddingHorizontal="12dp">
+        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/back" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/back" app:srcCompat="@drawable/ic_foody_arrow"/>
+        <TextView style="@style/FoodyCardTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/add_restaurant"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/saveContributionDraft" style="@style/FoodySecondaryButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:text="@string/contribution_save_draft"/>
     </LinearLayout>
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:focusableInTouchMode="true"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="20dp">
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/restaurantNameLayout"
-                style="@style/FoodyInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/restaurant_name">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/restaurantName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapWords"
-                    android:maxLength="100" />
-            </com.google.android.material.textfield.TextInputLayout>
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/restaurantAddressLayout"
-                style="@style/FoodyInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/address">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/restaurantAddress"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapSentences"
-                    android:maxLength="200" />
-            </com.google.android.material.textfield.TextInputLayout>
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/restaurantPhoneLayout"
-                style="@style/FoodyInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/phone_optional">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/restaurantPhone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="phone"
-                    android:maxLength="25" />
-            </com.google.android.material.textfield.TextInputLayout>
-            <TextView
-                style="@style/FoodyBody"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/category"
-                android:layout_marginTop="18dp" />
-            <androidx.appcompat.widget.AppCompatSpinner
-                android:id="@+id/categorySpinner"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:contentDescription="@string/category"
-                android:spinnerMode="dropdown" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/saveRestaurant"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/save_restaurant" />
+    <TextView android:id="@+id/formStepTitle" style="@style/FoodyCardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="20dp" android:accessibilityHeading="true"/>
+    <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/formStepProgress" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginHorizontal="20dp" android:layout_marginTop="12dp" android:layout_marginBottom="8dp" android:max="4" app:trackCornerRadius="4dp"/>
+    <ScrollView android:id="@+id/formScroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingBottom="24dp" android:focusableInTouchMode="true">
+            <FrameLayout android:id="@+id/formPages" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <LinearLayout android:id="@+id/formStep0" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="visible">
+                    <TextView android:id="@+id/contributionIntro" style="@style/FoodyBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/contribution_intro"/>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantNameLayout" style="@style/FoodyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/restaurant_name">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/restaurantName" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapWords" android:maxLength="100" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantCategoryLayout" style="@style/FoodyDropdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/category">
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/categorySpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="none" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantCuisineLayout" style="@style/FoodyDropdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/contribution_cuisine">
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/restaurantCuisine" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapWords" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantDescriptionLayout" style="@style/FoodyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/contribution_description">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/restaurantDescription" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences|textMultiLine" android:maxLength="1600" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantSignatureLayout" style="@style/FoodyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/contribution_dishes">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/restaurantSignature" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences|textMultiLine" android:maxLength="500" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/formStep1" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <com.google.android.material.card.MaterialCardView android:id="@+id/photoUploadCard" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" app:cardCornerRadius="24dp" app:strokeWidth="1dp" app:strokeColor="@color/foody_line" app:cardBackgroundColor="@color/foody_surface">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:gravity="center_horizontal" android:orientation="vertical">
+                            <ImageView android:layout_width="40dp" android:layout_height="40dp" android:importantForAccessibility="no" app:srcCompat="@drawable/ic_foody_photo" app:tint="@color/foody_accent"/>
+                            <TextView android:id="@+id/uploadTitle" style="@style/FoodyCardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/contribution_upload"/>
+                            <TextView android:id="@+id/uploadHint" style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/contribution_upload_hint"/>
+                            <com.google.android.material.button.MaterialButton android:id="@+id/pickRestaurantPhotos" style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:text="@string/contribution_library"/>
+                            <com.google.android.material.button.MaterialButton android:id="@+id/captureRestaurantPhoto" style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:text="@string/contribution_camera"/>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                    <TextView android:id="@+id/restaurantPhotoCount" style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/contribution_upload_hint"/>
+                    <TextView android:id="@+id/restaurantPhotoError" style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorError" android:visibility="gone"/>
+                    <androidx.recyclerview.widget.RecyclerView android:id="@+id/restaurantPhotoGrid" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" android:layout_marginTop="12dp"/>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantAddressLayout" style="@style/FoodyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/address">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/restaurantAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences" android:maxLength="250" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantCityLayout" style="@style/FoodyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/contribution_city">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/restaurantCity" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapWords" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantWardLayout" style="@style/FoodyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/contribution_ward">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/restaurantWard" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapWords" android:maxLength="120" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/restaurantOpenMap" style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:text="@string/contribution_map"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/formStep2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/restaurantOpenTime" style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:text="@string/contribution_open"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/restaurantCloseTime" style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:text="@string/contribution_close"/>
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/restaurantAllDay" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/contribution_all_day"/>
+                    <TextView android:id="@+id/restaurantDaysTitle" style="@style/FoodyCardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/contribution_days"/>
+                    <com.google.android.material.chip.ChipGroup android:id="@+id/restaurantDays" android:layout_width="match_parent" android:layout_height="wrap_content" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="8dp"/>
+                    <TextView android:id="@+id/restaurantHoursError" style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorError" android:visibility="gone"/>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantHolidaysLayout" style="@style/FoodyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/contribution_holidays">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/restaurantHolidays" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences" android:maxLength="250" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantMinPriceLayout" style="@style/FoodyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/contribution_min_price">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/restaurantMinPrice" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:maxLength="9" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantMaxPriceLayout" style="@style/FoodyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/contribution_max_price">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/restaurantMaxPrice" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:maxLength="9" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantPhoneLayout" style="@style/FoodyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/phone_optional">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/restaurantPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="phone" android:maxLength="25" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/restaurantWebsiteLayout" style="@style/FoodyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/contribution_website">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/restaurantWebsite" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textUri" android:maxLength="300" android:minHeight="56dp"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <TextView android:id="@+id/restaurantFacilitiesTitle" style="@style/FoodyCardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/contribution_facilities"/>
+                    <com.google.android.material.chip.ChipGroup android:id="@+id/restaurantFacilities" android:layout_width="match_parent" android:layout_height="wrap_content" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="8dp"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/formStep3" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <vn.edu.course.foody.ui.ContributionPreviewView android:id="@+id/restaurantPreview" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/contributionSuccess" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:visibility="gone" android:paddingVertical="32dp">
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="160dp">
+                        <vn.edu.course.foody.ui.CelebrationView android:id="@+id/contributionConfetti" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no"/>
+                        <ImageView android:id="@+id/contributionCheck" android:layout_width="72dp" android:layout_height="72dp" android:layout_gravity="center" android:importantForAccessibility="no" app:srcCompat="@drawable/ic_foody_check_animated"/>
+                    </FrameLayout>
+                    <TextView style="@style/FoodySection" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="@string/contribution_success" android:accessibilityLiveRegion="polite"/>
+                    <TextView style="@style/FoodyBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="16dp" android:text="@string/contribution_saved_local"/>
+                </LinearLayout>
+            </FrameLayout>
         </LinearLayout>
     </ScrollView>
+    <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/contributionWorkProgress" android:layout_width="match_parent" android:layout_height="4dp" android:visibility="gone"/>
+    <TextView android:id="@+id/contributionStatus" style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="20dp" android:visibility="gone" android:accessibilityLiveRegion="polite"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/previousContributionStep" style="@style/FoodySecondaryButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="@string/contribution_previous"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/saveRestaurant" style="@style/FoodyPrimaryButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/contribution_next"/>
+    </LinearLayout>
 </LinearLayout>

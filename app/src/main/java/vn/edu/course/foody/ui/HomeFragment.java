@@ -15,7 +15,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.FragmentNavigator;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
+
 
 import java.util.concurrent.TimeUnit;
 import java.util.ArrayList;
@@ -39,17 +39,6 @@ public final class HomeFragment extends Fragment {
             OneShotPreDrawListener.add(view, this::startPostponedEnterTransition);
         }
         NavController nav = NavHostFragment.findNavController(this);
-        BottomNavigationView bottom = view.findViewById(R.id.bottomNav);
-        bottom.setSelectedItemId(R.id.tabHome);
-        bottom.setOnItemSelectedListener(item -> {
-            if (item.getItemId() == R.id.tabHome) return true;
-            if (item.getItemId() == R.id.tabProfile) {
-                nav.navigate(R.id.profileFragment);
-            } else {
-                open(nav, item.getItemId() == R.id.tabSaved ? "SAVED" : null);
-            }
-            return true;
-        });
         HomeViewModel model = new ViewModelProvider(this).get(HomeViewModel.class);
         carousel = view.findViewById(R.id.homeCategories);
         List<CircularCarouselView.Item> categories = new ArrayList<>();
@@ -160,6 +149,7 @@ public final class HomeFragment extends Fragment {
     private void addFilteredTiles(LinearLayout row, NavController nav, List<RestaurantSummary> restaurants) {
         if (restaurants.isEmpty()) {
             TextView empty = new TextView(requireContext());
+            FoodyTypography.apply(empty);
             empty.setText(R.string.empty);
             empty.setTextColor(requireContext().getColor(R.color.figma_muted));
             empty.setTextSize(16);
@@ -173,6 +163,7 @@ public final class HomeFragment extends Fragment {
             ImageView photo = tile.findViewById(R.id.tilePhoto);
             int image = RestaurantPresentation.photo(summary.restaurant.id);
             photo.setImageResource(image);
+            if (!summary.restaurant.coverPhoto.isEmpty()) vn.edu.course.foody.data.ContributionPhotos.load(photo, summary.restaurant.coverPhoto, 600);
             photo.setTransitionName(RestaurantPresentation.nameForTransition(summary.restaurant.id));
             if (image == 0) photo.setContentDescription(getString(R.string.no_photo));
             ((TextView) tile.findViewById(R.id.tileTitle)).setText(summary.restaurant.name);
@@ -222,7 +213,7 @@ public final class HomeFragment extends Fragment {
                 nav.getCurrentDestination().getId() != R.id.homeFragment) return;
         Bundle args = new Bundle();
         if (filter != null) args.putString("initialFilter", filter);
-        nav.navigate(R.id.homeToBrowse, args);
+        ((vn.edu.course.foody.MainActivity) requireActivity()).openBrowse(filter);
     }
 
     private int dp(int value) {

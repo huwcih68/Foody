@@ -67,7 +67,7 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         RestaurantSummary summary = getItem(position);
         Restaurant restaurant = summary.restaurant;
-        RestaurantPresentation.bindPhoto(holder.photo, holder.placeholder, restaurant.id);
+        RestaurantPresentation.bindPhoto(holder.photo, holder.placeholder, restaurant);
         holder.name.setText(restaurant.name);
         holder.address.setText(restaurant.address);
         RestaurantPresentation.bindScore(holder.score, summary.ratingAverage, summary.ratingCount);

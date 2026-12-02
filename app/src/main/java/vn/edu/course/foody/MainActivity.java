@@ -26,6 +26,10 @@ import vn.edu.course.foody.data.FoodyPreferences;
 import vn.edu.course.foody.reminders.RestaurantReminders;
 
 public class MainActivity extends AppCompatActivity {
+    private vn.edu.course.foody.ui.LiquidBottomNavigationView bottom;
+    private NavController navigation;
+    private boolean keyboardVisible;
+    private int requestedTab;
     public static final String EXTRA_RESTAURANT_ID = "vn.edu.course.foody.RESTAURANT_ID";
 
     private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
@@ -54,10 +58,40 @@ public class MainActivity extends AppCompatActivity {
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
                 .setAppearanceLightStatusBars(!dark);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        NavHostFragment rootHost = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.main);
+        navigation = rootHost.getNavController();
+        bottom = findViewById(R.id.bottomNav);
+        if (savedInstanceState != null) {
+            requestedTab = savedInstanceState.getInt("liquidTab", R.id.tabHome);
+            bottom.setSelectedItemId(requestedTab, false);
+        }
+        bottom.setOnItemSelectedListener(id -> {
+            if (getSupportFragmentManager().isStateSaved()) return false;
+            requestedTab = id;
+            if (id == R.id.tabBrowse || id == R.id.tabSaved) {
+                navigateRoot(R.id.browseFragment);
+                navigation.getCurrentBackStackEntry().getSavedStateHandle()
+                        .set("requestedFilter", id == R.id.tabSaved ? "SAVED" : "RESTORE");
+            } else navigateRoot(id == R.id.tabHome ? R.id.homeFragment : R.id.profileFragment);
+            return true;
+        });
+        navigation.addOnDestinationChangedListener((controller, destination, args) -> {
+            int id = destination.getId();
+            if (id == R.id.homeFragment) bottom.setSelectedItemId(R.id.tabHome);
+            else if (id == R.id.profileFragment) bottom.setSelectedItemId(R.id.tabProfile);
+            else if (id == R.id.browseFragment)
+                bottom.setSelectedItemId(requestedTab == R.id.tabSaved
+                        || requestedTab == 0 && bottom.getSelectedItemId() == R.id.tabSaved
+                        ? R.id.tabSaved : R.id.tabBrowse);
+            requestedTab = 0;
+            updateBottomVisibility();
+        });
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.activityRoot), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            keyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+            updateBottomVisibility();
             return insets;
         });
         if (savedInstanceState == null) openReminder(getIntent());
@@ -69,6 +103,31 @@ public class MainActivity extends AppCompatActivity {
             preferences.markNotificationPermissionRequested();
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
         }
+    }
+
+    public void syncBottomTab(int id) { if (bottom != null) bottom.setSelectedItemId(id); }
+
+    public void openBrowse(String filter) {
+        requestedTab = "SAVED".equals(filter) ? R.id.tabSaved : R.id.tabBrowse;
+        navigateRoot(R.id.browseFragment);
+        navigation.getCurrentBackStackEntry().getSavedStateHandle().set("requestedFilter", filter == null ? "ALL" : filter);
+    }
+
+    private void navigateRoot(int destination) {
+        if (navigation.getCurrentDestination() != null && navigation.getCurrentDestination().getId() == destination) return;
+        navigation.navigate(destination, null, new NavOptions.Builder().setLaunchSingleTop(true)
+                .setRestoreState(true).setPopUpTo(R.id.homeFragment, false, true).build());
+    }
+
+    private void updateBottomVisibility() {
+        int id = navigation.getCurrentDestination() == null ? 0 : navigation.getCurrentDestination().getId();
+        boolean root = id == R.id.homeFragment || id == R.id.browseFragment || id == R.id.profileFragment;
+        bottom.setVisibility(root && !keyboardVisible ? android.view.View.VISIBLE : android.view.View.GONE);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        if (bottom != null) out.putInt("liquidTab", bottom.getSelectedItemId());
+        super.onSaveInstanceState(out);
     }
 
     @Override protected void onNewIntent(Intent intent) {

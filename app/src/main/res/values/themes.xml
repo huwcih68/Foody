@@ -1,8 +1,24 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.Foody" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/foody_accent</item>
-        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Foody.Body</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Foody.Body</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Foody.Body</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Foody.Label</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Foody.Label</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Foody.Label</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Foody.Title</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Foody.Title</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Foody.Title</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Foody.Heading</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Foody.Heading</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Foody.Heading</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Foody.Dialog</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Foody.BottomSheet</item>
+        <item name="colorPrimary">@color/foody_primary</item>
+        <item name="colorOnPrimary">@color/foody_on_primary</item>
         <item name="colorSecondaryContainer">@color/foody_tint</item>
         <item name="colorOnSecondaryContainer">@color/foody_accent</item>
         <item name="colorSurface">@color/foody_surface</item>

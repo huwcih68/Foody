@@ -15,6 +15,14 @@ import vn.edu.course.foody.R;
 final class RestaurantPresentation {
     private RestaurantPresentation() {}
 
+    static void bindPhoto(ImageView image, View placeholder, vn.edu.course.foody.data.Restaurant restaurant) {
+        image.setTag(null);
+        if (restaurant.coverPhoto.isEmpty()) { bindPhoto(image, placeholder, restaurant.id); return; }
+        image.setVisibility(View.VISIBLE); placeholder.setVisibility(View.GONE);
+        image.setTransitionName(nameForTransition(restaurant.id));
+        vn.edu.course.foody.data.ContributionPhotos.load(image, restaurant.coverPhoto, 1000);
+    }
+
     @DrawableRes
     static int photo(long restaurantId) {
         if (restaurantId == 3) return R.drawable.foody_pho_real;
@@ -60,6 +68,7 @@ final class RestaurantPresentation {
 
     static void bindScore(TextView view, double average, int count) {
         Context context = view.getContext();
+        bindStar(view, count > 0);
         view.setTextColor(ContextCompat.getColor(context,
                 count == 0 ? R.color.foody_muted : R.color.foody_accent));
         if (count == 0) {
@@ -75,5 +84,17 @@ final class RestaurantPresentation {
         view.setText(context.getString(R.string.rating_summary, score, count));
         view.setContentDescription(context.getResources().getQuantityString(
                 R.plurals.rating_summary_description, count, score, count));
+    }
+
+    static void bindStar(TextView view, boolean visible) {
+        android.graphics.drawable.Drawable star = visible
+                ? ContextCompat.getDrawable(view.getContext(), R.drawable.ic_foody_star_full).mutate() : null;
+        if (star != null) {
+            int size = Math.round(view.getTextSize());
+            star.setBounds(0, 0, size, size);
+            star.setTint(view.getContext().getColor(R.color.foody_primary));
+        }
+        view.setCompoundDrawablesRelative(star, null, null, null);
+        view.setCompoundDrawablePadding(Math.round(4 * view.getResources().getDisplayMetrics().density));
     }
 }

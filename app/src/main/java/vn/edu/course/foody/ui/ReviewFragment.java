@@ -122,6 +122,10 @@ public final class ReviewFragment extends Fragment {
                 venuePhoto.setImageResource(photo == 0 ? R.drawable.ic_foody_photo : photo);
                 venuePhoto.setScaleType(photo == 0 ? ImageView.ScaleType.CENTER_INSIDE
                         : ImageView.ScaleType.CENTER_CROP);
+                if (!restaurant.coverPhoto.isEmpty()) {
+                    venuePhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    vn.edu.course.foody.data.ContributionPhotos.load(venuePhoto, restaurant.coverPhoto, 600);
+                }
             } else {
                 Snackbar.make(view, R.string.detail_missing, Snackbar.LENGTH_LONG).setAnchorView(submit).show();
             }

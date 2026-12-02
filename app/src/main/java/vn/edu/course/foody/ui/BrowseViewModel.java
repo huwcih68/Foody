@@ -107,8 +107,16 @@ public final class BrowseViewModel extends AndroidViewModel {
 
     void setFilter(Filter filter) {
         if (filter == filter()) return;
+        if (filter == Filter.SAVED && filter() != Filter.SAVED) saved.set("beforeSaved", filter().name());
         saved.set("filter", filter.name());
         publish();
+    }
+
+    void restoreBeforeSaved() {
+        if (filter() != Filter.SAVED) return;
+        String before = saved.get("beforeSaved");
+        try { setFilter(before == null ? Filter.ALL : Filter.valueOf(before)); }
+        catch (IllegalArgumentException ignored) { setFilter(Filter.ALL); }
     }
 
     void clearFilters() {

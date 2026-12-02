@@ -1,0 +1,16 @@
+<resources>
+    <dimen name="foody_space_1">4dp</dimen>
+    <dimen name="foody_space_2">8dp</dimen>
+    <dimen name="foody_space_3">12dp</dimen>
+    <dimen name="foody_space_4">16dp</dimen>
+    <dimen name="foody_space_5">20dp</dimen>
+    <dimen name="foody_space_6">24dp</dimen>
+    <dimen name="foody_radius_small">12dp</dimen>
+    <dimen name="foody_radius_medium">16dp</dimen>
+    <dimen name="foody_radius_large">24dp</dimen>
+    <dimen name="foody_touch_target">48dp</dimen>
+    <dimen name="foody_brand_size">36sp</dimen>
+    <dimen name="foody_body_size">16sp</dimen>
+    <dimen name="foody_caption_size">13sp</dimen>
+    <dimen name="foody_nav_height">88dp</dimen>
+</resources>

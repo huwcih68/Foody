@@ -21,7 +21,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
+
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -54,21 +54,12 @@ public final class ProfileFragment extends Fragment {
                 if (item.restaurant.favorite) saved++;
             count.setText(getString(R.string.profile_saved_count, saved));
         });
-        BottomNavigationView bottom = view.findViewById(R.id.bottomNav);
-        bottom.setSelectedItemId(R.id.tabProfile);
-        bottom.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.tabHome) nav.popBackStack(R.id.homeFragment, false);
-            else if (id == R.id.tabBrowse || id == R.id.tabSaved)
-                openBrowse(nav, id == R.id.tabSaved);
-            return true;
-        });
         view.findViewById(R.id.profileOpenSaved).setOnClickListener(v -> openBrowse(nav, true));
         view.findViewById(R.id.profileAppearance).setOnClickListener(v -> {
             int[] modes = {AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
                     AppCompatDelegate.MODE_NIGHT_NO, AppCompatDelegate.MODE_NIGHT_YES};
             int choice = prefs.themeMode() == modes[1] ? 1 : prefs.themeMode() == modes[2] ? 2 : 0;
-            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.appearance)
+            new FoodyDialogBuilder(requireContext()).setTitle(R.string.appearance)
                     .setSingleChoiceItems(new CharSequence[]{getText(R.string.appearance_system),
                             getText(R.string.appearance_light), getText(R.string.appearance_dark)}, choice,
                             (dialog, selected) -> {
@@ -81,7 +72,7 @@ public final class ProfileFragment extends Fragment {
             String[] tags = {"", "vi", "en"};
             String current = AppCompatDelegate.getApplicationLocales().toLanguageTags();
             int selected = current.startsWith("vi") ? 1 : current.startsWith("en") ? 2 : 0;
-            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.language)
+            new FoodyDialogBuilder(requireContext()).setTitle(R.string.language)
                     .setSingleChoiceItems(new CharSequence[]{getText(R.string.language_system),
                             getText(R.string.language_vi), getText(R.string.language_en)}, selected,
                             (dialog, index) -> {
@@ -91,7 +82,7 @@ public final class ProfileFragment extends Fragment {
                             }).setNegativeButton(R.string.close, null).show();
         });
         view.findViewById(R.id.profileSort).setOnClickListener(v ->
-                new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.sort)
+                new FoodyDialogBuilder(requireContext()).setTitle(R.string.sort)
                         .setSingleChoiceItems(new CharSequence[]{getText(R.string.sort_recent),
                                         getText(R.string.sort_name)},
                                 prefs.isNameOrder() ? 1 : 0, (dialog, choice) -> {
@@ -147,13 +138,6 @@ public final class ProfileFragment extends Fragment {
     }
 
     private void openBrowse(NavController nav, boolean saved) {
-        if (nav.popBackStack(R.id.browseFragment, false)) {
-            if (saved) nav.getCurrentBackStackEntry().getSavedStateHandle()
-                    .set("requestedFilter", "SAVED");
-        } else {
-            Bundle args = new Bundle();
-            if (saved) args.putString("initialFilter", "SAVED");
-            nav.navigate(R.id.browseFragment, args);
-        }
+        ((vn.edu.course.foody.MainActivity) requireActivity()).openBrowse(saved ? "SAVED" : null);
     }
 }

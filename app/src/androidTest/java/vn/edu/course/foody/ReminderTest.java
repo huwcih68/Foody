@@ -40,6 +40,11 @@ import static org.junit.Assume.assumeTrue;
 public class ReminderTest {
     private final Context context = ApplicationProvider.getApplicationContext();
 
+    @org.junit.Before public void suppressInteractivePermissionPrompt() {
+        // Permission grant/denial is tested separately; a system dialog must not pause recreation tests.
+        new FoodyPreferences(context).markNotificationPermissionRequested();
+    }
+
     @Test public void roomPicksFavouriteBeforeOtherRestaurants() {
         FoodyDatabase db = Room.inMemoryDatabaseBuilder(context, FoodyDatabase.class).build();
         try {

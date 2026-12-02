@@ -66,8 +66,4 @@
                 android:text="@string/reminders_system_settings" />
         </LinearLayout>
     </ScrollView>
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav" style="@style/FoodyBottomNav"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        app:menu="@menu/foody_bottom_nav" />
 </LinearLayout>

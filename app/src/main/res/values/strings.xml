@@ -107,12 +107,12 @@
     <string name="opening_hours">Opening hours</string>
     <string name="unknown_hours">Not available</string>
     <string name="no_rating">No rating yet</string>
-    <string name="rating_summary">★ %1$s (%2$d)</string>
+    <string name="rating_summary">%1$s (%2$d)</string>
     <plurals name="rating_summary_description">
         <item quantity="one">%1$s out of 5 stars, %2$d rating</item>
         <item quantity="other">%1$s out of 5 stars, %2$d ratings</item>
     </plurals>
-    <string name="review_score">★ %1$d/5</string>
+    <string name="review_score">%1$d/5</string>
     <string name="your_review">You</string>
     <string name="review_question">How would you rate it?</string>
     <plurals name="rating_choice">
