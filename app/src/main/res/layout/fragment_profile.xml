@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/foody_background">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:fillViewport="true" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="20dp">
+            <TextView style="@style/FigmaSection" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                android:text="@string/tab_profile" android:accessibilityHeading="true" />
+            <TextView style="@style/FoodyHeading" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="24dp"
+                android:text="@string/profile_heading" />
+            <TextView style="@style/FoodyBody" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:text="@string/profile_description" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="28dp" app:cardCornerRadius="18dp"
+                app:cardBackgroundColor="@color/foody_surface" app:cardElevation="0dp"
+                app:strokeWidth="1dp" app:strokeColor="@color/foody_line">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="20dp">
+                    <TextView android:id="@+id/profileSavedCount" style="@style/FoodySection"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/tab_saved" />
+                    <TextView style="@style/FoodyMeta" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                        android:text="@string/profile_saved_hint" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/profileOpenSaved" style="@style/FoodySecondaryButton"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp" android:text="@string/tab_saved" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <TextView style="@style/FoodySection" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="32dp"
+                android:text="@string/settings" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/profileAppearance" style="@style/FoodySecondaryButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:text="@string/appearance" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/profileLanguage" style="@style/FoodySecondaryButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="@string/language" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/profileSort" style="@style/FoodySecondaryButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="@string/sort" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/profileReminders"
+                style="@style/FoodyBody"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="56dp" android:layout_marginTop="16dp"
+                android:text="@string/reminders_title" />
+            <TextView android:id="@+id/profileReminderStatus" style="@style/FoodyMeta"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite" android:text="@string/reminders_on" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/profileNotificationSettings" style="@style/FoodySecondaryButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:visibility="gone"
+                android:text="@string/reminders_system_settings" />
+        </LinearLayout>
+    </ScrollView>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav" style="@style/FoodyBottomNav"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:menu="@menu/foody_bottom_nav" />
+</LinearLayout>

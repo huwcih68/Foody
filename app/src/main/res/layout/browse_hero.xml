@@ -16,7 +16,7 @@
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:scaleType="centerCrop"
-            android:src="@drawable/foody_hero" />
+            android:src="@drawable/foody_pho_real" />
         <View
             android:layout_width="match_parent"
             android:layout_height="match_parent"

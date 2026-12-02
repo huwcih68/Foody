@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/figma_peach">
+    <ScrollView
+        android:id="@+id/homeScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:scrollbars="none">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="16dp"
+            android:paddingBottom="20dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="16dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/app_name"
+                    android:textColor="@color/foody_accent"
+                    android:fontFamily="sans-serif-medium"
+                    android:textStyle="bold"
+                    android:textSize="34sp" />
+                <ImageButton
+                    android:id="@+id/homeSettings"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/settings"
+                    android:src="@drawable/ic_foody_settings" />
+            </LinearLayout>
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/homeSearch"
+                android:layout_width="match_parent" android:layout_height="52dp"
+                android:layout_marginHorizontal="16dp" android:layout_marginTop="8dp"
+                android:clickable="true" android:focusable="true"
+                android:contentDescription="@string/search"
+                app:cardBackgroundColor="@color/foody_surface"
+                app:cardCornerRadius="14dp" app:strokeColor="@color/foody_line"
+                app:strokeWidth="1dp" app:cardElevation="0dp">
+                <LinearLayout android:layout_width="match_parent"
+                    android:layout_height="match_parent" android:gravity="center_vertical"
+                    android:paddingHorizontal="16dp">
+                    <ImageView android:layout_width="22dp" android:layout_height="22dp"
+                        android:src="@drawable/ic_tab_browse"
+                        app:tint="@color/foody_accent" android:importantForAccessibility="no" />
+                    <TextView android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginStart="12dp"
+                        android:text="@string/search" android:textColor="@color/foody_muted"
+                        android:textSize="16sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <TextView style="@style/FigmaSection" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:paddingHorizontal="16dp" android:text="@string/figma_categories" />
+            <HorizontalScrollView android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="18dp"
+                android:scrollbars="none">
+                <LinearLayout android:id="@+id/homeCategories"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:paddingHorizontal="16dp" />
+            </HorizontalScrollView>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="26dp" android:gravity="center_vertical"
+                android:paddingHorizontal="16dp">
+                <TextView style="@style/FigmaSection" android:layout_width="0dp"
+                    android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="@string/figma_dishes" />
+                <TextView android:id="@+id/allDishes" style="@style/FigmaSeeAll"
+                    android:layout_width="wrap_content" android:layout_height="48dp"
+                    android:gravity="center" android:text="@string/figma_see_all" />
+            </LinearLayout>
+            <HorizontalScrollView android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:scrollbars="none">
+                <LinearLayout android:id="@+id/homeDishes"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:paddingHorizontal="16dp" />
+            </HorizontalScrollView>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="24dp" android:gravity="center_vertical"
+                android:paddingHorizontal="16dp">
+                <TextView style="@style/FigmaSection" android:layout_width="0dp"
+                    android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="@string/figma_drinks" />
+                <TextView android:id="@+id/allDrinks" style="@style/FigmaSeeAll"
+                    android:layout_width="wrap_content" android:layout_height="48dp"
+                    android:gravity="center" android:text="@string/figma_see_all" />
+            </LinearLayout>
+            <HorizontalScrollView android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:scrollbars="none">
+                <LinearLayout android:id="@+id/homeDrinks"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:paddingHorizontal="16dp" />
+            </HorizontalScrollView>
+        </LinearLayout>
+    </ScrollView>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        style="@style/FoodyBottomNav"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:menu="@menu/foody_bottom_nav" />
+</LinearLayout>

@@ -1,7 +1,5 @@
 package vn.edu.course.foody.ui;
 
-import android.animation.ObjectAnimator;
-import android.animation.PropertyValuesHolder;
 import android.content.Intent;
 import android.graphics.drawable.Animatable;
 import android.net.Uri;
@@ -10,7 +8,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -50,7 +48,7 @@ public final class ReviewFragment extends Fragment {
                     });
 
     private ReviewViewModel model;
-    private ObjectAnimator starBounce;
+    private int starAnimationGeneration;
 
     public ReviewFragment() {
         super(R.layout.fragment_review);
@@ -69,6 +67,7 @@ public final class ReviewFragment extends Fragment {
         View confirmation = view.findViewById(R.id.reviewSuccess);
         View venue = view.findViewById(R.id.reviewVenue);
         ImageView check = view.findViewById(R.id.reviewCheck);
+        CelebrationView confetti = view.findViewById(R.id.reviewConfetti);
         ImageView venuePhoto = view.findViewById(R.id.reviewVenuePhoto);
         venuePhoto.setClipToOutline(true);
         TextView name = view.findViewById(R.id.reviewVenueName);
@@ -155,6 +154,9 @@ public final class ReviewFragment extends Fragment {
                     if (check.getDrawable() instanceof Animatable) {
                         ((Animatable) check.getDrawable()).start();
                     }
+                    confetti.postDelayed(() -> confetti.burst(
+                            check.getLeft() + check.getWidth() / 2f,
+                            check.getTop() + check.getHeight() / 2f, true), 120);
                 }
             }
             if (status == ReviewViewModel.Status.FAILED) {
@@ -181,30 +183,40 @@ public final class ReviewFragment extends Fragment {
             if (value > 1) target.setMarginStart(gap);
             row.addView(button, target);
             button.setOnClickListener(v -> {
+                FoodyMotion.confirm(v);
                 model.rate(stars);
-                bounce(button);
+                playStars(row, stars);
             });
         }
     }
 
-    private void bounce(View selected) {
-        cancelBounce();
-        if (!FoodyMotion.enabled(selected.getContext())) return;
-        starBounce = ObjectAnimator.ofPropertyValuesHolder(selected,
-                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.19f, 1f),
-                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.19f, 1f));
-        starBounce.setDuration(240);
-        starBounce.setInterpolator(new DecelerateInterpolator());
-        starBounce.start();
-    }
-
-    private void cancelBounce() {
-        if (starBounce == null) return;
-        starBounce.cancel();
-        View previous = (View) starBounce.getTarget();
-        previous.setScaleX(1f);
-        previous.setScaleY(1f);
-        starBounce = null;
+    private void playStars(LinearLayout row, int count) {
+        if (!FoodyMotion.enabled(row.getContext())) return;
+        int generation = ++starAnimationGeneration;
+        CelebrationView sparkles = ((View) row.getParent()).findViewById(R.id.starSparkles);
+        for (int i = 0; i < row.getChildCount(); i++) {
+            ImageView star = (ImageView) row.getChildAt(i);
+            star.animate().cancel();
+            star.setScaleX(1f);
+            star.setScaleY(1f);
+            star.setImageResource(R.drawable.ic_foody_star_outline);
+        }
+        for (int i = 0; i < count; i++) {
+            final int index = i;
+            ImageView star = (ImageView) row.getChildAt(i);
+            star.postDelayed(() -> {
+                if (!star.isAttachedToWindow() || generation != starAnimationGeneration) return;
+                star.setImageResource(R.drawable.ic_foody_star_full);
+                star.setScaleX(.78f);
+                star.setScaleY(.78f);
+                star.animate().scaleX(1f).scaleY(1f).setDuration(230)
+                        .setInterpolator(new OvershootInterpolator(2f)).start();
+                if (index == count - 1) {
+                    sparkles.burst(star.getLeft() + star.getWidth() / 2f,
+                            star.getTop() + star.getHeight() / 2f, false);
+                }
+            }, i * 55L);
+        }
     }
 
     private void launchPicker() {
@@ -251,7 +263,7 @@ public final class ReviewFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        cancelBounce();
+        starAnimationGeneration++;
         super.onDestroyView();
     }
 

@@ -31,6 +31,11 @@ public final class RestaurantRepository {
         return dao.observeDetails(id);
     }
 
+    @androidx.annotation.WorkerThread
+    public Restaurant pickReminderRestaurant() {
+        return dao.pickReminderRestaurant();
+    }
+
     public void addRestaurant(Restaurant restaurant, WriteResult result) {
         write(() -> dao.insert(restaurant), result);
     }

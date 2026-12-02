@@ -1,16 +1,60 @@
 <resources>
+    <style name="FoodyBottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/foody_surface</item>
+        <item name="itemIconTint">@color/foody_nav_tint</item>
+        <item name="itemTextColor">@color/foody_nav_tint</item>
+        <item name="itemActiveIndicatorStyle">@style/FoodyNavIndicator</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemHorizontalTranslationEnabled">false</item>
+    </style>
+    <style name="FoodyNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/foody_tint</item>
+    </style>
+    <style name="FigmaSection">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/figma_ink</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+    <style name="FigmaSeeAll">
+        <item name="android:textColor">@color/figma_ink</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="FigmaTab">
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/figma_muted</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+    <style name="FigmaBrowseChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/figma_chip_fill</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipCornerRadius">20dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/figma_chip_text</item>
+    </style>
+    <style name="FigmaBrowseInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/foody_surface</item>
+        <item name="boxStrokeColor">@color/figma_orange</item>
+        <item name="boxStrokeWidth">2dp</item>
+        <item name="boxCornerRadiusTopStart">10dp</item>
+        <item name="boxCornerRadiusTopEnd">10dp</item>
+        <item name="boxCornerRadiusBottomStart">10dp</item>
+        <item name="boxCornerRadiusBottomEnd">10dp</item>
+    </style>
     <color name="foody_background">#FFF8F1</color>
     <color name="foody_surface">#FFFFFF</color>
-    <color name="foody_ink">#28201D</color>
-    <color name="foody_muted">#67564E</color>
-    <color name="foody_accent">#A43D26</color>
+    <color name="foody_ink">#211A16</color>
+    <color name="foody_muted">#6D5F58</color>
+    <color name="foody_accent">#FF6B00</color>
     <color name="foody_tint">#F7DCD0</color>
     <color name="foody_line">#E9DAD0</color>
     <color name="foody_success">#206644</color>
     <color name="foody_success_tint">#E1F0E5</color>
 
     <style name="FoodyHeading">
-        <item name="android:fontFamily">serif</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">@color/foody_ink</item>
         <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>

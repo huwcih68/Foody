@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.Foody" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Base.Theme.Foody" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/foody_accent</item>
         <item name="colorOnPrimary">@android:color/white</item>
         <item name="colorSecondaryContainer">@color/foody_tint</item>

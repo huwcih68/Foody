@@ -1,0 +1,4 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:startColor="#FFE2B7" android:centerColor="#FFCCB2" android:endColor="#F5B1AF" android:angle="0" />
+    <corners android:bottomLeftRadius="26dp" android:bottomRightRadius="26dp" />
+</shape>

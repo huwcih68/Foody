@@ -17,9 +17,25 @@ final class RestaurantPresentation {
 
     @DrawableRes
     static int photo(long restaurantId) {
-        if (restaurantId == 3) return R.drawable.foody_hero;
+        if (restaurantId == 3) return R.drawable.foody_pho_real;
         if (restaurantId == 2) return R.drawable.foody_com_tam;
         if (restaurantId == 1) return R.drawable.foody_ca_phe;
+        if (restaurantId == -1) return R.drawable.foody_chay_real;
+        if (restaurantId == -2) return R.drawable.foody_burger_real;
+        if (restaurantId == -3) return R.drawable.foody_pizza_real;
+        if (restaurantId == -4) return R.drawable.foody_com_bep_viet_real;
+        if (restaurantId == -5) return R.drawable.foody_cake_real;
+        if (restaurantId == -6) return R.drawable.foody_coffee_hy_vong_real;
+        if (restaurantId == -7) return R.drawable.foody_milkshake_real;
+        if (restaurantId == -8) return R.drawable.foody_cappuccino_real;
+        if (restaurantId == -9) return R.drawable.foody_mango_real;
+        if (restaurantId == -10) return R.drawable.foody_bun_bo_real;
+        if (restaurantId == -11) return R.drawable.foody_pho_sang_real;
+        if (restaurantId == -12) return R.drawable.foody_com_co_ba_real;
+        if (restaurantId == -13) return R.drawable.foody_bun_bo_hem_real;
+        if (restaurantId == -14) return R.drawable.foody_coffee_ban_cong_real;
+        if (restaurantId == -15) return R.drawable.foody_cake_cuoi_hem_real;
+        if (restaurantId == -16) return R.drawable.foody_burger_bep_nho_real;
         return 0;
     }
 

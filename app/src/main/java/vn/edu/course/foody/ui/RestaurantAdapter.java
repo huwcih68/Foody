@@ -3,9 +3,10 @@ package vn.edu.course.foody.ui;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.appcompat.widget.AppCompatImageButton;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
@@ -20,6 +21,7 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
     interface Selection {
         void open(Restaurant restaurant, ImageView photo);
     }
+    interface Favorite { void toggle(Restaurant restaurant, Runnable complete); }
 
     private static final DiffUtil.ItemCallback<RestaurantSummary> DIFF =
             new DiffUtil.ItemCallback<RestaurantSummary>() {
@@ -35,16 +37,19 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
                     return old.restaurant.name.equals(next.restaurant.name)
                             && old.restaurant.address.equals(next.restaurant.address)
                             && old.ratingCount == next.ratingCount
-                            && old.ratingAverage == next.ratingAverage;
+                            && old.ratingAverage == next.ratingAverage
+                            && old.restaurant.favorite == next.restaurant.favorite;
                 }
             };
 
     private final Selection selection;
+    private final Favorite favorite;
     private boolean playEntry;
 
-    RestaurantAdapter(Selection selection) {
+    RestaurantAdapter(Selection selection, Favorite favorite) {
         super(DIFF);
         this.selection = selection;
+        this.favorite = favorite;
         setStateRestorationPolicy(StateRestorationPolicy.PREVENT_WHEN_EMPTY);
     }
 
@@ -66,7 +71,20 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
         holder.name.setText(restaurant.name);
         holder.address.setText(restaurant.address);
         RestaurantPresentation.bindScore(holder.score, summary.ratingAverage, summary.ratingCount);
+        holder.favorite.setImageResource(restaurant.favorite
+                ? R.drawable.ic_tab_saved_filled : R.drawable.ic_tab_saved);
+        holder.favorite.setContentDescription(holder.itemView.getContext().getString(
+                restaurant.favorite ? R.string.remove_favorite : R.string.save_favorite));
+        holder.favorite.setOnClickListener(v -> {
+            holder.favorite.setEnabled(false);
+            FoodyMotion.confirm(v);
+            FoodyMotion.pop(v);
+            favorite.toggle(restaurant, () -> holder.favorite.setEnabled(true));
+        });
+        holder.favorite.setEnabled(true);
+        FoodyMotion.press(holder.favorite);
         holder.itemView.setOnClickListener(v -> selection.open(restaurant, holder.photo));
+        FoodyMotion.press(holder.itemView);
     }
 
     @Override
@@ -77,10 +95,11 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
             return;
         }
         card.setAlpha(0f);
-        card.setTranslationY(16f * card.getResources().getDisplayMetrics().density);
+        card.setTranslationY(26f * card.getResources().getDisplayMetrics().density);
         card.animate().alpha(1f).translationY(0f)
-                .setStartDelay(position * 45L).setDuration(240)
-                .setInterpolator(new DecelerateInterpolator()).start();
+                .setStartDelay(new long[]{0, 65, 104, 159, 207, 258}[position])
+                .setDuration(FoodyMotion.SCREEN)
+                .setInterpolator(new OvershootInterpolator(.25f)).start();
     }
 
     @Override
@@ -98,6 +117,7 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
         final TextView name;
         final TextView address;
         final TextView score;
+        final AppCompatImageButton favorite;
 
         Holder(View item) {
             super(item);
@@ -106,6 +126,7 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
             name = item.findViewById(R.id.rowName);
             address = item.findViewById(R.id.rowAddress);
             score = item.findViewById(R.id.rowScore);
+            favorite = item.findViewById(R.id.rowFavorite);
         }
     }
 }

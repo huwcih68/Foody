@@ -10,9 +10,16 @@ import android.transition.ChangeTransform;
 import android.transition.TransitionSet;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.HapticFeedbackConstants;
 import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
+import android.view.animation.PathInterpolator;
 
 final class FoodyMotion {
+    static final long MICRO = 140L;
+    static final long COMPONENT = 260L;
+    static final long SCREEN = 340L;
+    static final long HERO = 480L;
     private FoodyMotion() {}
 
     static boolean enabled(Context context) {
@@ -38,11 +45,43 @@ final class FoodyMotion {
     private static void scale(View view, float scale) {
         view.animate().cancel();
         if (enabled(view.getContext())) {
-            view.animate().scaleX(scale).scaleY(scale).setDuration(95).start();
+            view.animate().scaleX(scale).scaleY(scale)
+                    .setDuration(scale == 1f ? 180 : MICRO)
+                    .setInterpolator(scale == 1f ? new OvershootInterpolator(.55f)
+                            : new AccelerateDecelerateInterpolator()).start();
         } else {
             view.setScaleX(1f);
             view.setScaleY(1f);
         }
+    }
+
+    static void enter(View view, float fromDp, long delay) {
+        if (!enabled(view.getContext())) return;
+        view.animate().cancel();
+        view.setAlpha(0f);
+        view.setTranslationY(fromDp * view.getResources().getDisplayMetrics().density);
+        view.animate().alpha(1f).translationY(0f).setStartDelay(delay)
+                .setDuration(SCREEN).setInterpolator(new AccelerateDecelerateInterpolator()).start();
+    }
+
+    static void fade(View view) {
+        view.animate().cancel();
+        if (!enabled(view.getContext())) { view.setAlpha(1f); return; }
+        view.setAlpha(.35f);
+        view.animate().alpha(1f).setDuration(COMPONENT).start();
+    }
+
+    static void confirm(View view) {
+        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+    }
+
+    static void pop(View view) {
+        if (!enabled(view.getContext())) return;
+        view.animate().cancel();
+        view.setScaleX(.78f);
+        view.setScaleY(.78f);
+        view.animate().scaleX(1f).scaleY(1f).setDuration(COMPONENT)
+                .setInterpolator(new OvershootInterpolator(.8f)).start();
     }
 
     static TransitionSet photoTransition() {
@@ -50,7 +89,7 @@ final class FoodyMotion {
                 .addTransition(new ChangeBounds())
                 .addTransition(new ChangeTransform())
                 .addTransition(new ChangeImageTransform())
-                .setInterpolator(new AccelerateDecelerateInterpolator())
-                .setDuration(305);
+                .setInterpolator(new PathInterpolator(.2f, 0f, 0f, 1f))
+                .setDuration(HERO);
     }
 }

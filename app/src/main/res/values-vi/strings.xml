@@ -39,7 +39,7 @@
     <string name="comment">Nhận xét (không bắt buộc)</string>
     <string name="send_review">Gửi đánh giá</string>
     <string name="choose_rating">Chọn điểm từ 1 đến 5 sao.</string>
-    <string name="review_saved">Đã gửi đánh giá</string>
+    <string name="review_saved">Đã gửi đánh giá!</string>
     <string name="stars">%1$d / 5 sao</string>
     <string name="detail_missing">Không tìm thấy quán này.</string>
     <string name="language">Ngôn ngữ</string>
@@ -78,4 +78,12 @@
     <string name="photo_unavailable">Không mở được ảnh này.</string>
     <string name="photo_limit">Có thể thêm tối đa %1$d ảnh.</string>
     <string name="return_to_detail">Về chi tiết quán</string>
+    <string name="reminder_channel">Nhắc khám phá quán</string>
+    <string name="reminder_channel_description">Gợi ý quán mỗi ngày, ưu tiên quán yêu thích.</string>
+    <string name="reminder_text">Đến lúc thưởng thức món ngon! Chạm để xem quán hôm nay.</string>
+    <string name="reminders_title">Nhắc khám phá quán mỗi ngày</string>
+    <string name="reminders_on">Mỗi ngày một gợi ý, ưu tiên quán yêu thích. Android quyết định thời điểm gửi.</string>
+    <string name="reminders_off">Đã tắt nhắc nhở hằng ngày.</string>
+    <string name="reminders_permission_denied">Nhắc nhở đang tắt vì thông báo bị chặn. Hãy cho phép thông báo trong cài đặt hệ thống để nhận nhắc nhở.</string>
+    <string name="reminders_system_settings">Cài đặt thông báo</string>
 </resources>

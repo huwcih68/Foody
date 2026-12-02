@@ -6,6 +6,7 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
+import android.view.animation.OvershootInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -23,7 +24,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -41,6 +44,15 @@ public final class BrowseFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedState) {
         BrowseViewModel model = new ViewModelProvider(this).get(BrowseViewModel.class);
+        if (getArguments() != null && getArguments().containsKey("initialFilter")) {
+            try {
+                model.setFilter(BrowseViewModel.Filter.valueOf(
+                        getArguments().getString("initialFilter", "ALL")));
+            } catch (IllegalArgumentException ignored) {
+                model.setFilter(BrowseViewModel.Filter.ALL);
+            }
+            getArguments().remove("initialFilter");
+        }
         NavController navigation = NavHostFragment.findNavController(this);
         RecyclerView list = view.findViewById(R.id.restaurantList);
         View loading = view.findViewById(R.id.loading);
@@ -49,9 +61,31 @@ public final class BrowseFragment extends Fragment {
         View settings = view.findViewById(R.id.settings);
         View add = view.findViewById(R.id.openForm);
         View clear = view.findViewById(R.id.clearFilters);
+        BottomNavigationView bottom = view.findViewById(R.id.bottomNav);
+        bottom.setSelectedItemId(model.filter() == BrowseViewModel.Filter.SAVED
+                ? R.id.tabSaved : R.id.tabBrowse);
+        bottom.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.tabHome) navigation.popBackStack(R.id.homeFragment, false);
+            else if (id == R.id.tabProfile) navigation.navigate(R.id.profileFragment);
+            else if (id == R.id.tabSaved) {
+                model.setFilter(BrowseViewModel.Filter.SAVED);
+                view.<ChipGroup>findViewById(R.id.filters).check(R.id.filterFavorites);
+            }
+            else if (id == R.id.tabBrowse && model.filter() == BrowseViewModel.Filter.SAVED)
+                view.<ChipGroup>findViewById(R.id.filters).check(R.id.filterAll);
+            return true;
+        });
         EditText search = view.findViewById(R.id.search);
         ChipGroup filters = view.findViewById(R.id.filters);
+        navigation.getCurrentBackStackEntry().getSavedStateHandle()
+                .<String>getLiveData("requestedFilter").observe(getViewLifecycleOwner(), requested -> {
+                    if ("SAVED".equals(requested)) filters.check(R.id.filterFavorites);
+                    navigation.getCurrentBackStackEntry().getSavedStateHandle()
+                            .remove("requestedFilter");
+                });
         HorizontalScrollView filterScroll = view.findViewById(R.id.filterScroll);
+        View filterIndicator = view.findViewById(R.id.filterIndicator);
         boolean returning = entered && FoodyMotion.enabled(view.getContext());
         if (returning) postponeEnterTransition(400, TimeUnit.MILLISECONDS);
         boolean[] waitingForReturn = {returning};
@@ -72,7 +106,12 @@ public final class BrowseFragment extends Fragment {
             } else {
                 navigation.navigate(R.id.openDetail, arguments);
             }
-        });
+        }, (restaurant, complete) -> ((vn.edu.course.foody.FoodyApplication) requireActivity()
+                .getApplication()).repository().toggleFavorite(restaurant.id, success -> {
+                    complete.run();
+                    if (!success && getView() == view)
+                        Snackbar.make(view, R.string.error_save, Snackbar.LENGTH_LONG).show();
+                }));
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setItemAnimator(null);
         list.setAdapter(items);
@@ -91,9 +130,22 @@ public final class BrowseFragment extends Fragment {
             if (selected != null && selected.getRight() > filterScroll.getWidth()) {
                 filterScroll.scrollTo(selected.getRight() - filterScroll.getWidth(), 0);
             }
+            moveIndicator(filterIndicator, filters, filterScroll, false);
         });
+        filterScroll.setOnScrollChangeListener((v, x, y, oldX, oldY) ->
+                moveIndicator(filterIndicator, filters, filterScroll, false));
         filters.setOnCheckedStateChangeListener((group, checked) -> {
-            if (!checked.isEmpty()) model.setFilter(BrowseViewModel.Filter.fromChip(checked.get(0)));
+            if (!checked.isEmpty()) {
+                model.setFilter(BrowseViewModel.Filter.fromChip(checked.get(0)));
+                bottom.setSelectedItemId(model.filter() == BrowseViewModel.Filter.SAVED
+                        ? R.id.tabSaved : R.id.tabBrowse);
+                View selected = filters.findViewById(checked.get(0));
+                if (selected != null) {
+                    filterScroll.smoothScrollTo(Math.max(0,
+                            selected.getLeft() - (filterScroll.getWidth() - selected.getWidth()) / 2), 0);
+                }
+                moveIndicator(filterIndicator, filters, filterScroll, true);
+            }
         });
 
         add.setOnClickListener(v -> navigation.navigate(R.id.openForm));
@@ -154,6 +206,22 @@ public final class BrowseFragment extends Fragment {
                 }
             });
         });
+    }
+
+    private static void moveIndicator(View indicator, ChipGroup filters,
+                                      HorizontalScrollView scroll, boolean animate) {
+        if (filters.getCheckedChipId() == View.NO_ID) return;
+        View selected = filters.findViewById(filters.getCheckedChipId());
+        if (selected == null || selected.getWidth() == 0) return;
+        float x = selected.getLeft() + selected.getWidth() / 2f - scroll.getScrollX()
+                - indicator.getWidth() / 2f;
+        indicator.animate().cancel();
+        if (animate && FoodyMotion.enabled(indicator.getContext())) {
+            indicator.animate().translationX(x).setDuration(250)
+                    .setInterpolator(new OvershootInterpolator(.55f)).start();
+        } else {
+            indicator.setTranslationX(x);
+        }
     }
 
     private void showSettings(BrowseViewModel model) {

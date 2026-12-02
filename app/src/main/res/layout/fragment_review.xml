@@ -85,13 +85,22 @@
                     android:layout_marginTop="18dp"
                     android:accessibilityHeading="true"
                     android:text="@string/review_question" />
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp">
                 <LinearLayout
                     android:id="@+id/rating"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
                     android:layoutDirection="ltr"
                     android:orientation="horizontal" />
+                <vn.edu.course.foody.ui.CelebrationView
+                    android:id="@+id/starSparkles"
+                    android:layout_width="match_parent"
+                    android:layout_height="49dp"
+                    android:importantForAccessibility="no" />
+                </FrameLayout>
 
                 <TextView
                     style="@style/FoodyLabel"
@@ -160,14 +169,24 @@
                 android:background="@drawable/foody_card_background"
                 android:orientation="vertical"
                 android:padding="18dp">
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="140dp">
+                <vn.edu.course.foody.ui.CelebrationView
+                    android:id="@+id/reviewConfetti"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no" />
                 <ImageView
                     android:id="@+id/reviewCheck"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
+                    android:layout_gravity="center"
                     android:background="@drawable/foody_success_background"
                     android:importantForAccessibility="no"
                     android:scaleType="centerInside"
                     app:srcCompat="@drawable/ic_foody_check" />
+                </FrameLayout>
                 <TextView
                     android:id="@+id/reviewSavedMessage"
                     style="@style/FoodySection"

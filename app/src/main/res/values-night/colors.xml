@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="foody_background">#FF171311</color>
+    <color name="foody_surface">#FF25201D</color>
+    <color name="foody_ink">#FFF5EDE7</color>
+    <color name="foody_muted">#FFCBBAB0</color>
+    <color name="foody_accent">#FFFFA76E</color>
+    <color name="foody_tint">#FF4A2B20</color>
+    <color name="foody_line">#FF4B403A</color>
+    <color name="foody_success">#FF85CDA7</color>
+    <color name="foody_success_tint">#FF243A2E</color>
+    <color name="figma_peach">#FF2C211C</color>
+    <color name="figma_ink">#FFF5EDE7</color>
+    <color name="figma_muted">#FFD4C4BA</color>
+    <color name="figma_orange">#FFFFA76E</color>
+</resources>

@@ -10,6 +10,7 @@ import java.util.concurrent.Executors;
 import vn.edu.course.foody.data.FoodyDatabase;
 import vn.edu.course.foody.data.FoodyPreferences;
 import vn.edu.course.foody.data.RestaurantRepository;
+import vn.edu.course.foody.reminders.RestaurantReminders;
 
 public final class FoodyApplication extends Application {
     private final ExecutorService disk = Executors.newSingleThreadExecutor();
@@ -21,10 +22,12 @@ public final class FoodyApplication extends Application {
         super.onCreate();
         preferences = new FoodyPreferences(this);
         FoodyDatabase database = Room.databaseBuilder(this, FoodyDatabase.class, "foody.db")
-                .addMigrations(FoodyDatabase.MIGRATION_1_2)
+                .addMigrations(FoodyDatabase.MIGRATION_1_2, FoodyDatabase.MIGRATION_2_3)
                 .addCallback(FoodyDatabase.SAMPLE_DATA)
                 .build();
         repository = new RestaurantRepository(database.restaurantDao(), disk);
+        RestaurantReminders.createChannel(this);
+        RestaurantReminders.syncSchedule(this);
     }
 
     public RestaurantRepository repository() {

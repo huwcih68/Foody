@@ -47,8 +47,10 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.savedstate)
     implementation(libs.recyclerview)
     implementation(libs.room.runtime)
+    implementation(libs.work.runtime)
     annotationProcessor(libs.room.compiler)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+    androidTestImplementation(libs.work.testing)
 }

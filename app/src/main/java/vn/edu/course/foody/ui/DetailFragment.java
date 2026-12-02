@@ -33,6 +33,7 @@ import vn.edu.course.foody.data.RestaurantDetails;
 import vn.edu.course.foody.data.Review;
 
 public final class DetailFragment extends Fragment {
+    private android.app.Dialog photoDialog;
     public DetailFragment() {
         super(R.layout.fragment_detail);
     }
@@ -56,6 +57,15 @@ public final class DetailFragment extends Fragment {
         View action = view.findViewById(R.id.detailAction);
         View back = view.findViewById(R.id.back);
         ImageView photo = view.findViewById(R.id.detailPhoto);
+        android.widget.ScrollView detailScroll = view.findViewById(R.id.detailScroll);
+        detailScroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> {
+            if (FoodyMotion.enabled(v.getContext())) {
+                photo.setTranslationY(Math.min(y * .18f,
+                        42f * getResources().getDisplayMetrics().density));
+            } else {
+                photo.setTranslationY(0f);
+            }
+        });
         ((View) photo.getParent()).setClipToOutline(true);
         View noPhoto = view.findViewById(R.id.detailNoPhoto);
         TextView name = view.findViewById(R.id.detailName);
@@ -72,7 +82,11 @@ public final class DetailFragment extends Fragment {
         if (waitingForPhoto[0]) postponeEnterTransition(400, TimeUnit.MILLISECONDS);
 
         back.setOnClickListener(v -> leaveDetail(navigation));
-        favorite.setOnClickListener(v -> model.toggleFavorite());
+        favorite.setOnClickListener(v -> {
+            FoodyMotion.confirm(v);
+            FoodyMotion.pop(v);
+            model.toggleFavorite();
+        });
         compose.setOnClickListener(v -> {
             if (navigation.getCurrentDestination() == null
                     || navigation.getCurrentDestination().getId() != R.id.detailFragment) return;
@@ -84,6 +98,9 @@ public final class DetailFragment extends Fragment {
         FoodyMotion.press(call);
         FoodyMotion.press(favorite);
         FoodyMotion.press(compose);
+        photo.setOnClickListener(v -> showPhoto(photo));
+        FoodyMotion.press(photo);
+        photo.setContentDescription(getString(R.string.open_photo));
 
         RestaurantDetails[] rendered = {null};
         model.state().observe(getViewLifecycleOwner(), state -> {
@@ -187,5 +204,33 @@ public final class DetailFragment extends Fragment {
         } catch (ActivityNotFoundException error) {
             Toast.makeText(requireContext(), R.string.dial_error, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void showPhoto(ImageView source) {
+        if (source.getDrawable() == null || source.getVisibility() != View.VISIBLE) return;
+        android.app.Dialog dialog = new android.app.Dialog(requireContext());
+        photoDialog = dialog;
+        ImageView full = new ImageView(requireContext());
+        full.setImageDrawable(source.getDrawable().getConstantState() == null
+                ? source.getDrawable() : source.getDrawable().getConstantState().newDrawable().mutate());
+        full.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        full.setBackgroundColor(android.graphics.Color.BLACK);
+        full.setContentDescription(getString(R.string.close_photo));
+        full.setOnClickListener(v -> dialog.dismiss());
+        dialog.setContentView(full);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.black);
+            dialog.getWindow().setLayout(-1, -1);
+        }
+        dialog.show();
+        if (dialog.getWindow() != null) dialog.getWindow().setLayout(-1, -1);
+    }
+
+    @Override public void onDestroyView() {
+        if (photoDialog != null) {
+            photoDialog.dismiss();
+            photoDialog = null;
+        }
+        super.onDestroyView();
     }
 }

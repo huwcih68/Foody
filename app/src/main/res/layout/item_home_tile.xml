@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="156dp" android:layout_height="wrap_content"
+    android:layout_marginEnd="12dp" android:orientation="vertical"
+    android:clickable="true" android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+    <ImageView android:id="@+id/tilePhoto" android:layout_width="156dp"
+        android:layout_height="156dp" android:scaleType="centerCrop"
+        android:background="@drawable/figma_tile_background"
+        android:clipToOutline="true" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/tileTitle" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:singleLine="true" android:ellipsize="end" android:textSize="16sp"
+        android:textColor="@color/figma_ink" />
+    <TextView android:id="@+id/tileSubtitle" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="2dp"
+        android:singleLine="true" android:ellipsize="end" android:textSize="16sp"
+        android:textColor="@color/figma_muted" />
+</LinearLayout>

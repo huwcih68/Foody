@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Foody" parent="Base.Theme.Foody">
+        <item name="android:windowSplashScreenBackground">@color/figma_peach</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/foody_splash_animated</item>
+        <item name="android:windowSplashScreenAnimationDuration">440</item>
+    </style>
+</resources>

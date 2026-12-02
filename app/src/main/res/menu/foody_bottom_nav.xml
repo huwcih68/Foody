@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/tabHome" android:icon="@drawable/ic_tab_home"
+        android:title="@string/tab_home" />
+    <item android:id="@+id/tabBrowse" android:icon="@drawable/ic_tab_browse"
+        android:title="@string/tab_browse" />
+    <item android:id="@+id/tabSaved" android:icon="@drawable/ic_tab_saved"
+        android:title="@string/tab_saved" />
+    <item android:id="@+id/tabProfile" android:icon="@drawable/ic_tab_profile"
+        android:title="@string/tab_profile" />
+</menu>

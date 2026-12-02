@@ -6,7 +6,7 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(entities = {Restaurant.class, Dish.class, Review.class}, version = 2, exportSchema = true)
+@Database(entities = {Restaurant.class, Dish.class, Review.class}, version = 3, exportSchema = true)
 public abstract class FoodyDatabase extends RoomDatabase {
     public abstract RestaurantDao restaurantDao();
 
@@ -15,8 +15,14 @@ public abstract class FoodyDatabase extends RoomDatabase {
         public void migrate(@NonNull SupportSQLiteDatabase db) {
             db.execSQL("ALTER TABLE reviews ADD COLUMN author TEXT NOT NULL DEFAULT ''");
             db.execSQL("ALTER TABLE reviews ADD COLUMN photos TEXT NOT NULL DEFAULT '[]'");
-            addSampleWithoutPhoto(db);
+            addVegetarianSample(db);
             addSampleReviews(db);
+        }
+    };
+
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            addExpandedSample(db);
         }
     };
 
@@ -26,13 +32,14 @@ public abstract class FoodyDatabase extends RoomDatabase {
             addRestaurant(db, 3, "Phở Nhà Mộc", "28 Nguyễn Du, Quận 1", "02800000001", "noodles");
             addRestaurant(db, 2, "Cơm Tấm Bếp Nhà", "115 Võ Văn Tần, Quận 3", "02800000002", "rice");
             addRestaurant(db, 1, "Cà Phê Hiên Nhỏ", "40 Nguyễn Hữu Cảnh, Bình Thạnh", "02800000003", "cafe");
-            addSampleWithoutPhoto(db);
+            addVegetarianSample(db);
             addDish(db, 3, "Phở bò tái", 65000);
             addDish(db, 3, "Phở bò đặc biệt", 79000);
             addDish(db, 2, "Cơm tấm sườn bì", 55000);
             addDish(db, 2, "Cơm tấm sườn trứng", 59000);
             addDish(db, 1, "Cà phê sữa đá", 35000);
             addDish(db, 1, "Bạc xỉu", 39000);
+            addExpandedSample(db);
             addSampleReviews(db);
         }
     };
@@ -49,9 +56,60 @@ public abstract class FoodyDatabase extends RoomDatabase {
                 new Object[]{restaurantId, name, price});
     }
 
-    private static void addSampleWithoutPhoto(SupportSQLiteDatabase db) {
+    private static void addVegetarianSample(SupportSQLiteDatabase db) {
         addRestaurant(db, -1, "Bếp chay Vườn Nhỏ Nguyễn Thị Minh Khai",
                 "112 Nguyễn Thị Minh Khai, Quận 3", "", "other");
+    }
+
+    private static void addExpandedSample(SupportSQLiteDatabase db) {
+        // Negative IDs keep bundled examples separate from user-created auto IDs.
+        addDish(db, -1, "Cơm chay thập cẩm", 49000);
+        addDish(db, -1, "Đậu hũ sốt cà", 39000);
+        addRestaurant(db, -2, "Quán Góc Phố", "18 Nguyễn Trãi, Quận 1", "", "other");
+        addDish(db, -2, "Burger bò phô mai", 69000);
+        addDish(db, -2, "Khoai tây chiên", 35000);
+        addRestaurant(db, -3, "Pizza Nhà Mình", "72 Lê Văn Sỹ, Phú Nhuận", "", "other");
+        addDish(db, -3, "Pizza Margherita", 129000);
+        addDish(db, -3, "Pizza rau củ", 139000);
+        addRestaurant(db, -4, "Bếp Việt", "46 Nguyễn Đình Chiểu, Quận 3", "", "rice");
+        addDish(db, -4, "Cơm tấm sườn nướng", 59000);
+        addDish(db, -4, "Cơm phần gà nướng", 65000);
+        addRestaurant(db, -5, "Tiệm Bánh Nhỏ", "25 Trần Quang Diệu, Quận 3", "", "other");
+        addDish(db, -5, "Bánh sô cô la", 49000);
+        addDish(db, -5, "Bánh kem lát", 55000);
+        addRestaurant(db, -6, "Cà phê Hy Vọng", "91 Đinh Tiên Hoàng, Bình Thạnh", "", "cafe");
+        addDish(db, -6, "Cà phê sữa đá", 39000);
+        addDish(db, -6, "Bạc xỉu", 42000);
+        addRestaurant(db, -7, "Tiệm Mây", "12 Phan Xích Long, Phú Nhuận", "", "cafe");
+        addDish(db, -7, "Sữa lắc dâu", 59000);
+        addDish(db, -7, "Sữa lắc vani", 55000);
+        addRestaurant(db, -8, "Cà phê Ban Mai", "80 Võ Thị Sáu, Quận 1", "", "cafe");
+        addDish(db, -8, "Cappuccino", 55000);
+        addDish(db, -8, "Latte", 58000);
+        addRestaurant(db, -9, "Nước Ép Tươi", "30 Hoàng Sa, Quận 1", "", "cafe");
+        addDish(db, -9, "Sinh tố xoài", 49000);
+        addDish(db, -9, "Nước cam", 42000);
+        addRestaurant(db, -10, "Bún Bò Gánh Huế", "61 Nguyễn Thiện Thuật, Quận 3", "", "noodles");
+        addDish(db, -10, "Bún bò Huế", 65000);
+        addDish(db, -10, "Bún bò đặc biệt", 79000);
+        addRestaurant(db, -11, "Phở Sáng Sớm", "23 Nguyễn Thượng Hiền, Quận 3", "", "noodles");
+        addDish(db, -11, "Phở bò tái", 60000);
+        addDish(db, -11, "Phở gầu", 68000);
+        addRestaurant(db, -12, "Cơm Tấm Cô Ba", "110 Cách Mạng Tháng Tám, Quận 3", "", "rice");
+        addDish(db, -12, "Cơm tấm sườn", 55000);
+        addDish(db, -12, "Cơm tấm bì chả", 59000);
+        addRestaurant(db, -13, "Bún Bò Hẻm Nhỏ", "44 Huỳnh Mẫn Đạt, Bình Thạnh", "", "noodles");
+        addDish(db, -13, "Bún bò chả cua", 69000);
+        addDish(db, -13, "Bún bò giò heo", 75000);
+        addRestaurant(db, -14, "Cà phê Góc Ban Công", "15 Nguyễn Văn Tráng, Quận 1", "", "cafe");
+        addDish(db, -14, "Cà phê đen đá", 32000);
+        addDish(db, -14, "Cà phê sữa đá", 38000);
+        addRestaurant(db, -15, "Bánh Ngọt Cuối Hẻm", "28 Nguyễn Cư Trinh, Quận 1", "", "other");
+        addDish(db, -15, "Bánh sô cô la", 52000);
+        addDish(db, -15, "Bánh mousse", 58000);
+        addRestaurant(db, -16, "Burger Bếp Nhỏ", "19 Lý Tự Trọng, Quận 1", "", "other");
+        addDish(db, -16, "Burger bò", 72000);
+        addDish(db, -16, "Burger gà", 68000);
     }
 
     private static void addSampleReviews(SupportSQLiteDatabase db) {

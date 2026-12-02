@@ -10,6 +10,10 @@ import java.util.List;
 
 @Dao
 public interface RestaurantDao {
+    // Blocking query for WorkManager only. Pick a favourite if any exist.
+    @Query("SELECT * FROM restaurants ORDER BY favorite DESC, RANDOM() LIMIT 1")
+    Restaurant pickReminderRestaurant();
+
     @Query("SELECT restaurants.*, COALESCE(AVG(reviews.rating), 0) AS ratingAverage, "
             + "COUNT(reviews.id) AS ratingCount FROM restaurants "
             + "LEFT JOIN reviews ON reviews.restaurantId = restaurants.id "

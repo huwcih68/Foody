@@ -1,6 +1,6 @@
 # Foody
 
-Foody là đồ án Food Review cho buổi 4, **App architecture and local data**. Ứng dụng Android viết bằng Java, dùng giao diện XML và được phát triển trong Android Studio.
+Foody là đồ án Food Review cho buổi 4, **App architecture and local data**, và bài tập nhắc nhở của buổi 5. Ứng dụng Android viết bằng Java, dùng giao diện XML và được phát triển trong Android Studio.
 
 ## Chức năng
 
@@ -9,6 +9,7 @@ Foody là đồ án Food Review cho buổi 4, **App architecture and local data*
 - Thêm quán với tên, địa chỉ, loại hình và số điện thoại tùy chọn. Danh sách tự cập nhật sau khi Room ghi dữ liệu.
 - Lưu quán yêu thích và lọc theo danh sách đã lưu. Viết đánh giá từ 1 đến 5 sao, kèm nhận xét và tối đa bốn ảnh từ trình chọn ảnh Android.
 - Bản cài mới mở bằng tiếng Việt. Có thể đổi ngôn ngữ và thứ tự hiển thị trong Cài đặt.
+- Nhắc khám phá một quán mỗi ngày bằng WorkManager, ưu tiên quán yêu thích. Chạm thông báo để mở đúng chi tiết quán; bật/tắt trong **Hồ sơ → Cài đặt → Nhắc khám phá quán mỗi ngày**.
 
 ## Cách chạy
 
@@ -27,7 +28,30 @@ Fragment ← LiveData  ← ViewModel  ← truy vấn Room
 - `RestaurantDao` trả về LiveData cho danh sách và chi tiết. Chi tiết lấy các món ăn và đánh giá liên quan theo khóa ngoại trong một truy vấn giao dịch Room.
 - Các Fragment quan sát LiveData theo vòng đời của giao diện. `SavedStateHandle` giữ từ khóa, bộ lọc và bản nháp đánh giá khi tạo lại màn hình.
 - `FoodyPreferences` dùng SharedPreferences để lưu thứ tự sắp xếp. Jetpack Navigation điều hướng giữa danh sách, chi tiết và biểu mẫu.
-- Room lưu lược đồ trong `app/schemas/` và nâng cấp từ phiên bản 1 lên 2 để lưu tên người nhận xét mẫu và ảnh đánh giá.
+- Room lưu lược đồ trong `app/schemas/`, nâng cấp 1 → 2 cho tên người nhận xét và ảnh đánh giá, 2 → 3 cho dữ liệu mẫu mở rộng.
+
+## Session 5: nhắc khám phá quán
+
+Phạm vi theo `session-05.pdf`, trang 33–38: Food Review hoạt động hoàn toàn trên thiết bị. REST, WebSocket và outbox trong phần bài giảng là ví dụ cho đồ án Chat, không phải yêu cầu tích hợp vào Foody.
+
+- `RestaurantReminderWorker` đọc quán bằng truy vấn Room đồng bộ trong `doWork()`. Chọn ngẫu nhiên trong nhóm yêu thích trước; nếu chưa có yêu thích thì chọn trong toàn bộ danh sách; bảng rỗng thì bỏ qua.
+- `RestaurantReminders` tạo kênh `restaurant_reminders` khi ứng dụng khởi động và dùng `enqueueUniquePeriodicWork` với tên `daily-restaurant-reminder`, chính sách `KEEP`, chu kỳ 1 ngày. Mở lại ứng dụng không tạo lịch thứ hai.
+- Lần nhắc đầu sau khoảng 24 giờ. WorkManager không phải báo thức chính xác; Android có thể trì hoãn do pin hoặc chế độ nghỉ. Worker không cần kết nối mạng, không có quyền INTERNET hay ACCESS_NETWORK_STATE trong manifest hợp nhất.
+- Android 13+ hỏi `POST_NOTIFICATIONS` lần đầu. Từ chối thì tắt nhắc nhở, hủy lịch và hiện thông báo giải thích; ứng dụng vẫn sử dụng bình thường. Có thể bật lại tại Hồ sơ. Nút **Cài đặt thông báo** giúp khôi phục khi hệ thống chặn quyền hoặc chặn kênh.
+- Công tắc lưu vào SharedPreferences; bật thì xếp lịch duy nhất, tắt thì hủy lịch và xóa thông báo đang hiển thị. Worker cũng kiểm tra lại lựa chọn và quyền trước khi gửi.
+- PendingIntent dùng `FLAG_IMMUTABLE | FLAG_UPDATE_CURRENT`; `MainActivity` xử lý cả khởi động mới và nhận intent khi đang mở. ID quán mẫu âm cũng được hỗ trợ. Xoay màn hình không mở trùng chi tiết.
+- Nội dung thông báo và trạng thái cài đặt có cả tiếng Việt và tiếng Anh trong tài nguyên chuỗi.
+
+### Kiểm tra bài tập buổi 5
+
+1. Mở ứng dụng, cho phép thông báo trên Android 13+. Vào Hồ sơ kiểm tra công tắc nhắc nhở.
+2. Trong Android Studio, mở **App Inspection → Background Task Inspector**: kiểm tra một periodic request có tag `daily-restaurant-reminder`. Đóng/mở ứng dụng để xác nhận không thêm request đang hoạt động.
+3. Đánh dấu yêu thích một quán. Dùng **Run** trong Background Task Inspector để chạy Worker ngay nếu phiên bản IDE hỗ trợ, thay vì đợi một ngày. Kiểm tra tên quán trong thông báo và chạm để mở chi tiết.
+4. Tắt công tắc: lịch bị hủy, thông báo hiện tại biến mất. Mở lại ứng dụng: lựa chọn vẫn tắt.
+5. Trên bản cài thử riêng, từ chối quyền thông báo: không crash, có lời giải thích nhắc nhở tắt. Bật lại từ Hồ sơ; nếu hệ thống không hỏi lại, vào **Cài đặt thông báo**.
+6. Bật chế độ máy bay và chạy Worker: vẫn chọn được quán từ Room và gửi thông báo nếu đã được cấp quyền.
+
+Kiểm thử tự động: `.\gradlew.bat :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:lintDebug`. `ReminderTest` kiểm tra chọn quán, lịch duy nhất và hủy lịch, Worker khi tắt, thông báo và mở chi tiết qua PendingIntent. Kiểm thử trên thiết bị cần cho phép thông báo cho gói debug trước khi chạy; các trường hợp thiếu quyền tự kiểm tra nhánh bỏ qua.
 
 ## Kịch bản demo
 

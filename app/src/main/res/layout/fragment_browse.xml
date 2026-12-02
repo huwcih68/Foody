@@ -5,30 +5,32 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:focusableInTouchMode="true"
-    android:background="@color/foody_background"
-    android:paddingHorizontal="18dp">
+    android:background="@color/foody_surface">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="56dp"
-        android:gravity="center_vertical">
+        android:minHeight="48dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:layout_marginTop="8dp">
         <TextView
             style="@style/FoodyHeading"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:accessibilityHeading="true"
-            android:text="@string/app_name"
-            android:textColor="@color/foody_accent"
-            android:textSize="34sp" />
+            android:text="@string/figma_browse_title"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/figma_ink"
+            android:textSize="22sp" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/openForm"
             style="@style/FoodySecondaryButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
-            android:text="@string/add_restaurant" />
+            android:text="@string/add_short" />
         <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/settings"
             android:layout_width="48dp"
@@ -42,15 +44,17 @@
         style="@style/FoodyLabel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         android:layout_marginBottom="5dp"
+        android:paddingHorizontal="16dp"
         android:labelFor="@+id/search"
         android:text="@string/search" />
 
     <com.google.android.material.textfield.TextInputLayout
-        style="@style/FoodyInput"
+        style="@style/FigmaBrowseInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
         app:hintEnabled="false"
         app:endIconMode="clear_text">
         <com.google.android.material.textfield.TextInputEditText
@@ -67,11 +71,16 @@
             android:singleLine="true" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="18dp">
     <HorizontalScrollView
         android:id="@+id/filterScroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:paddingBottom="9dp"
         android:fillViewport="true"
         android:fadingEdgeLength="20dp"
         android:requiresFadingEdge="horizontal"
@@ -87,56 +96,66 @@
             app:singleSelection="true">
             <com.google.android.material.chip.Chip
                 android:id="@+id/filterAll"
-                style="@style/FoodyFilterChip"
+                style="@style/FigmaBrowseChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/all" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/filterNoodles"
-                style="@style/FoodyFilterChip"
+                style="@style/FigmaBrowseChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/filter_noodles" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/filterRice"
-                style="@style/FoodyFilterChip"
+                style="@style/FigmaBrowseChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/category_rice" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/filterCafe"
-                style="@style/FoodyFilterChip"
+                style="@style/FigmaBrowseChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/filter_cafe" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/filterOther"
-                style="@style/FoodyFilterChip"
+                style="@style/FigmaBrowseChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/category_other" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/filterFavorites"
-                style="@style/FoodyFilterChip"
+                style="@style/FigmaBrowseChip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/favorites" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
+        <View
+            android:id="@+id/filterIndicator"
+            android:layout_width="28dp"
+            android:layout_height="5dp"
+            android:layout_gravity="bottom|start"
+            android:background="@drawable/foody_coral_pill"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
 
     <TextView
         style="@style/FoodySection"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="12dp"
         android:layout_marginBottom="10dp"
+        android:paddingHorizontal="16dp"
         android:accessibilityHeading="true"
-        android:text="@string/restaurants" />
+        android:text="@string/figma_top_places" />
 
     <FrameLayout
         android:id="@+id/resultsPanel"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginHorizontal="16dp"
         android:layout_weight="1">
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/restaurantList"
@@ -174,4 +193,8 @@
                 android:text="@string/clear_filters" />
         </LinearLayout>
     </FrameLayout>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav" style="@style/FoodyBottomNav"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:menu="@menu/foody_bottom_nav" />
 </LinearLayout>
