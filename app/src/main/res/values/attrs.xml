@@ -6,6 +6,7 @@
         <attr name="carouselRadius" format="dimension" />
         <attr name="carouselGap" format="dimension" />
         <attr name="carouselCornerRadius" format="dimension" />
+        <attr name="carouselCutoutItems" format="boolean" />
         <attr name="carouselPerspective" format="dimension" />
         <attr name="carouselTilt" format="float" />
         <!-- 0 = planar cards; 1 = continuous cylindrical surface. -->

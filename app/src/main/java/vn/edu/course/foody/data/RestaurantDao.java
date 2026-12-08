@@ -63,6 +63,9 @@ public interface RestaurantDao {
     @Query("SELECT * FROM restaurants WHERE id = :id")
     LiveData<RestaurantDetails> observeDetails(long id);
 
+    @Query("UPDATE restaurants SET latitude = :latitude, longitude = :longitude WHERE id = :id")
+    int updateCoordinates(long id, double latitude, double longitude);
+
     @Insert
     long insert(Restaurant restaurant);
 

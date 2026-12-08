@@ -1,0 +1,24 @@
+<resources>
+    <string name="home_greeting">Ăn ngon. Kể chuyện hay.</string>
+    <string name="home_local">Sổ tay khám phá ẩm thực</string>
+    <string name="home_headline">Hôm nay, mình ăn gì?</string>
+    <string name="home_featured">Một điểm hẹn thật ngon</string>
+    <string name="home_featured_hint">Khám phá thực đơn, hình ảnh và những lời kể thật</string>
+    <string name="home_top">Cộng đồng yêu thích</string>
+    <string name="home_new">Điểm hẹn mới cho bạn</string>
+    <string name="home_saved">Ghé lại quán đã lưu</string>
+    <string name="home_offline">Khám phá cả khi không có mạng</string>
+    <string name="directions">Chỉ đường</string>
+    <string name="share_place">Chia sẻ quán</string>
+    <string name="rating_distribution">Cộng đồng chấm điểm</string>
+    <string name="review_hint">Một chút gợi ý: hương vị, phục vụ, không gian, vệ sinh và giá cả.</string>
+    <string name="rating_0">Trải nghiệm của bạn thế nào?</string>
+    <string name="rating_1">Chưa như mong đợi</string>
+    <string name="rating_2">Cần cải thiện thêm</string>
+    <string name="rating_3">Khá ổn đấy</string>
+    <string name="rating_4">Rất đáng thử!</string>
+    <string name="rating_5">Một quán ruột mới!</string>
+    <string name="expand_review">Đọc tiếp</string>
+    <string name="collapse_review">Thu gọn</string>
+    <string name="loading_content">Đang chuẩn bị những điểm hẹn ngon</string>
+</resources>

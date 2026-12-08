@@ -118,12 +118,12 @@ public final class RestaurantFormFragment extends Fragment {
             if (savedId > 0) { openDetail(savedId); return; }
             if (model.busy()) return;
             clearErrors(root);
-            if (d.step < 3) {
+            if (d.step < 4) {
                 Map<String, Integer> errors = model.validate(d.step);
                 if (!errors.isEmpty()) { showErrors(root, errors); return; }
                 hideKeyboard(root); model.setStep(d.step + 1);
             } else {
-                for (int i = 0; i < 3; i++) {
+                for (int i = 0; i < 4; i++) {
                     Map<String, Integer> errors = model.validate(i);
                     if (!errors.isEmpty()) { model.setStep(i); showErrors(root, errors); return; }
                 }
@@ -158,8 +158,8 @@ public final class RestaurantFormFragment extends Fragment {
         RestaurantSubmission d = model.draft;
         boolean success = state.stage == RestaurantContributionViewModel.Stage.SAVED;
         savedId = success ? state.restaurantId : 0;
-        int[] pages = {R.id.formStep0, R.id.formStep1, R.id.formStep2, R.id.formStep3};
-        for (int i = 0; i < 4; i++) root.findViewById(pages[i]).setVisibility(!success && d.step == i ? View.VISIBLE : View.GONE);
+        int[] pages = {R.id.formStep0, R.id.formStep1, R.id.formStep2, R.id.formStep3, R.id.formStep4};
+        for (int i = 0; i < pages.length; i++) root.findViewById(pages[i]).setVisibility(!success && d.step == i ? View.VISIBLE : View.GONE);
         if (shownStep != d.step && !success) {
             View page = root.findViewById(pages[d.step]); page.animate().cancel();
             if (shownStep >= 0 && FoodyMotion.enabled(requireContext())) {
@@ -167,7 +167,7 @@ public final class RestaurantFormFragment extends Fragment {
                 page.animate().alpha(1).translationX(0).setDuration(250).setInterpolator(new android.view.animation.PathInterpolator(.2f, 0, 0, 1)).start();
             }
             shownStep = d.step; ((ScrollView) root.findViewById(R.id.formScroll)).scrollTo(0, 0);
-            if (d.step == 3) ((ContributionPreviewView) root.findViewById(R.id.restaurantPreview)).bind(d, true);
+            if (d.step == 4) ((ContributionPreviewView) root.findViewById(R.id.restaurantPreview)).bind(d, true);
         }
         ((TextView) root.findViewById(R.id.formStepTitle)).setText(getString(R.string.contribution_steps, d.step + 1,
                 getResources().getStringArray(R.array.contribution_step_names)[d.step]));
@@ -190,7 +190,7 @@ public final class RestaurantFormFragment extends Fragment {
         root.findViewById(R.id.saveContributionDraft).setEnabled(!model.busy());
         MaterialButton next = root.findViewById(R.id.saveRestaurant); next.setEnabled(!model.busy());
         next.setText(success ? R.string.contribution_view_place : state.stage == RestaurantContributionViewModel.Stage.SAVING
-                ? R.string.contribution_saving : d.step == 3 ? R.string.contribution_publish : R.string.contribution_next);
+                ? R.string.contribution_saving : d.step == 4 ? R.string.contribution_publish : R.string.contribution_next);
         LinearProgressIndicator progress = root.findViewById(R.id.contributionWorkProgress);
         progress.setVisibility(model.busy() ? View.VISIBLE : View.GONE);
         if (model.busy()) { progress.setIndeterminate(state.stage == RestaurantContributionViewModel.Stage.SAVING); if (state.total > 0) { progress.setMax(state.total); progress.setProgressCompat(state.done, true); } }

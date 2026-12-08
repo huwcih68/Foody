@@ -2,8 +2,8 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="figma_peach">#FFFFD5B7</color>
+    <color name="figma_peach">#FFFFF8F3</color>
     <color name="figma_ink">#FF111111</color>
-    <color name="figma_muted">#80000000</color>
-    <color name="figma_orange">#FFFF6B00</color>
+    <color name="figma_muted">#FF75645C</color>
+    <color name="figma_orange">#FFC44832</color>
 </resources>

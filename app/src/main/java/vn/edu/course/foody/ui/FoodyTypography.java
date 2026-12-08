@@ -13,11 +13,9 @@ public final class FoodyTypography {
         if (root instanceof TextView) {
             TextView text = (TextView) root;
             Typeface current = text.getTypeface();
-            int[] resources = {R.font.be_vietnam_pro_regular, R.font.be_vietnam_pro_medium, R.font.be_vietnam_pro_semibold, R.font.be_vietnam_pro_bold};
-            boolean own = false;
-            for (int resource : resources) if (ResourcesCompat.getFont(root.getContext(), resource).equals(current)) { own = true; break; }
-            if (!own) text.setTypeface(ResourcesCompat.getFont(root.getContext(), text instanceof Button ? R.font.be_vietnam_pro_semibold
-                    : current != null && current.isBold() ? R.font.be_vietnam_pro_bold : R.font.be_vietnam_pro_regular));
+            if (current == null || !current.equals(Typeface.MONOSPACE))
+                text.setTypeface(Typeface.SERIF, text instanceof Button || current != null && current.isBold()
+                        ? Typeface.BOLD : Typeface.NORMAL);
         }
         if (root instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) root).getChildCount(); i++) apply(((ViewGroup) root).getChildAt(i));
     }

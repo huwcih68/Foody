@@ -42,7 +42,7 @@ public final class RestaurantContributionViewModel extends AndroidViewModel {
         if (stage == Stage.SAVED) return;
         String encoded = draft.encode(); saved.set("contribution", encoded); store.save(encoded);
     }
-    void setStep(int step) { if (!busy()) { draft.step = Math.max(0, Math.min(3, step)); changed(); emit(0); } }
+    void setStep(int step) { if (!busy()) { draft.step = Math.max(0, Math.min(4, step)); changed(); emit(0); } }
     void refresh() { changed(); emit(0); }
     void acknowledge() { if (stage == Stage.DUPLICATE) stage = Stage.READY; emit(0); }
     void saveDraft() {
@@ -112,19 +112,20 @@ public final class RestaurantContributionViewModel extends AndroidViewModel {
             if (draft.name.trim().isEmpty()) errors.put("name", R.string.required);
             if (!Arrays.asList("noodles", "rice", "cafe", "other").contains(draft.category)) errors.put("category", R.string.contribution_category_required);
         } else if (step == 1) {
-            if (draft.photos.isEmpty()) errors.put("photos", R.string.contribution_photo_required);
-            if (draft.address.trim().isEmpty()) errors.put("address", R.string.required);
-        } else if (step == 2) {
-            if (!draft.validHours()) errors.put("hours", R.string.contribution_hours_error);
-            if (!draft.validPrices()) errors.put("price", R.string.contribution_price_error);
             if (!draft.validPhone()) errors.put("phone", R.string.invalid_phone);
             if (!draft.validWebsite()) errors.put("website", R.string.contribution_website_error);
+            if (draft.address.trim().isEmpty()) errors.put("address", R.string.required);
+        } else if (step == 2) {
+            if (draft.photos.isEmpty()) errors.put("photos", R.string.contribution_photo_required);
+        } else if (step == 3) {
+            if (!draft.validHours()) errors.put("hours", R.string.contribution_hours_error);
+            if (!draft.validPrices()) errors.put("price", R.string.contribution_price_error);
         }
         return errors;
     }
     public void publish() {
         if (busy() || stage == Stage.SAVED) return;
-        for (int i = 0; i < 3; i++) if (!validate(i).isEmpty()) { setStep(i); return; }
+        for (int i = 0; i < 4; i++) if (!validate(i).isEmpty()) { setStep(i); return; }
         stage = Stage.SAVING; changed(); emit(0);
         RestaurantSubmission snapshot = RestaurantSubmission.decode(draft.encode());
         ContributionPhotos.IO.execute(() -> {

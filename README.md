@@ -1,6 +1,6 @@
 # Foody
 
-Foody là đồ án Food Review cho buổi 4, **App architecture and local data**, và bài tập nhắc nhở của buổi 5. Ứng dụng Android viết bằng Java, dùng giao diện XML và được phát triển trong Android Studio.
+Foody là đồ án Food Review cho buổi 4, **App architecture and local data**, bài tập nhắc nhở của buổi 5 và bản đồ/thực hành của buổi 6. Ứng dụng Android viết bằng Java, dùng giao diện XML và được phát triển trong Android Studio.
 
 ## Chức năng
 
@@ -21,7 +21,7 @@ Foody là đồ án Food Review cho buổi 4, **App architecture and local data*
 
 ### Danh mục 3D trên Trang chủ
 
-`CircularCarouselView` là Custom ViewGroup Java/XML, uốn ảnh bằng Canvas Mesh quanh trụ 3D, có kéo/vuốt, quán tính, căn giữa bằng SpringAnimation và tự xoay chậm. Chỉ thao tác chọn của người dùng đổi bộ lọc; tự xoay không đổi danh sách. Chọn **Tất cả** cạnh Danh mục để trở lại các món/thức uống nổi bật ban đầu. Component giữ nguyên sáu danh mục, ảnh và ánh xạ bộ lọc cũ; kết quả lấy từ Room qua `HomeViewModel`.
+`CircularCarouselView` là Custom ViewGroup Java/XML, uốn ảnh bằng Canvas Mesh quanh trụ 3D, có kéo/vuốt, quán tính, căn giữa bằng SpringAnimation và tự xoay chậm. Sáu món đại diện được tách nền trong suốt, giữ ảnh và nhãn trên vòng xoay; sau khi chạm hoặc vuốt, vòng chờ 4,5 giây rồi mới xoay tiếp. Tự xoay không đổi danh sách; chỉ thao tác chọn của người dùng đổi bộ lọc. Chọn **Tất cả** cạnh Danh mục để xóa lựa chọn. Component giữ nguyên sáu bộ lọc cũ; kết quả lấy từ Room qua `HomeViewModel`.
 
 Chi tiết kiến trúc, XML attributes, vòng đời, trợ năng và kiểm thử ở [docs/CIRCULAR_CAROUSEL.md](docs/CIRCULAR_CAROUSEL.md).
 
@@ -34,19 +34,19 @@ Fragment ← LiveData  ← ViewModel  ← truy vấn Room
 - `RestaurantDao` trả về LiveData cho danh sách và chi tiết. Chi tiết lấy các món ăn và đánh giá liên quan theo khóa ngoại trong một truy vấn giao dịch Room.
 - Các Fragment quan sát LiveData theo vòng đời của giao diện. `SavedStateHandle` giữ từ khóa, bộ lọc và bản nháp đánh giá khi tạo lại màn hình.
 - `FoodyPreferences` dùng SharedPreferences để lưu thứ tự sắp xếp. Jetpack Navigation điều hướng giữa danh sách, chi tiết và biểu mẫu.
-- Room lưu lược đồ trong `app/schemas/`, nâng cấp 1 → 2 cho tên người nhận xét và ảnh đánh giá, 2 → 3 cho dữ liệu mẫu mở rộng, 3 → 4 cho ảnh bìa và thông tin quán đóng góp; giữ dữ liệu cũ.
+- Room lưu lược đồ trong `app/schemas/`, nâng cấp 1 → 2 cho tên người nhận xét và ảnh đánh giá, 2 → 3 cho dữ liệu mẫu mở rộng, 3 → 4 cho ảnh bìa và thông tin quán đóng góp, 4 → 5 thêm mười địa điểm mẫu; migration giữ nguyên dữ liệu đã lưu. Tên quán bổ sung là dữ liệu minh họa ngoại tuyến.
 
 ### Giao diện và đóng góp địa điểm
 
-Toàn ứng dụng dùng Be Vietnam Pro offline; thanh điều hướng giọt nước được vẽ bằng Canvas và spring. Thêm quán gồm bốn bước, có chọn/chụp nhiều ảnh, ảnh đại diện, đổi thứ tự, validation, lưu nháp và lưu Room thực tế. Ứng dụng hiện lưu trên thiết bị; chưa có máy chủ hoặc kiểm duyệt cộng đồng. Danh sách file, kiến trúc và giới hạn được ghi trong [báo cáo nâng cấp](docs/FOODY_UPGRADE.md).
+Giao diện dùng serif hệ thống, tiêu đề đậm và công thức monospace; thanh điều hướng giọt nước được vẽ bằng Canvas và spring. Thêm quán gồm bốn bước, có chọn/chụp nhiều ảnh, ảnh đại diện, đổi thứ tự, validation, lưu nháp và lưu Room thực tế. Ứng dụng hiện lưu trên thiết bị; chưa có máy chủ hoặc kiểm duyệt cộng đồng. Danh sách file, kiến trúc và giới hạn được ghi trong [báo cáo nâng cấp](docs/FOODY_UPGRADE.md).
 
 ## Session 5: nhắc khám phá quán
 
-Phạm vi theo `session-05.pdf`, trang 33–38: Food Review hoạt động hoàn toàn trên thiết bị. REST, WebSocket và outbox trong phần bài giảng là ví dụ cho đồ án Chat, không phải yêu cầu tích hợp vào Foody.
+Phạm vi theo `session-05.pdf`, trang 33–38: Dữ liệu Food Review lưu trên thiết bị. REST, WebSocket và outbox trong phần bài giảng là ví dụ cho đồ án Chat, không phải yêu cầu tích hợp vào Foody.
 
 - `RestaurantReminderWorker` đọc quán bằng truy vấn Room đồng bộ trong `doWork()`. Chọn ngẫu nhiên trong nhóm yêu thích trước; nếu chưa có yêu thích thì chọn trong toàn bộ danh sách; bảng rỗng thì bỏ qua.
 - `RestaurantReminders` tạo kênh `restaurant_reminders` khi ứng dụng khởi động và dùng `enqueueUniquePeriodicWork` với tên `daily-restaurant-reminder`, chính sách `KEEP`, chu kỳ 1 ngày. Mở lại ứng dụng không tạo lịch thứ hai.
-- Lần nhắc đầu sau khoảng 24 giờ. WorkManager không phải báo thức chính xác; Android có thể trì hoãn do pin hoặc chế độ nghỉ. Worker không cần kết nối mạng, không có quyền INTERNET hay ACCESS_NETWORK_STATE trong manifest hợp nhất.
+- Lần nhắc đầu sau khoảng 24 giờ. WorkManager không phải báo thức chính xác; Android có thể trì hoãn do pin hoặc chế độ nghỉ. Worker không cần kết nối mạng. Từ Session 6, ứng dụng có quyền INTERNET và ACCESS_NETWORK_STATE cho bản đồ và geocoding.
 - Android 13+ hỏi `POST_NOTIFICATIONS` lần đầu. Từ chối thì tắt nhắc nhở, hủy lịch và hiện thông báo giải thích; ứng dụng vẫn sử dụng bình thường. Có thể bật lại tại Hồ sơ. Nút **Cài đặt thông báo** giúp khôi phục khi hệ thống chặn quyền hoặc chặn kênh.
 - Công tắc lưu vào SharedPreferences; bật thì xếp lịch duy nhất, tắt thì hủy lịch và xóa thông báo đang hiển thị. Worker cũng kiểm tra lại lựa chọn và quyền trước khi gửi.
 - PendingIntent dùng `FLAG_IMMUTABLE | FLAG_UPDATE_CURRENT`; `MainActivity` xử lý cả khởi động mới và nhận intent khi đang mở. ID quán mẫu âm cũng được hỗ trợ. Xoay màn hình không mở trùng chi tiết.
@@ -73,3 +73,11 @@ Kiểm thử tự động: `.\gradlew.bat :app:testDebugUnitTest :app:connectedD
 6. Dùng **App Inspection → Database Inspector** trong Android Studio để xem các bảng `restaurants`, `dishes` và `reviews` khi chạy bản debug.
 
 Nguồn ảnh món ăn và quy ước giao diện được ghi trong [DESIGN.md](DESIGN.md).
+
+## Session 6: bản đồ và thực hành
+
+Mở **Hồ sơ → Khám phá & thực hành**, hoặc **Chỉ đường** ở chi tiết quán. Sidebar có bản đồ, trình tính khoảng cách từng bước và bài ôn tập. Thêm `MAPS_API_KEY` vào `local.properties` rồi build lại để bật Google Map nhúng; thiếu key vẫn dùng được danh sách, nhập/tra tọa độ và mở bản đồ ngoài. Quyền vị trí chỉ được hỏi khi bấm **Vị trí của tôi**. Cơ sở dữ liệu tự nâng lên schema 6 và giữ dữ liệu cũ.
+
+Ứng dụng nay dùng mạng cho Google Map/Geocoder; Room, đánh giá, yêu thích và Worker nhắc quán vẫn dùng dữ liệu trên thiết bị. Theo yêu cầu Session 6, chữ giao diện chuyển sang serif; công thức giữ monospace.
+
+Đối chiếu toàn bộ 40 trang, công thức, thay đổi và giới hạn kiểm chứng tại [docs/SESSION6.md](docs/SESSION6.md).

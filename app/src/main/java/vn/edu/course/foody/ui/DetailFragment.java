@@ -53,12 +53,21 @@ public final class DetailFragment extends Fragment {
         NavController navigation = NavHostFragment.findNavController(this);
         View loading = view.findViewById(R.id.loading);
         View missing = view.findViewById(R.id.detailMissing);
-        View content = view.findViewById(R.id.detailScroll);
+        android.widget.ScrollView content = view.findViewById(R.id.detailScroll);
         View action = view.findViewById(R.id.detailAction);
         View back = view.findViewById(R.id.back);
         ImageView photo = view.findViewById(R.id.detailPhoto);
-        android.widget.ScrollView detailScroll = view.findViewById(R.id.detailScroll);
+        android.widget.ScrollView detailScroll = content;
+        android.graphics.drawable.ColorDrawable toolbarColor = new android.graphics.drawable.ColorDrawable(requireContext().getColor(R.color.foody_surface));
+        toolbarColor.setAlpha(0);
+        view.findViewById(R.id.detailToolbar).setBackground(toolbarColor);
+        back.setBackgroundResource(R.drawable.foody_photo_remove_background);
+        view.findViewById(R.id.detailToolbarTitle).setAlpha(0);
         detailScroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> {
+            float progress = Math.min(1f, y / (220f * getResources().getDisplayMetrics().density));
+            toolbarColor.setAlpha(Math.round(255 * progress));
+            view.findViewById(R.id.detailToolbarTitle).setAlpha(progress);
+            view.findViewById(R.id.detailToolbar).setElevation(Math.min(8f, y / 20f));
             if (FoodyMotion.enabled(v.getContext())) {
                 photo.setTranslationY(Math.min(y * .18f,
                         42f * getResources().getDisplayMetrics().density));
@@ -131,6 +140,17 @@ public final class DetailFragment extends Fragment {
                 Cuisine cuisine = Cuisine.fromKey(item.category);
                 category.setText(cuisine == Cuisine.NOODLES ? R.string.filter_noodles : cuisine.label);
                 address.setText(item.address);
+                view.findViewById(R.id.detailDirections).setOnClickListener(v -> {
+                    Bundle args = new Bundle();
+                    args.putLong("restaurantId", item.id);
+                    navigation.navigate(R.id.sessionFragment, args);
+                });
+                view.findViewById(R.id.detailShare).setOnClickListener(v -> {
+                    Intent share = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                            .putExtra(Intent.EXTRA_TEXT, item.name + "\n" + item.address);
+                    try { startActivity(Intent.createChooser(share, getString(R.string.share_place))); }
+                    catch (ActivityNotFoundException e) { Toast.makeText(requireContext(), R.string.error_save, Toast.LENGTH_SHORT).show(); }
+                });
                 int stars = 0;
                 for (Review review : state.details.reviews) stars += review.rating;
                 int count = state.details.reviews.size();
@@ -139,6 +159,13 @@ public final class DetailFragment extends Fragment {
                 call.setOnClickListener(v -> dial(item.phone));
                 renderDishes(dishes, state.details.dishes);
                 renderReviews(reviews, state.details.reviews);
+                renderDistribution(view.findViewById(R.id.ratingDistribution), state.details.reviews);
+                OneShotPreDrawListener.add(view, () -> {
+                    float progress = Math.min(1f, detailScroll.getScrollY()
+                            / (220f * getResources().getDisplayMetrics().density));
+                    toolbarColor.setAlpha(Math.round(255 * progress));
+                    view.findViewById(R.id.detailToolbarTitle).setAlpha(progress);
+                });
             }
             favorite.setEnabled(!state.toggling);
             favorite.setText(item.favorite ? R.string.remove_favorite : R.string.save_favorite);
@@ -194,9 +221,46 @@ public final class DetailFragment extends Fragment {
             RestaurantPresentation.bindStar(score, true);
             score.setContentDescription(getString(R.string.stars, review.rating));
             comment.setText(review.comment);
+            comment.setMaxLines(4);
+            comment.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            if (review.comment.length() > 160) {
+                com.google.android.material.button.MaterialButton expand = new com.google.android.material.button.MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+                expand.setText(R.string.expand_review);
+                expand.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+                expand.setOnClickListener(v -> {
+                    boolean opening = comment.getMaxLines() == 4;
+                    if (FoodyMotion.enabled(requireContext())) android.transition.TransitionManager.beginDelayedTransition((android.view.ViewGroup) row, new android.transition.AutoTransition().setDuration(220));
+                    comment.setMaxLines(opening ? Integer.MAX_VALUE : 4);
+                    expand.setText(opening ? R.string.collapse_review : R.string.expand_review);
+                });
+                ((android.view.ViewGroup) comment.getParent()).addView(expand);
+            }
             comment.setVisibility(review.comment.isEmpty() ? View.GONE : View.VISIBLE);
             ReviewPhotos.show(row.findViewById(R.id.publishedPhotos), ReviewPhotos.parse(review.photos), null);
             parent.addView(row);
+        }
+    }
+
+    private void renderDistribution(LinearLayout parent, List<Review> reviews) {
+        parent.removeAllViews();
+        if (reviews.isEmpty()) return;
+        int[] counts = new int[5];
+        for (Review review : reviews) if (review.rating >= 1 && review.rating <= 5) counts[review.rating - 1]++;
+        float density = getResources().getDisplayMetrics().density;
+        for (int stars = 5; stars >= 1; stars--) {
+            LinearLayout row = new LinearLayout(requireContext()); row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            TextView label = body(getString(R.string.review_score, stars));
+            row.addView(label, new LinearLayout.LayoutParams((int)(64 * density), -2));
+            com.google.android.material.progressindicator.LinearProgressIndicator bar = new com.google.android.material.progressindicator.LinearProgressIndicator(requireContext());
+            bar.setMax(reviews.size()); bar.setTrackCornerRadius((int)(4 * density));
+            bar.setIndicatorColor(requireContext().getColor(R.color.foody_primary));
+            bar.setTrackColor(requireContext().getColor(R.color.foody_tint));
+            bar.setContentDescription(getString(R.string.stars, stars) + ": " + counts[stars - 1]);
+            row.addView(bar, new LinearLayout.LayoutParams(0, (int)(8 * density), 1));
+            TextView count = body(String.valueOf(counts[stars - 1])); count.setGravity(android.view.Gravity.END);
+            row.addView(count, new LinearLayout.LayoutParams((int)(36 * density), -2));
+            parent.addView(row);
+            bar.setProgressCompat(counts[stars - 1], FoodyMotion.enabled(requireContext()));
         }
     }
 

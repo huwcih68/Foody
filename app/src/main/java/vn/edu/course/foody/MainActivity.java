@@ -113,6 +113,11 @@ public class MainActivity extends AppCompatActivity {
         navigation.getCurrentBackStackEntry().getSavedStateHandle().set("requestedFilter", filter == null ? "ALL" : filter);
     }
 
+    public void openSearch() {
+        openBrowse(null);
+        navigation.getCurrentBackStackEntry().getSavedStateHandle().set("focusSearch", true);
+    }
+
     private void navigateRoot(int destination) {
         if (navigation.getCurrentDestination() != null && navigation.getCurrentDestination().getId() == destination) return;
         navigation.navigate(destination, null, new NavOptions.Builder().setLaunchSingleTop(true)

@@ -44,6 +44,16 @@ final class RestaurantPresentation {
         if (restaurantId == -14) return R.drawable.foody_coffee_ban_cong_real;
         if (restaurantId == -15) return R.drawable.foody_cake_cuoi_hem_real;
         if (restaurantId == -16) return R.drawable.foody_burger_bep_nho_real;
+        if (restaurantId == -17) return R.drawable.figma_dish_burger;
+        if (restaurantId == -18) return R.drawable.figma_dish_cake;
+        if (restaurantId == -19) return R.drawable.figma_dish_local;
+        if (restaurantId == -20) return R.drawable.figma_dish_pizza;
+        if (restaurantId == -21) return R.drawable.figma_drink_cappuccino;
+        if (restaurantId == -22) return R.drawable.figma_drink_coffee;
+        if (restaurantId == -23) return R.drawable.figma_drink_mango;
+        if (restaurantId == -24) return R.drawable.figma_drink_milkshake;
+        if (restaurantId == -25) return R.drawable.figma_category_local;
+        if (restaurantId == -26) return R.drawable.figma_category_lunch;
         return 0;
     }
 

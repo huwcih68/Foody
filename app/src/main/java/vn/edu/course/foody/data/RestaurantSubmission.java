@@ -54,6 +54,7 @@ public final class RestaurantSubmission {
     public String encode() {
         try {
             JSONObject o = new JSONObject();
+            o.put("formVersion", 2);
             o.put("id", id).put("name", name).put("address", address).put("phone", phone).put("category", category)
                     .put("cuisine", cuisine).put("description", description).put("signatureDishes", signatureDishes)
                     .put("city", city).put("ward", ward).put("website", website).put("minPrice", minPrice)
@@ -75,7 +76,8 @@ public final class RestaurantSubmission {
             d.website = o.optString("website"); d.minPrice = o.optString("minPrice"); d.maxPrice = o.optString("maxPrice");
             d.holidays = o.optString("holidays"); d.coverPhoto = o.optString("coverPhoto");
             d.openingMinutes = o.optInt("openingMinutes", 480); d.closingMinutes = o.optInt("closingMinutes", 1320);
-            d.days = o.optInt("days", 127); d.facilities = o.optInt("facilities"); d.step = Math.max(0, Math.min(3, o.optInt("step")));
+            d.days = o.optInt("days", 127); d.facilities = o.optInt("facilities"); d.step = Math.max(0, Math.min(4, o.optInt("step")));
+            if (o.optInt("formVersion", 1) < 2) d.step = new int[]{0, 1, 3, 4}[Math.min(3, d.step)];
             d.allDay = o.optBoolean("allDay");
             JSONArray photos = o.optJSONArray("photos");
             if (photos != null) for (int i = 0; i < Math.min(PHOTO_LIMIT, photos.length()); i++) {

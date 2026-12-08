@@ -39,6 +39,25 @@ public class CircularCarouselTest {
         new vn.edu.course.foody.data.FoodyPreferences(InstrumentationRegistry.getInstrumentation()
                 .getTargetContext()).markNotificationPermissionRequested();
     }
+    @Test public void categoryPhotosKeepAlphaAndAutoplayStartsWithoutChangingSelection() {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            await(scenario, a -> a.findViewById(R.id.homeCategories) != null);
+            scenario.onActivity(a -> {
+                CircularCarouselView carousel = carousel(a);
+                assertTrue(carousel.isAutoRotateEnabled());
+                assertEquals(6, carousel.getChildCount());
+                for (int resource : new int[]{R.drawable.category_cutout_local,
+                        R.drawable.category_cutout_fast, R.drawable.category_cutout_drink,
+                        R.drawable.category_cutout_breakfast, R.drawable.category_cutout_lunch,
+                        R.drawable.category_cutout_dinner}) {
+                    android.graphics.Bitmap photo = android.graphics.BitmapFactory.decodeResource(
+                            a.getResources(), resource);
+                    assertNotEquals(255, android.graphics.Color.alpha(photo.getPixel(0, 0)));
+                    photo.recycle();
+                }
+            });
+        }
+    }
     @Test public void selectionFiltersRoomOnHomeAndSurvivesRecreation() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             await(scenario, a -> a.findViewById(R.id.homeCategories) != null);
@@ -49,7 +68,7 @@ public class CircularCarouselTest {
                 carousel.selectItem(2, false);
             });
             await(scenario, a -> ((LinearLayout) a.findViewById(R.id.homeDrinks)).getChildCount() >= 4
-                    && a.findViewById(R.id.homeDishesSection).getVisibility() == View.GONE);
+                    && a.findViewById(R.id.homeDishesSection).getVisibility() == View.VISIBLE);
             scenario.onActivity(a -> {
                 assertEquals(2, model(a).selectedCategory());
                 for (vn.edu.course.foody.data.RestaurantSummary row : model(a).state().getValue().restaurants)
@@ -62,8 +81,8 @@ public class CircularCarouselTest {
                 assertEquals(2, model(a).selectedCategory());
                 a.findViewById(R.id.homeCategoryAll).performClick();
             });
-            await(scenario, a -> ((LinearLayout) a.findViewById(R.id.homeDishes)).getChildCount() == 4
-                    && ((LinearLayout) a.findViewById(R.id.homeDrinks)).getChildCount() == 4);
+            await(scenario, a -> ((LinearLayout) a.findViewById(R.id.homeDishes)).getChildCount() == Math.min(6, model(a).state().getValue().restaurants.size())
+                    && ((LinearLayout) a.findViewById(R.id.homeDrinks)).getChildCount() == Math.min(6, model(a).state().getValue().restaurants.size()));
             scenario.onActivity(a -> assertEquals(-1, model(a).selectedCategory()));
         }
     }
@@ -94,10 +113,13 @@ public class CircularCarouselTest {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             await(scenario, a -> a.findViewById(R.id.homeCategories) != null);
             scenario.onActivity(a -> carousel(a).setAutoRotateEnabled(false));
+            onView(withId(R.id.homeCategories)).perform(androidx.test.espresso.action.ViewActions.scrollTo());
+            int[] scrollBefore = {0};
+            scenario.onActivity(a -> scrollBefore[0] = ((ScrollView) a.findViewById(R.id.homeScroll)).getScrollY());
             onView(withId(R.id.homeCategories)).perform(swipe(.85f, .5f, .2f, .5f));
             await(scenario, a -> carousel(a).getSelectedIndex() >= 0);
             scenario.onActivity(a -> {
-                assertEquals(0, ((ScrollView) a.findViewById(R.id.homeScroll)).getScrollY());
+                assertEquals(scrollBefore[0], ((ScrollView) a.findViewById(R.id.homeScroll)).getScrollY());
                 a.findViewById(R.id.homeCategoryAll).performClick();
             });
             SystemClock.sleep(450);
@@ -137,6 +159,7 @@ public class CircularCarouselTest {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             await(scenario, a -> a.findViewById(R.id.homeCategories) != null);
             scenario.onActivity(a -> carousel(a).setAutoRotateEnabled(false));
+            onView(withId(R.id.homeCategories)).perform(androidx.test.espresso.action.ViewActions.scrollTo());
             onView(withId(R.id.homeCategories)).perform(new GeneralSwipeAction(Swipe.FAST,
                     view -> point(view, .9f, .5f), view -> point(view, .1f, .5f), Press.FINGER));
             await(scenario, a -> carousel(a).getSelectedIndex() >= 0

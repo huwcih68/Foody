@@ -92,6 +92,7 @@ public final class CircularCarouselView extends ViewGroup {
     private final float configuredRadius;
     private final float gap;
     private final float cornerRadius;
+    private final boolean cutoutItems;
     private final float perspective;
     private final float curvature;
     private final float tilt;
@@ -177,6 +178,7 @@ public final class CircularCarouselView extends ViewGroup {
         configuredRadius = Math.max(0, a.getDimension(R.styleable.CircularCarouselView_carouselRadius, 0));
         gap = Math.max(0, a.getDimension(R.styleable.CircularCarouselView_carouselGap, dp(12)));
         cornerRadius = Math.max(0, a.getDimension(R.styleable.CircularCarouselView_carouselCornerRadius, dp(18)));
+        cutoutItems = a.getBoolean(R.styleable.CircularCarouselView_carouselCutoutItems, false);
         perspective = Math.max(dp(200), a.getDimension(R.styleable.CircularCarouselView_carouselPerspective, dp(850)));
         curvature = clamp(a.getFloat(R.styleable.CircularCarouselView_carouselCurvature, 1), 0, 1);
         tilt = (float) Math.toRadians(clamp(a.getFloat(R.styleable.CircularCarouselView_carouselTilt, -8), -25, 25));
@@ -312,6 +314,7 @@ public final class CircularCarouselView extends ViewGroup {
     private void refreshSelectionTextures() {
         for (int i = 0; i < getChildCount(); i++) {
             CardView card = (CardView) getChildAt(i);
+            card.clearSelectionTexture();
             card.setSelected(i == selectedIndex);
             card.invalidate();
         }
@@ -689,6 +692,8 @@ public final class CircularCarouselView extends ViewGroup {
 
         boolean hitTest(float x, float y) { return facing > .12f && bounds.contains(x, y); }
 
+        void clearSelectionTexture() { selectedTexture = null; }
+
         @Override protected void onDraw(Canvas canvas) {
             if (texture == null || textureDirty) buildTexture();
             if (texture == null) return;
@@ -701,8 +706,14 @@ public final class CircularCarouselView extends ViewGroup {
                     stroke.setStyle(Paint.Style.STROKE);
                     stroke.setStrokeWidth(dp(2));
                     stroke.setColor(accentColor);
-                    border.drawRoundRect(pad + dp(1), pad + dp(1), pad + cardWidth - dp(1),
-                            pad + cardHeight - dp(1), cornerRadius, cornerRadius, stroke);
+                    if (cutoutItems) {
+                        float imageHeight = Math.min(cardHeight - dp(30), cardWidth);
+                        border.drawOval(pad + dp(1), pad + dp(1), pad + cardWidth - dp(1),
+                                pad + imageHeight - dp(1), stroke);
+                    } else {
+                        border.drawRoundRect(pad + dp(1), pad + dp(1), pad + cardWidth - dp(1),
+                                pad + cardHeight - dp(1), cornerRadius, cornerRadius, stroke);
+                    }
                 }
                 image = selectedTexture;
             }
@@ -717,10 +728,12 @@ public final class CircularCarouselView extends ViewGroup {
             Canvas canvas = new Canvas(texture);
             Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
             RectF rect = new RectF(pad, pad, pad + cardWidth, pad + cardHeight);
-            paint.setColor(getContext().getColor(R.color.foody_surface));
-            paint.setShadowLayer(dp(6), 0, dp(3), 0x30000000);
-            canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
-            paint.clearShadowLayer();
+            if (!cutoutItems) {
+                paint.setColor(getContext().getColor(R.color.foody_surface));
+                paint.setShadowLayer(dp(6), 0, dp(3), 0x30000000);
+                canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
+                paint.clearShadowLayer();
+            }
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inJustDecodeBounds = true;
             BitmapFactory.decodeResource(getResources(), item.image, options);
@@ -732,32 +745,62 @@ public final class CircularCarouselView extends ViewGroup {
             if (photo != null) {
                 android.graphics.BitmapShader shader = new android.graphics.BitmapShader(photo, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
                 android.graphics.Matrix matrix = new android.graphics.Matrix();
-                float scale = Math.max(cardWidth / photo.getWidth(), cardHeight / photo.getHeight());
+                float imageHeight = cutoutItems ? Math.min(cardHeight - dp(30), cardWidth) : cardHeight;
+                float scale = cutoutItems
+                        ? Math.min(cardWidth / photo.getWidth(), imageHeight / photo.getHeight())
+                        : Math.max(cardWidth / photo.getWidth(), cardHeight / photo.getHeight());
                 matrix.setScale(scale, scale);
                 matrix.postTranslate(pad + (cardWidth - photo.getWidth() * scale) / 2,
-                        pad + (cardHeight - photo.getHeight() * scale) / 2);
+                        pad + (imageHeight - photo.getHeight() * scale) / 2);
                 shader.setLocalMatrix(matrix);
                 paint.setShader(shader);
-                canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
+                if (cutoutItems) canvas.drawRect(pad, pad, pad + cardWidth, pad + imageHeight, paint);
+                else canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
                 paint.setShader(null);
                 // Decoded resource bitmaps may be shared by Resources. Let the GC own them.
             }
-            paint.setShader(new LinearGradient(0, pad + cardHeight * .42f, 0, rect.bottom,
-                    new int[]{0x00000000, 0xC9000000}, null, Shader.TileMode.CLAMP));
-            canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
-            paint.setShader(null);
+            if (!cutoutItems) {
+                paint.setShader(new LinearGradient(0, pad + cardHeight * .42f, 0, rect.bottom,
+                        new int[]{0x00000000, 0xC9000000}, null, Shader.TileMode.CLAMP));
+                canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
+                paint.setShader(null);
+            }
             paint.setColor(Color.WHITE);
             // Compensate for fitting on narrow screens; the front caption stays 14sp.
             paint.setTextSize(14 * getResources().getDisplayMetrics().scaledDensity / Math.max(.65f, fit));
-            paint.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.be_vietnam_pro_semibold));
+            paint.setTypeface(android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD));
             paint.setTextAlign(Paint.Align.LEFT);
             android.text.TextPaint text = new android.text.TextPaint(paint);
+            float titleWidth = paint.measureText(item.title, 0, item.title.length());
+            if (cutoutItems) {
+                text.setColor(Color.BLACK);
+                float pillHeight = 28 * getResources().getDisplayMetrics().density;
+                float pillWidth = Math.min(cardWidth - dp(12), Math.max(dp(68), titleWidth + dp(20)));
+                RectF pill = new RectF(pad + (cardWidth - pillWidth) / 2,
+                        pad + cardHeight - pillHeight, pad + (cardWidth + pillWidth) / 2,
+                        pad + cardHeight - dp(1));
+                paint.setColor(0xEEFFFFFF);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setShadowLayer(dp(3), 0, dp(1), 0x26000000);
+                canvas.drawRoundRect(pill, pillHeight / 2, pillHeight / 2, paint);
+                paint.clearShadowLayer();
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(dp(1));
+                paint.setColor(0x66FFFFFF);
+                canvas.drawRoundRect(pill, pillHeight / 2, pillHeight / 2, paint);
+                paint.setStyle(Paint.Style.FILL);
+                text.setColor(Color.BLACK);
+            }
             android.text.StaticLayout title = android.text.StaticLayout.Builder.obtain(item.title, 0,
-                            item.title.length(), text, Math.max(1, Math.round(cardWidth - dp(20))))
+                            item.title.length(), text, Math.max(1, Math.round(cutoutItems
+                                    ? Math.min(cardWidth - dp(20), titleWidth + dp(4))
+                                    : cardWidth - dp(20))))
                     .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).setIncludePad(false)
                     .setMaxLines(2).setEllipsize(TextUtils.TruncateAt.END).build();
             canvas.save();
-            canvas.translate(pad + dp(10), pad + cardHeight - dp(12) - title.getHeight());
+            canvas.translate(cutoutItems ? pad + (cardWidth - title.getWidth()) / 2 : pad + dp(10),
+                    cutoutItems ? pad + cardHeight - dp(7) - title.getHeight()
+                            : pad + cardHeight - dp(12) - title.getHeight());
             title.draw(canvas);
             canvas.restore();
             textureDirty = false;

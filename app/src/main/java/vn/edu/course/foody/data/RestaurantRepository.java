@@ -59,6 +59,14 @@ public final class RestaurantRepository {
         write(() -> dao.insertReview(review), result);
     }
 
+    public void updateCoordinates(long id, double latitude, double longitude, WriteResult result) {
+        if (!GeoMath.valid(latitude, longitude)) { result.onComplete(false); return; }
+        write(() -> {
+            if (dao.updateCoordinates(id, latitude, longitude) != 1)
+                throw new IllegalArgumentException("Restaurant missing");
+        }, result);
+    }
+
     private void write(Runnable operation, WriteResult result) {
         disk.execute(() -> {
             try {

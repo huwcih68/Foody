@@ -30,9 +30,11 @@ public class ContributionStorageTest {
             old.execSQL("INSERT INTO reviews (id, restaurantId, rating, comment, author, photos) VALUES (1, 42, 5, 'Ngon', 'An', '[]')");
             old.setVersion(3); old.close();
             FoodyDatabase db = Room.databaseBuilder(context, FoodyDatabase.class, name)
-                    .addMigrations(FoodyDatabase.MIGRATION_3_4).build();
+                    .addMigrations(FoodyDatabase.MIGRATION_3_4, FoodyDatabase.MIGRATION_4_5, FoodyDatabase.MIGRATION_5_6).build();
             try {
-                Restaurant row = db.restaurantDao().readAll().get(0);
+                Restaurant row = db.restaurantDao().readAll().stream()
+                        .filter(r -> r.id == 42).findFirst().get();
+                assertEquals(11, db.restaurantDao().readAll().size());
                 assertEquals("Quán cũ", row.name); assertTrue(row.favorite); assertEquals("", row.coverPhoto);
                 try (android.database.Cursor cursor = db.getOpenHelper().getReadableDatabase().query("SELECT comment FROM reviews WHERE restaurantId=42")) {
                     assertTrue(cursor.moveToFirst()); assertEquals("Ngon", cursor.getString(0));

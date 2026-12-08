@@ -16,6 +16,9 @@ public class Restaurant {
     @androidx.room.ColumnInfo(defaultValue = "''")
     @NonNull public String coverPhoto = "";
 
+    public Double latitude;
+    public Double longitude;
+
     public Restaurant(long id, @NonNull String name, @NonNull String address,
                       @NonNull String phone, @NonNull String category, boolean favorite) {
         this.id = id;

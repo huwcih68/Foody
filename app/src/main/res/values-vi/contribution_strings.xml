@@ -1,6 +1,6 @@
 <resources>
-    <string name="contribution_steps">Bước %1$d/4 · %2$s</string>
-    <string-array name="contribution_step_names"><item>Giới thiệu quán</item><item>Hình ảnh và vị trí</item><item>Phục vụ và liên hệ</item><item>Xem trước và đăng</item></string-array>
+    <string name="contribution_steps">Bước %1$d/5 · %2$s</string>
+    <string-array name="contribution_step_names"><item>Tên quán và danh mục</item><item>Địa chỉ và liên hệ</item><item>Hình ảnh quán và món ăn</item><item>Giờ mở cửa và thông tin</item><item>Xem trước và xác nhận</item></string-array>
     <string name="contribution_intro">Chia sẻ một địa điểm đáng khám phá. Bản nháp được giữ trên thiết bị này.</string>
     <string name="contribution_cuisine">Loại hình ẩm thực</string><string name="contribution_description">Giới thiệu quán</string>
     <string name="contribution_dishes">Món ăn nổi bật</string><string name="contribution_city">Tỉnh / thành phố</string>

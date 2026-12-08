@@ -1,0 +1,13 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+    <TextView android:id="@+id/mapNotice" style="@style/FoodyBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/map_demo" />
+    <androidx.fragment.app.FragmentContainerView android:id="@+id/googleMapContainer" android:layout_width="match_parent" android:layout_height="300dp" android:layout_marginTop="12dp" />
+    <TextView android:id="@+id/mapStatus" style="@style/FoodyBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:accessibilityLiveRegion="polite" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/mapMyPosition" style="@style/FoodyPrimaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/map_position" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/mapFit" style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/map_fit" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/mapLookup" style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/map_geocode" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/mapRadius" style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/map_all_radius" />
+    <TextView android:id="@+id/mapSummary" style="@style/FoodyBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" />
+    <LinearLayout android:id="@+id/mapPlaces" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="8dp" />
+</LinearLayout>
+</ScrollView>

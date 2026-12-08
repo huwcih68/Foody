@@ -74,7 +74,8 @@ public class RestaurantFlowTest {
             scenario.onActivity(activity -> activity.findViewById(R.id.saveRestaurant).performClick());
             scenario.onActivity(activity -> activity.findViewById(R.id.saveRestaurant).performClick());
             scenario.onActivity(activity -> {
-                assertEquals(3, contribution(activity).draft.step);
+                activity.findViewById(R.id.saveRestaurant).performClick();
+                assertEquals(4, contribution(activity).draft.step);
                 activity.findViewById(R.id.saveRestaurant).performClick();
                 activity.findViewById(R.id.saveRestaurant).performClick(); // double tap must not publish twice
             });

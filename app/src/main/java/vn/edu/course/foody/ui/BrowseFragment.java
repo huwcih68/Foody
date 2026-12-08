@@ -62,6 +62,21 @@ public final class BrowseFragment extends Fragment {
         View add = view.findViewById(R.id.openForm);
         View clear = view.findViewById(R.id.clearFilters);
         EditText search = view.findViewById(R.id.search);
+        navigation.getCurrentBackStackEntry().getSavedStateHandle()
+                .<Boolean>getLiveData("focusSearch").observe(getViewLifecycleOwner(), focus -> {
+                    if (!Boolean.TRUE.equals(focus)) return;
+                    navigation.getCurrentBackStackEntry().getSavedStateHandle().remove("focusSearch");
+                    search.requestFocus();
+                    search.post(() -> {
+                        if (getView() != view) return;
+                        WindowInsetsControllerCompat keyboard = ViewCompat.getWindowInsetsController(search);
+                        if (keyboard != null) keyboard.show(WindowInsetsCompat.Type.ime());
+                    });
+                });
+        search.setOnFocusChangeListener((v, focused) -> {
+            View field = (View) search.getParent().getParent();
+            if (focused) FoodyMotion.pop(field);
+        });
         ChipGroup filters = view.findViewById(R.id.filters);
         navigation.getCurrentBackStackEntry().getSavedStateHandle()
                 .<String>getLiveData("requestedFilter").observe(getViewLifecycleOwner(), requested -> {

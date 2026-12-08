@@ -102,6 +102,8 @@
                     android:importantForAccessibility="no" />
                 </FrameLayout>
 
+                <TextView android:id="@+id/ratingMood" style="@style/FoodyCardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/rating_0" android:accessibilityLiveRegion="polite" />
+                <TextView style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/review_hint" />
                 <TextView
                     style="@style/FoodyLabel"
                     android:layout_width="match_parent"

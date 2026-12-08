@@ -1,0 +1,24 @@
+<resources>
+    <string name="home_greeting">Good food. Great moments.</string>
+    <string name="home_local">Your pocket food guide</string>
+    <string name="home_headline">What tastes good today?</string>
+    <string name="home_featured">A delicious place to start</string>
+    <string name="home_featured_hint">Explore the menu, photos and honest reviews</string>
+    <string name="home_top">Loved by the community</string>
+    <string name="home_new">Your next discovery</string>
+    <string name="home_saved">Back to your favourites</string>
+    <string name="home_offline">Always here, even offline</string>
+    <string name="directions">Directions</string>
+    <string name="share_place">Share place</string>
+    <string name="rating_distribution">Community ratings</string>
+    <string name="review_hint">A little inspiration: taste, service, atmosphere, cleanliness and value.</string>
+    <string name="rating_0">How was your experience?</string>
+    <string name="rating_1">Disappointing</string>
+    <string name="rating_2">Could be better</string>
+    <string name="rating_3">Pretty good</string>
+    <string name="rating_4">Delicious!</string>
+    <string name="rating_5">A new favourite!</string>
+    <string name="expand_review">Read more</string>
+    <string name="collapse_review">Show less</string>
+    <string name="loading_content">Preparing your next discovery</string>
+</resources>

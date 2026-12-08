@@ -132,6 +132,10 @@ public final class ReviewFragment extends Fragment {
             updateButtons.run();
         });
         model.rating().observe(getViewLifecycleOwner(), selected -> {
+            TextView mood = view.findViewById(R.id.ratingMood);
+            mood.setText(new int[]{R.string.rating_0, R.string.rating_1, R.string.rating_2, R.string.rating_3, R.string.rating_4, R.string.rating_5}[Math.max(0, Math.min(5, selected))]);
+            mood.setTextColor(requireContext().getColor(selected >= 4 ? R.color.foody_success : R.color.foody_primary));
+            FoodyMotion.fade(mood);
             for (int i = 0; i < rating.getChildCount(); i++) {
                 ImageView button = (ImageView) rating.getChildAt(i);
                 button.setImageResource(i < selected ? R.drawable.ic_foody_star_full
@@ -183,7 +187,7 @@ public final class ReviewFragment extends Fragment {
             button.setBackgroundResource(ripple.resourceId);
             button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             button.setContentDescription(getResources().getQuantityString(R.plurals.rating_choice, value, value));
-            LinearLayout.LayoutParams target = new LinearLayout.LayoutParams(size, size);
+            LinearLayout.LayoutParams target = new LinearLayout.LayoutParams(0, size, 1f);
             if (value > 1) target.setMarginStart(gap);
             row.addView(button, target);
             button.setOnClickListener(v -> {

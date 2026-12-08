@@ -1,6 +1,6 @@
 <resources>
-    <string name="contribution_steps">Step %1$d of 4 · %2$s</string>
-    <string-array name="contribution_step_names"><item>Tell us about the place</item><item>Photos and location</item><item>Service and contact</item><item>Preview and publish</item></string-array>
+    <string name="contribution_steps">Step %1$d of 5 · %2$s</string>
+    <string-array name="contribution_step_names"><item>The essentials</item><item>Address and contact</item><item>Photos worth sharing</item><item>Hours and details</item><item>Preview and publish</item></string-array>
     <string name="contribution_intro">Share a place worth discovering. Your draft stays on this device.</string>
     <string name="contribution_cuisine">Cuisine</string><string name="contribution_description">About this place</string>
     <string name="contribution_dishes">Signature dishes</string><string name="contribution_city">City or province</string>

@@ -46,6 +46,7 @@ final class FoodyMotion {
         view.animate().cancel();
         if (enabled(view.getContext())) {
             view.animate().scaleX(scale).scaleY(scale)
+                    .setStartDelay(0)
                     .setDuration(scale == 1f ? 180 : MICRO)
                     .setInterpolator(scale == 1f ? new OvershootInterpolator(.55f)
                             : new AccelerateDecelerateInterpolator()).start();
@@ -68,11 +69,12 @@ final class FoodyMotion {
         view.animate().cancel();
         if (!enabled(view.getContext())) { view.setAlpha(1f); return; }
         view.setAlpha(.35f);
-        view.animate().alpha(1f).setDuration(COMPONENT).start();
+        view.animate().alpha(1f).setStartDelay(0).setDuration(COMPONENT).start();
     }
 
     static void confirm(View view) {
-        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+        view.performHapticFeedback(Build.VERSION.SDK_INT >= 30
+                ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.KEYBOARD_TAP);
     }
 
     static void pop(View view) {
@@ -80,7 +82,7 @@ final class FoodyMotion {
         view.animate().cancel();
         view.setScaleX(.78f);
         view.setScaleY(.78f);
-        view.animate().scaleX(1f).scaleY(1f).setDuration(COMPONENT)
+        view.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(COMPONENT)
                 .setInterpolator(new OvershootInterpolator(.8f)).start();
     }
 

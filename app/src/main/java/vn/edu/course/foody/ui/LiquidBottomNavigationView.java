@@ -133,7 +133,7 @@ public final class LiquidBottomNavigationView extends ViewGroup {
             super(c); this.index = index; label = c.getString(LABELS[index]);
             mutedIcon = ContextCompat.getDrawable(c, ICONS[index]).mutate(); activeIcon = ContextCompat.getDrawable(c, ICONS[index]).mutate();
             mutedIcon.setTint(c.getColor(R.color.foody_muted)); activeIcon.setTint(c.getColor(R.color.foody_primary));
-            text.setTypeface(ResourcesCompat.getFont(c, R.font.be_vietnam_pro_semibold)); text.setTextAlign(Paint.Align.CENTER); text.setColor(c.getColor(R.color.foody_ink));
+            text.setTypeface(android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)); text.setTextAlign(Paint.Align.CENTER); text.setColor(c.getColor(R.color.foody_ink));
             setClickable(true); setFocusable(true); setSelected(index == selected);
             pressX = new SpringAnimation(this, SpringAnimation.SCALE_X).setSpring(new SpringForce(1).setStiffness(500).setDampingRatio(.65f));
             pressY = new SpringAnimation(this, SpringAnimation.SCALE_Y).setSpring(new SpringForce(1).setStiffness(500).setDampingRatio(.65f));

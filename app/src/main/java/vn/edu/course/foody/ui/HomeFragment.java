@@ -29,7 +29,7 @@ import vn.edu.course.foody.R;
 public final class HomeFragment extends Fragment {
     private CircularCarouselView carousel;
     private int renderedCategory = Integer.MIN_VALUE;
-    private List<Long> renderedIds = new ArrayList<>();
+    private final int[] horizontalOffsets = new int[3];
 
     public HomeFragment() { super(R.layout.fragment_home); }
 
@@ -52,12 +52,21 @@ public final class HomeFragment extends Fragment {
             carousel.restoreSelection(-1);
             model.selectCategory(-1);
         });
+        android.widget.ScrollView scroll = view.findViewById(R.id.homeScroll);
+        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> {
+            ImageView cover = view.findViewById(R.id.homeFeaturePhoto);
+            cover.setTranslationY(FoodyMotion.enabled(v.getContext()) ? Math.min(dp(28), y * .12f) : 0);
+        });
         renderedCategory = Integer.MIN_VALUE;
-        renderedIds = new ArrayList<>();
+        if (savedState != null) {
+            int[] restored = savedState.getIntArray("homeHorizontalOffsets");
+            if (restored != null) System.arraycopy(restored, 0, horizontalOffsets, 0, Math.min(3, restored.length));
+        }
         model.state().observe(getViewLifecycleOwner(), state -> renderRestaurants(view, nav, state));
         view.findViewById(R.id.allDishes).setOnClickListener(v -> open(nav, model.filterName()));
-        view.findViewById(R.id.allDrinks).setOnClickListener(v -> open(nav, "CAFE"));
-        view.findViewById(R.id.homeSearch).setOnClickListener(v -> open(nav, null));
+        view.findViewById(R.id.allDrinks).setOnClickListener(v -> open(nav, model.filterName()));
+        view.findViewById(R.id.homeSearch).setOnClickListener(v ->
+                ((vn.edu.course.foody.MainActivity) requireActivity()).openSearch());
         view.findViewById(R.id.homeSettings).setOnClickListener(v -> nav.navigate(R.id.profileFragment));
         for (int id : new int[]{R.id.allDishes, R.id.allDrinks,
                 R.id.homeSearch, R.id.homeSettings}) {
@@ -90,44 +99,70 @@ public final class HomeFragment extends Fragment {
         }
         View root = getView();
         if (root != null) {
+            captureScroll(root);
             root.findViewById(R.id.homeDishes).animate().cancel();
             root.findViewById(R.id.homeDrinks).animate().cancel();
         }
         super.onDestroyView();
     }
 
+    @Override public void onSaveInstanceState(@NonNull Bundle out) {
+        if (getView() != null) captureScroll(getView());
+        out.putIntArray("homeHorizontalOffsets", horizontalOffsets);
+        super.onSaveInstanceState(out);
+    }
+
+    private void captureScroll(View root) {
+        int[] ids = {R.id.homeDishes, R.id.homeDrinks, R.id.homeSaved};
+        for (int i = 0; i < ids.length; i++)
+            horizontalOffsets[i] = ((View) root.findViewById(ids[i]).getParent()).getScrollX();
+    }
+
     private void renderRestaurants(View root, NavController nav, HomeViewModel.State state) {
-        List<Long> ids = new ArrayList<>();
-        if (state.category >= 0) for (RestaurantSummary row : state.restaurants) ids.add(row.restaurant.id);
-        if (renderedCategory == state.category && renderedIds.equals(ids)) return;
-        boolean animate = renderedCategory != Integer.MIN_VALUE && FoodyMotion.enabled(root.getContext());
+        root.findViewById(R.id.homeLoading).setVisibility(state.loading ? View.VISIBLE : View.GONE);
+        root.findViewById(R.id.homeScroll).setVisibility(state.loading ? View.GONE : View.VISIBLE);
+        if (state.loading) return;
+        List<RestaurantSummary> ranked = new ArrayList<>(state.restaurants);
+        ranked.sort((a, b) -> Double.compare(b.ratingAverage, a.ratingAverage));
+        List<RestaurantSummary> recent = new ArrayList<>(state.restaurants);
+        recent.sort((a, b) -> Long.compare(b.restaurant.id, a.restaurant.id));
+        List<RestaurantSummary> saved = new ArrayList<>();
+        for (RestaurantSummary row : state.restaurants) if (row.restaurant.favorite) saved.add(row);
+        boolean animate = renderedCategory != Integer.MIN_VALUE && renderedCategory != state.category;
+        if (animate) java.util.Arrays.fill(horizontalOffsets, 0);
         renderedCategory = state.category;
-        renderedIds = ids;
-        boolean drinks = state.category >= 0 && HomeViewModel.Category.values()[state.category].filter
-                == BrowseViewModel.Filter.CAFE;
-        root.findViewById(R.id.homeDishesSection).setVisibility(drinks ? View.GONE : View.VISIBLE);
-        root.findViewById(R.id.homeDishesScroll).setVisibility(drinks ? View.GONE : View.VISIBLE);
-        root.findViewById(R.id.homeDrinksSection).setVisibility(state.category < 0 || drinks ? View.VISIBLE : View.GONE);
-        root.findViewById(R.id.homeDrinksScroll).setVisibility(state.category < 0 || drinks ? View.VISIBLE : View.GONE);
         root.findViewById(R.id.homeCategoryAll).setSelected(state.category < 0);
         updateRow(root.findViewById(R.id.homeDishes), animate, () -> {
-            LinearLayout row = root.findViewById(R.id.homeDishes);
-            row.removeAllViews();
-            if (state.category < 0) {
-                addTiles(row, nav, new long[]{-2, -3, -4, -5},
-                        new int[]{R.string.figma_burger, R.string.figma_pizza, R.string.figma_local_dish, R.string.figma_cake},
-                        new int[]{R.string.figma_burger_place, R.string.figma_pizza_place, R.string.figma_local_place, R.string.figma_cake_place});
-            } else if (!drinks) addFilteredTiles(row, nav, state.restaurants);
+            LinearLayout row = root.findViewById(R.id.homeDishes); row.removeAllViews();
+            addFilteredTiles(row, nav, ranked.subList(0, Math.min(6, ranked.size())));
         });
         updateRow(root.findViewById(R.id.homeDrinks), animate, () -> {
-            LinearLayout row = root.findViewById(R.id.homeDrinks);
-            row.removeAllViews();
-            if (state.category < 0) {
-                addTiles(row, nav, new long[]{-6, -7, -8, -9},
-                        new int[]{R.string.figma_coffee, R.string.figma_milkshake, R.string.figma_cappuccino, R.string.figma_mango},
-                        new int[]{R.string.figma_coffee_place, R.string.figma_milkshake_place, R.string.figma_cappuccino_place, R.string.figma_mango_place});
-            } else if (drinks) addFilteredTiles(row, nav, state.restaurants);
+            LinearLayout row = root.findViewById(R.id.homeDrinks); row.removeAllViews();
+            addFilteredTiles(row, nav, recent.subList(0, Math.min(6, recent.size())));
         });
+        LinearLayout savedRow = root.findViewById(R.id.homeSaved); savedRow.removeAllViews();
+        root.findViewById(R.id.homeSavedSection).setVisibility(saved.isEmpty() ? View.GONE : View.VISIBLE);
+        addFilteredTiles(savedRow, nav, saved.subList(0, Math.min(6, saved.size())));
+        int[] rowIds = {R.id.homeDishes, R.id.homeDrinks, R.id.homeSaved};
+        for (int i = 0; i < rowIds.length; i++) {
+            final int offset = horizontalOffsets[i];
+            android.widget.HorizontalScrollView container = (android.widget.HorizontalScrollView) root.findViewById(rowIds[i]).getParent();
+            container.post(() -> { if (container.isAttachedToWindow()) container.scrollTo(offset, 0); });
+        }
+        View feature = root.findViewById(R.id.homeFeature);
+        feature.setVisibility(ranked.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!ranked.isEmpty()) {
+            RestaurantSummary best = ranked.get(0);
+            ImageView photo = root.findViewById(R.id.homeFeaturePhoto);
+            photo.setTag(null);
+            photo.setImageResource(RestaurantPresentation.photo(best.restaurant.id));
+            if (!best.restaurant.coverPhoto.isEmpty()) vn.edu.course.foody.data.ContributionPhotos.load(photo, best.restaurant.coverPhoto, 900);
+
+            ((TextView) root.findViewById(R.id.homeFeatureName)).setText(best.restaurant.name);
+            feature.setContentDescription(getString(R.string.home_featured) + ", " + best.restaurant.name);
+            feature.setOnClickListener(v -> openDetail(nav, best.restaurant.id, photo));
+            FoodyMotion.press(feature);
+        }
     }
 
     private void updateRow(LinearLayout row, boolean animate, Runnable bind) {
@@ -162,38 +197,26 @@ public final class HomeFragment extends Fragment {
             View tile = inflater.inflate(R.layout.item_home_tile, row, false);
             ImageView photo = tile.findViewById(R.id.tilePhoto);
             int image = RestaurantPresentation.photo(summary.restaurant.id);
+            photo.setTag(null);
             photo.setImageResource(image);
             if (!summary.restaurant.coverPhoto.isEmpty()) vn.edu.course.foody.data.ContributionPhotos.load(photo, summary.restaurant.coverPhoto, 600);
-            photo.setTransitionName(RestaurantPresentation.nameForTransition(summary.restaurant.id));
+
             if (image == 0) photo.setContentDescription(getString(R.string.no_photo));
             ((TextView) tile.findViewById(R.id.tileTitle)).setText(summary.restaurant.name);
-            ((TextView) tile.findViewById(R.id.tileSubtitle)).setText(summary.restaurant.address);
+            RestaurantPresentation.bindScore(tile.findViewById(R.id.tileScore), summary.ratingAverage, summary.ratingCount);
+            ((TextView) tile.findViewById(R.id.tileSubtitle)).setText(getString(Cuisine.fromKey(summary.restaurant.category).label) + " ? " + summary.restaurant.address);
             tile.setContentDescription(summary.restaurant.name + ", " + summary.restaurant.address);
             tile.setOnClickListener(v -> openDetail(nav, summary.restaurant.id, photo));
+            FoodyMotion.press(tile);
             row.addView(tile);
-        }
-    }
-
-    private void addTiles(LinearLayout row, NavController nav, long[] restaurantIds,
-                          int[] titles, int[] subtitles) {
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
-        for (int i = 0; i < restaurantIds.length; i++) {
-            View tile = inflater.inflate(R.layout.item_home_tile, row, false);
-            long restaurantId = restaurantIds[i];
-            ImageView photo = tile.findViewById(R.id.tilePhoto);
-            photo.setImageResource(RestaurantPresentation.photo(restaurantId));
-            photo.setTransitionName(RestaurantPresentation.nameForTransition(restaurantId));
-            ((TextView) tile.findViewById(R.id.tileTitle)).setText(titles[i]);
-            ((TextView) tile.findViewById(R.id.tileSubtitle)).setText(subtitles[i]);
-            tile.setContentDescription(getString(titles[i]) + ", " + getString(subtitles[i]));
-            tile.setOnClickListener(v -> openDetail(nav, restaurantId, photo));
-            row.addView(tile);
+            FoodyMotion.enter(tile, 12, Math.min(4, row.getChildCount() - 1) * 55L);
         }
     }
 
     private void openDetail(NavController nav, long restaurantId, ImageView photo) {
         if (nav.getCurrentDestination() == null ||
                 nav.getCurrentDestination().getId() != R.id.homeFragment) return;
+        photo.setTransitionName(RestaurantPresentation.nameForTransition(restaurantId));
         Bundle args = new Bundle();
         args.putLong("restaurantId", restaurantId);
         if (FoodyMotion.enabled(photo.getContext()) && photo.getVisibility() == View.VISIBLE

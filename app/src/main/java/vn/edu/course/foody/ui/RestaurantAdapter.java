@@ -70,6 +70,7 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
         RestaurantPresentation.bindPhoto(holder.photo, holder.placeholder, restaurant);
         holder.name.setText(restaurant.name);
         holder.address.setText(restaurant.address);
+        ((TextView) holder.itemView.findViewById(R.id.rowCategory)).setText(Cuisine.fromKey(restaurant.category).label);
         RestaurantPresentation.bindScore(holder.score, summary.ratingAverage, summary.ratingCount);
         holder.favorite.setImageResource(restaurant.favorite
                 ? R.drawable.ic_tab_saved_filled : R.drawable.ic_tab_saved);
@@ -79,6 +80,10 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
             holder.favorite.setEnabled(false);
             FoodyMotion.confirm(v);
             FoodyMotion.pop(v);
+            if (!restaurant.favorite) {
+                CelebrationView burst = holder.itemView.findViewById(R.id.heartParticles);
+                burst.burst(v.getX() + v.getWidth() / 2f, v.getY() + v.getHeight() / 2f, false);
+            }
             favorite.toggle(restaurant, () -> holder.favorite.setEnabled(true));
         });
         holder.favorite.setEnabled(true);

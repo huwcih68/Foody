@@ -19,12 +19,12 @@ import vn.edu.course.foody.data.RestaurantSummary;
 /** Home filter state survives rotation/process recreation and reads only Room. */
 public final class HomeViewModel extends AndroidViewModel {
     enum Category {
-        LOCAL(R.drawable.foody_category_local_real, R.string.figma_local, BrowseViewModel.Filter.RICE),
-        FAST(R.drawable.foody_category_fast_real, R.string.figma_fast, BrowseViewModel.Filter.OTHER),
-        DRINK(R.drawable.foody_category_drink_real, R.string.figma_drink, BrowseViewModel.Filter.CAFE),
-        BREAKFAST(R.drawable.foody_category_breakfast_real, R.string.figma_breakfast, BrowseViewModel.Filter.NOODLES),
-        LUNCH(R.drawable.foody_category_lunch_real, R.string.figma_lunch, BrowseViewModel.Filter.RICE),
-        DINNER(R.drawable.foody_category_dinner_real, R.string.figma_dinner, BrowseViewModel.Filter.OTHER);
+        LOCAL(R.drawable.category_cutout_local, R.string.figma_local, BrowseViewModel.Filter.RICE),
+        FAST(R.drawable.category_cutout_fast, R.string.figma_fast, BrowseViewModel.Filter.OTHER),
+        DRINK(R.drawable.category_cutout_drink, R.string.figma_drink, BrowseViewModel.Filter.CAFE),
+        BREAKFAST(R.drawable.category_cutout_breakfast, R.string.figma_breakfast, BrowseViewModel.Filter.NOODLES),
+        LUNCH(R.drawable.category_cutout_lunch, R.string.figma_lunch, BrowseViewModel.Filter.RICE),
+        DINNER(R.drawable.category_cutout_dinner, R.string.figma_dinner, BrowseViewModel.Filter.OTHER);
 
         final int photo, label;
         final BrowseViewModel.Filter filter;
@@ -34,9 +34,11 @@ public final class HomeViewModel extends AndroidViewModel {
     }
 
     static final class State {
+        final boolean loading;
         final int category;
         final List<RestaurantSummary> restaurants;
-        State(int category, List<RestaurantSummary> restaurants) {
+        State(int category, List<RestaurantSummary> restaurants, boolean loading) {
+            this.loading = loading;
             this.category = category;
             this.restaurants = Collections.unmodifiableList(restaurants);
         }
@@ -45,11 +47,13 @@ public final class HomeViewModel extends AndroidViewModel {
     private final SavedStateHandle saved;
     private final MediatorLiveData<State> state = new MediatorLiveData<>();
     private List<RestaurantSummary> restaurants = Collections.emptyList();
+    private boolean loading = true;
 
     public HomeViewModel(@NonNull Application application, SavedStateHandle saved) {
         super(application);
         this.saved = saved;
         state.addSource(((FoodyApplication) application).repository().observeAll(), rows -> {
+            loading = false;
             restaurants = rows == null ? Collections.emptyList() : rows;
             publish();
         });
@@ -75,6 +79,7 @@ public final class HomeViewModel extends AndroidViewModel {
         for (RestaurantSummary row : restaurants) {
             if (selected < 0 || Category.values()[selected].filter.includes(row.restaurant)) visible.add(row);
         }
-        state.setValue(new State(selected, visible));
+        state.setValue(new State(selected, visible, loading));
     }
 }
+
