@@ -34,6 +34,8 @@ public final class LiquidBottomNavigationView extends ViewGroup {
     private final SpringAnimation headSpring, tailSpring;
     private final float[] weights = {1, 0, 0, 0}, start = new float[4];
     private final Tab[] tabs = new Tab[4];
+    private final GlassBackdrop backdrop = new GlassBackdrop(this);
+    private final Path glassClip = new Path();
     private ValueAnimator animator;
     private OnItemSelectedListener listener;
     private int selected;
@@ -91,6 +93,9 @@ public final class LiquidBottomNavigationView extends ViewGroup {
     }
     protected void onDraw(Canvas c) {
         super.onDraw(c);
+        c.save(); glassClip.rewind(); glassClip.addRoundRect(dp(1), dp(4), getWidth() - dp(1), getHeight() - dp(4), dp(42), dp(42), Path.Direction.CW);
+        c.clipPath(glassClip); backdrop.draw(c); c.restore();
+        surface.setAlpha(android.os.Build.VERSION.SDK_INT >= 31 ? 205 : 245);
         c.drawRoundRect(dp(1), dp(4), getWidth() - dp(1), getHeight() - dp(4), dp(42), dp(42), surface);
         c.drawRoundRect(dp(1), dp(4), getWidth() - dp(1), getHeight() - dp(4), dp(42), dp(42), edge);
         for (int i = 0; i < 4; i++) c.drawCircle(center(i), dp(39), dp(22), idle);
@@ -109,6 +114,9 @@ public final class LiquidBottomNavigationView extends ViewGroup {
             bridge.close(); c.drawPath(bridge, liquid);
         }
         c.drawCircle(tailX, y, rt, liquid); c.drawCircle(headX, y, rh, liquid);
+        edge.setColor(getContext().getColor(R.color.foody_ink)); edge.setAlpha(45);
+        c.drawArc(headX - rh + dp(2), y - rh + dp(2), headX + rh - dp(2), y + rh - dp(2), 210, 105, false, edge);
+        edge.setColor(getContext().getColor(R.color.foody_line));
     }
     private float center(int i) { return dp(6) + (getWidth() - dp(12)) * (i + .5f) / 4; }
     private float dp(float x) { return x * getResources().getDisplayMetrics().density; }
@@ -121,7 +129,8 @@ public final class LiquidBottomNavigationView extends ViewGroup {
     protected void onVisibilityChanged(View changed, int visibility) {
         super.onVisibilityChanged(changed, visibility); if (headSpring != null && visibility != VISIBLE) finishMotion();
     }
-    protected void onDetachedFromWindow() { finishMotion(); super.onDetachedFromWindow(); }
+    protected void onAttachedToWindow() { super.onAttachedToWindow(); backdrop.attach(); }
+    protected void onDetachedFromWindow() { backdrop.detach(); finishMotion(); super.onDetachedFromWindow(); }
     @Override protected void onWindowVisibilityChanged(int visibility) {
         super.onWindowVisibilityChanged(visibility);
         if (headSpring != null && visibility != VISIBLE) finishMotion();
@@ -133,7 +142,7 @@ public final class LiquidBottomNavigationView extends ViewGroup {
             super(c); this.index = index; label = c.getString(LABELS[index]);
             mutedIcon = ContextCompat.getDrawable(c, ICONS[index]).mutate(); activeIcon = ContextCompat.getDrawable(c, ICONS[index]).mutate();
             mutedIcon.setTint(c.getColor(R.color.foody_muted)); activeIcon.setTint(c.getColor(R.color.foody_primary));
-            text.setTypeface(android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)); text.setTextAlign(Paint.Align.CENTER); text.setColor(c.getColor(R.color.foody_ink));
+            text.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.be_vietnam_pro_bold)); text.setTextAlign(Paint.Align.CENTER); text.setColor(c.getColor(R.color.foody_ink));
             setClickable(true); setFocusable(true); setSelected(index == selected);
             pressX = new SpringAnimation(this, SpringAnimation.SCALE_X).setSpring(new SpringForce(1).setStiffness(500).setDampingRatio(.65f));
             pressY = new SpringAnimation(this, SpringAnimation.SCALE_Y).setSpring(new SpringForce(1).setStiffness(500).setDampingRatio(.65f));

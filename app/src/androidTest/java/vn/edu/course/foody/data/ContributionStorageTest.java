@@ -30,7 +30,7 @@ public class ContributionStorageTest {
             old.execSQL("INSERT INTO reviews (id, restaurantId, rating, comment, author, photos) VALUES (1, 42, 5, 'Ngon', 'An', '[]')");
             old.setVersion(3); old.close();
             FoodyDatabase db = Room.databaseBuilder(context, FoodyDatabase.class, name)
-                    .addMigrations(FoodyDatabase.MIGRATION_3_4, FoodyDatabase.MIGRATION_4_5, FoodyDatabase.MIGRATION_5_6).build();
+                    .addMigrations(FoodyDatabase.MIGRATION_3_4, FoodyDatabase.MIGRATION_4_5, FoodyDatabase.MIGRATION_5_6, FoodyDatabase.MIGRATION_6_7).build();
             try {
                 Restaurant row = db.restaurantDao().readAll().stream()
                         .filter(r -> r.id == 42).findFirst().get();

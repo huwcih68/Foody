@@ -32,13 +32,9 @@ public final class RestaurantMapViewModel extends AndroidViewModel {
     final LiveData<List<RestaurantSummary>> places;
     final MutableLiveData<Location> position = new MutableLiveData<>();
     final MutableLiveData<String> status = new MutableLiveData<>("");
-    final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
     double radiusKm;
-    private final ExecutorService geocoding = Executors.newSingleThreadExecutor();
-    private final Handler main = new Handler(Looper.getMainLooper());
     private CancellationTokenSource locationTask;
     private volatile boolean cleared;
-    private volatile int lookupGeneration;
     public RestaurantMapViewModel(@NonNull Application app) {
         super(app); repository = ((FoodyApplication) app).repository(); places = repository.observeAll();
     }
@@ -49,6 +45,10 @@ public final class RestaurantMapViewModel extends AndroidViewModel {
     @android.annotation.SuppressLint("MissingPermission")
     void locate() {
         if (!permitted()) { position.setValue(null); return; }
+        android.location.LocationManager manager = (android.location.LocationManager) getApplication().getSystemService(android.content.Context.LOCATION_SERVICE);
+        if (manager != null && !androidx.core.location.LocationManagerCompat.isLocationEnabled(manager)) {
+            status.setValue(getApplication().getString(R.string.map_gps_off)); return;
+        }
         cancelLocation();
         CancellationTokenSource task = new CancellationTokenSource(); locationTask = task;
         status.setValue(getApplication().getString(R.string.map_locating));
@@ -69,36 +69,5 @@ public final class RestaurantMapViewModel extends AndroidViewModel {
         } catch (SecurityException e) { position.setValue(null); status.setValue(getApplication().getString(R.string.map_denied)); }
     }
     void cancelLocation() { if (locationTask != null) { locationTask.cancel(); locationTask = null; } }
-    // Geocoder đồng bộ chạy trên executor, bao gồm Android trước API 33.
-    void lookup(List<Restaurant> rows) {
-        if (Boolean.TRUE.equals(busy.getValue()) || rows.isEmpty()) return;
-        if (!Geocoder.isPresent()) { status.setValue(getApplication().getString(R.string.map_lookup_failed)); return; }
-        busy.setValue(true); int generation = ++lookupGeneration;
-        geocoding.execute(() -> {
-            int failures = 0;
-            Geocoder coder = new Geocoder(getApplication(), Locale.getDefault());
-            for (int i = 0; i < rows.size() && !Thread.currentThread().isInterrupted(); i++) {
-                if (generation != lookupGeneration) break;
-                Restaurant row = rows.get(i); final int index = i + 1;
-                main.post(() -> { if (!cleared && generation == lookupGeneration) status.setValue(getApplication().getString(R.string.map_geocoding, index, rows.size())); });
-                try {
-                    @SuppressWarnings("deprecation")
-                    List<Address> found = coder.getFromLocationName(row.address + ", Việt Nam", 1);
-                    if (found == null || found.isEmpty()) { failures++; continue; }
-                    Address address = found.get(0);
-                    if (!address.hasLatitude() || !address.hasLongitude()) { failures++; continue; }
-                    main.post(() -> {
-                        if (!cleared && generation == lookupGeneration) repository.updateCoordinates(row.id, address.getLatitude(), address.getLongitude(), ok -> {
-                            if (!ok && !cleared) status.setValue(getApplication().getString(R.string.error_save));
-                        });
-                    });
-                } catch (Exception error) { failures++; }
-            }
-            final int failed = failures;
-            main.post(() -> { if (!cleared && generation == lookupGeneration) {
-                busy.setValue(false); status.setValue(failed > 0 ? getApplication().getString(R.string.map_lookup_failed) : "Đã cập nhật tọa độ.");
-            }});
-        });
-    }
-    @Override protected void onCleared() { cleared = true; lookupGeneration++; cancelLocation(); geocoding.shutdownNow(); }
+    @Override protected void onCleared() { cleared = true; cancelLocation(); }
 }

@@ -143,7 +143,7 @@ public final class DetailFragment extends Fragment {
                 view.findViewById(R.id.detailDirections).setOnClickListener(v -> {
                     Bundle args = new Bundle();
                     args.putLong("restaurantId", item.id);
-                    navigation.navigate(R.id.sessionFragment, args);
+                    navigation.navigate(R.id.restaurantMapFragment, args);
                 });
                 view.findViewById(R.id.detailShare).setOnClickListener(v -> {
                     Intent share = new Intent(Intent.ACTION_SEND).setType("text/plain")

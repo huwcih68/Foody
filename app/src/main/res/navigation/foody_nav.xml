@@ -33,8 +33,8 @@
     <fragment android:id="@+id/restaurantFormFragment"
         android:name="vn.edu.course.foody.ui.RestaurantFormFragment"
         android:label="@string/add_restaurant" />
-    <fragment android:id="@+id/sessionFragment" android:name="vn.edu.course.foody.ui.SessionFragment"
-        android:label="@string/session_title">
+    <fragment android:id="@+id/restaurantMapFragment" android:name="vn.edu.course.foody.ui.RestaurantMapFragment"
+        android:label="@string/map_title">
         <argument android:name="restaurantId" app:argType="long" android:defaultValue="0L" />
     </fragment>
 </navigation>

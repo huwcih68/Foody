@@ -204,7 +204,7 @@ public final class HomeFragment extends Fragment {
             if (image == 0) photo.setContentDescription(getString(R.string.no_photo));
             ((TextView) tile.findViewById(R.id.tileTitle)).setText(summary.restaurant.name);
             RestaurantPresentation.bindScore(tile.findViewById(R.id.tileScore), summary.ratingAverage, summary.ratingCount);
-            ((TextView) tile.findViewById(R.id.tileSubtitle)).setText(getString(Cuisine.fromKey(summary.restaurant.category).label) + " ? " + summary.restaurant.address);
+            ((TextView) tile.findViewById(R.id.tileSubtitle)).setText(getString(Cuisine.fromKey(summary.restaurant.category).label) + " · " + summary.restaurant.address);
             tile.setContentDescription(summary.restaurant.name + ", " + summary.restaurant.address);
             tile.setOnClickListener(v -> openDetail(nav, summary.restaurant.id, photo));
             FoodyMotion.press(tile);

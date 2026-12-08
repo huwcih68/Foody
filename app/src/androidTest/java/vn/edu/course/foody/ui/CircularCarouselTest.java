@@ -39,12 +39,12 @@ public class CircularCarouselTest {
         new vn.edu.course.foody.data.FoodyPreferences(InstrumentationRegistry.getInstrumentation()
                 .getTargetContext()).markNotificationPermissionRequested();
     }
-    @Test public void categoryPhotosKeepAlphaAndAutoplayStartsWithoutChangingSelection() {
+    @Test public void categoryPhotosKeepAlphaAndStayStillUntilInteraction() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             await(scenario, a -> a.findViewById(R.id.homeCategories) != null);
             scenario.onActivity(a -> {
                 CircularCarouselView carousel = carousel(a);
-                assertTrue(carousel.isAutoRotateEnabled());
+                assertFalse(carousel.isAutoRotateEnabled());
                 assertEquals(6, carousel.getChildCount());
                 for (int resource : new int[]{R.drawable.category_cutout_local,
                         R.drawable.category_cutout_fast, R.drawable.category_cutout_drink,

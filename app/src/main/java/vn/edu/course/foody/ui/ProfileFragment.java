@@ -47,7 +47,7 @@ public final class ProfileFragment extends Fragment {
         FoodyApplication app = (FoodyApplication) requireActivity().getApplication();
         FoodyPreferences prefs = app.preferences();
         NavController nav = NavHostFragment.findNavController(this);
-        view.findViewById(R.id.profileSession).setOnClickListener(v -> nav.navigate(R.id.sessionFragment));
+        view.findViewById(R.id.profileMap).setOnClickListener(v -> nav.navigate(R.id.restaurantMapFragment));
         TextView count = view.findViewById(R.id.profileSavedCount);
         app.repository().observeAll().observe(getViewLifecycleOwner(), items -> {
             int saved = 0;

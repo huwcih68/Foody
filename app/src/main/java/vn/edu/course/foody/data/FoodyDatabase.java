@@ -6,9 +6,26 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(entities = {Restaurant.class, Dish.class, Review.class, RestaurantInfo.class}, version = 6, exportSchema = true)
+@Database(entities = {Restaurant.class, Dish.class, Review.class, RestaurantInfo.class}, version = 7, exportSchema = true)
 public abstract class FoodyDatabase extends RoomDatabase {
     public abstract RestaurantDao restaurantDao();
+
+    public static final Migration MIGRATION_6_7 = new Migration(6, 7) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            removeRetiredVenue(db);
+            // Only bundled reviews are removed; authored reviews keep their positive IDs.
+            db.execSQL("DELETE FROM reviews WHERE id IN (-1, -2, -3)");
+            db.execSQL("UPDATE restaurants SET phone = '' WHERE phone IN ('02800000001', '02800000002', '02800000003')");
+        }
+    };
+
+    private static void removeRetiredVenue(SupportSQLiteDatabase db) {
+        String match = "restaurantId IN (SELECT id FROM restaurants WHERE lower(trim(name)) = 'trà cháy')";
+        db.execSQL("DELETE FROM reviews WHERE " + match);
+        db.execSQL("DELETE FROM dishes WHERE " + match);
+        db.execSQL("DELETE FROM restaurant_info WHERE " + match);
+        db.execSQL("DELETE FROM restaurants WHERE lower(trim(name)) = 'trà cháy'");
+    }
 
     public static final Migration MIGRATION_5_6 = new Migration(5, 6) {
         @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
@@ -39,7 +56,7 @@ public abstract class FoodyDatabase extends RoomDatabase {
             db.execSQL("ALTER TABLE reviews ADD COLUMN author TEXT NOT NULL DEFAULT ''");
             db.execSQL("ALTER TABLE reviews ADD COLUMN photos TEXT NOT NULL DEFAULT '[]'");
             addVegetarianSample(db);
-            addSampleReviews(db);
+
         }
     };
 
@@ -49,12 +66,12 @@ public abstract class FoodyDatabase extends RoomDatabase {
         }
     };
 
-    public static final Callback SAMPLE_DATA = new Callback() {
+    public static final Callback CATALOG_DATA = new Callback() {
         @Override
         public void onCreate(@NonNull SupportSQLiteDatabase db) {
-            addRestaurant(db, 3, "Phở Nhà Mộc", "28 Nguyễn Du, Quận 1", "02800000001", "noodles");
-            addRestaurant(db, 2, "Cơm Tấm Bếp Nhà", "115 Võ Văn Tần, Quận 3", "02800000002", "rice");
-            addRestaurant(db, 1, "Cà Phê Hiên Nhỏ", "40 Nguyễn Hữu Cảnh, Bình Thạnh", "02800000003", "cafe");
+            addRestaurant(db, 3, "Phở Nhà Mộc", "28 Nguyễn Du, Quận 1", "", "noodles");
+            addRestaurant(db, 2, "Cơm Tấm Bếp Nhà", "115 Võ Văn Tần, Quận 3", "", "rice");
+            addRestaurant(db, 1, "Cà Phê Hiên Nhỏ", "40 Nguyễn Hữu Cảnh, Bình Thạnh", "", "cafe");
             addVegetarianSample(db);
             addDish(db, 3, "Phở bò tái", 65000);
             addDish(db, 3, "Phở bò đặc biệt", 79000);
@@ -63,7 +80,7 @@ public abstract class FoodyDatabase extends RoomDatabase {
             addDish(db, 1, "Cà phê sữa đá", 35000);
             addDish(db, 1, "Bạc xỉu", 39000);
             addExpandedSample(db);
-            addSampleReviews(db);
+
             addDiscoverySample(db);
         }
     };
@@ -86,7 +103,7 @@ public abstract class FoodyDatabase extends RoomDatabase {
     }
 
     private static void addExpandedSample(SupportSQLiteDatabase db) {
-        // Negative IDs keep bundled examples separate from user-created auto IDs.
+        // Reserved catalog IDs do not consume user-created auto IDs.
         addDish(db, -1, "Cơm chay thập cẩm", 49000);
         addDish(db, -1, "Đậu hũ sốt cà", 39000);
         addRestaurant(db, -2, "Quán Góc Phố", "18 Nguyễn Trãi, Quận 1", "", "other");
@@ -137,7 +154,7 @@ public abstract class FoodyDatabase extends RoomDatabase {
     }
 
     private static void addDiscoverySample(SupportSQLiteDatabase db) {
-        // Fictional demo venues; reserved negative IDs never consume user auto IDs.
+        // Legacy catalog entries are unverified; no coordinates are assigned.
         addRestaurant(db, -17, "Burger Góc Vườn", "36 Nguyễn Văn Thủ, Quận 1", "", "other");
         addDish(db, -17, "Burger bò hai tầng", 89000);
         addDish(db, -17, "Khoai tây phô mai", 39000);
@@ -170,17 +187,4 @@ public abstract class FoodyDatabase extends RoomDatabase {
         addDish(db, -26, "Cơm gà nướng", 69000);
     }
 
-    private static void addSampleReviews(SupportSQLiteDatabase db) {
-        addSampleReview(db, -1, 2, 5, "Minh An", "Sườn nướng thơm, cơm và đồ chua vừa miệng.");
-        addSampleReview(db, -2, 3, 5, "Nguyễn Thị Phương Thảo",
-                "Nước dùng thơm, vị thanh. Mình ghé buổi sáng và lên món nhanh.");
-        addSampleReview(db, -3, 3, 4, "Minh An", "Bánh phở mềm, phần tái vừa chín.");
-    }
-
-    private static void addSampleReview(SupportSQLiteDatabase db, long id, long restaurantId,
-                                        int rating, String author, String comment) {
-        db.execSQL("INSERT INTO reviews (id, restaurantId, rating, author, comment) "
-                        + "SELECT ?, id, ?, ?, ? FROM restaurants WHERE id = ?",
-                new Object[]{id, rating, author, comment, restaurantId});
-    }
 }

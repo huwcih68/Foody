@@ -11,15 +11,15 @@
         <item name="android:color">@color/foody_tint</item>
     </style>
     <style name="FigmaSection">
-        <item name="android:fontFamily">serif</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
         <item name="android:textColor">@color/figma_ink</item>
         <item name="android:textSize">20sp</item>
     </style>
     <style name="FigmaSeeAll">
-        <item name="android:fontFamily">serif</item>
-        <item name="fontFamily">serif</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/foody_primary</item>
+        <item name="android:textColor">@color/foody_ink</item>
         <item name="android:textSize">14sp</item>
     </style>
     <style name="FigmaTab">
@@ -46,39 +46,39 @@
         <item name="boxCornerRadiusBottomStart">10dp</item>
         <item name="boxCornerRadiusBottomEnd">10dp</item>
     </style>
-    <color name="foody_background">#FFF8F3</color>
-    <color name="foody_surface">#FFFFFF</color>
-    <color name="foody_ink">#211A16</color>
-    <color name="foody_muted">#6D5F58</color>
-    <color name="foody_accent">#C44832</color>
-    <color name="foody_primary">#B83D28</color>
-    <color name="foody_on_primary">#FFFFFF</color>
-    <color name="foody_tint">#FBE3D7</color>
-    <color name="foody_line">#E9DAD0</color>
-    <color name="foody_success">#206644</color>
-    <color name="foody_success_tint">#E1F0E5</color>
+    <color name="foody_background">#E5E4E2</color>
+    <color name="foody_surface">#F5F3F4</color>
+    <color name="foody_ink">#3A0F34</color>
+    <color name="foody_muted">#6D5266</color>
+    <color name="foody_accent">#946000</color>
+    <color name="foody_primary">#EAA000</color>
+    <color name="foody_on_primary">#3A0F34</color>
+    <color name="foody_tint">#F3DFB4</color>
+    <color name="foody_line">#C9BDC5</color>
+    <color name="foody_success">#276347</color>
+    <color name="foody_success_tint">#DDEBDD</color>
 
     <style name="FoodyHeading">
-        <item name="android:fontFamily">serif</item>
-        <item name="fontFamily">serif</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/foody_ink</item>
         <item name="android:textSize">28sp</item>
     </style>
     <style name="FoodyBody">
-        <item name="android:fontFamily">serif</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
         <item name="android:textColor">@color/foody_muted</item>
         <item name="android:textSize">16sp</item>
     </style>
     <style name="FoodyMeta" parent="FoodyBody">
-        <item name="android:fontFamily">serif</item>
-        <item name="fontFamily">serif</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">14sp</item>
     </style>
     <style name="FoodyLabel" parent="FoodyMeta">
-        <item name="android:fontFamily">serif</item>
-        <item name="fontFamily">serif</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/foody_ink</item>
     </style>
@@ -89,8 +89,8 @@
         <item name="android:textColor">@color/foody_accent</item>
     </style>
     <style name="FoodySection" parent="FoodyCardTitle">
-        <item name="android:fontFamily">serif</item>
-        <item name="fontFamily">serif</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/foody_ink</item>
         <item name="android:textSize">23sp</item>
@@ -110,8 +110,8 @@
         <item name="boxCornerRadiusBottomEnd">@dimen/foody_radius_medium</item>
     </style>
     <style name="FoodyPrimaryButton" parent="Widget.Material3.Button">
-        <item name="android:fontFamily">serif</item>
-        <item name="fontFamily">serif</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:textStyle">bold</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:textAllCaps">false</item>
@@ -120,8 +120,8 @@
         <item name="cornerRadius">14dp</item>
     </style>
     <style name="FoodySecondaryButton" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:fontFamily">serif</item>
-        <item name="fontFamily">serif</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:textStyle">bold</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:minWidth">48dp</item>
@@ -134,8 +134,8 @@
         <item name="cornerRadius">14dp</item>
     </style>
     <style name="FoodyFilterChip" parent="Widget.Material3.Chip.Filter">
-        <item name="android:fontFamily">serif</item>
-        <item name="fontFamily">serif</item>
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
         <item name="android:textStyle">bold</item>
         <item name="chipBackgroundColor">@color/foody_chip_fill</item>
         <item name="chipStrokeColor">@color/foody_chip_stroke</item>

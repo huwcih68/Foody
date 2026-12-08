@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="foody_background">#FF171311</color>
-    <color name="foody_surface">#FF25201D</color>
-    <color name="foody_ink">#FFF5EDE7</color>
-    <color name="foody_muted">#FFCBBAB0</color>
-    <color name="foody_accent">#FFFFAA91</color>
-    <color name="foody_primary">#FFFFAA91</color>
-    <color name="foody_on_primary">#FF211A16</color>
-    <color name="foody_tint">#FF4A2B20</color>
-    <color name="foody_line">#FF4B403A</color>
-    <color name="foody_success">#FF85CDA7</color>
-    <color name="foody_success_tint">#FF243A2E</color>
-    <color name="figma_peach">#FF171311</color>
-    <color name="figma_ink">#FFF5EDE7</color>
-    <color name="figma_muted">#FFD4C4BA</color>
-    <color name="figma_orange">#FFFFAA91</color>
+    <color name="foody_background">#6F4E37</color>
+    <color name="foody_surface">#37291F</color>
+    <color name="foody_ink">#DDE3E8</color>
+    <color name="foody_muted">#D1C6C1</color>
+    <color name="foody_accent">#E6E0F0</color>
+    <color name="foody_primary">#E6E0F0</color>
+    <color name="foody_on_primary">#34243B</color>
+    <color name="foody_tint">#564252</color>
+    <color name="foody_line">#A18E82</color>
+    <color name="foody_success">#A9DBBA</color>
+    <color name="foody_success_tint">#294235</color>
+    <color name="figma_peach">#6F4E37</color>
+    <color name="figma_ink">#DDE3E8</color>
+    <color name="figma_muted">#D1C6C1</color>
+    <color name="figma_orange">#E6E0F0</color>
 </resources>

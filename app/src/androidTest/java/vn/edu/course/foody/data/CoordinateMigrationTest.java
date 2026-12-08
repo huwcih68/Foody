@@ -21,7 +21,7 @@ public class CoordinateMigrationTest {
         old.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '536ea7af9eaad776298fc23fc6277b00')");
         old.execSQL("INSERT INTO restaurants (id,name,address,phone,category,favorite,coverPhoto) VALUES (1,'Test','Address','','rice',1,'')");
         old.setVersion(5);old.close();
-        FoodyDatabase db=Room.databaseBuilder(c,FoodyDatabase.class,name).addMigrations(FoodyDatabase.MIGRATION_5_6).build();
+        FoodyDatabase db=Room.databaseBuilder(c,FoodyDatabase.class,name).addMigrations(FoodyDatabase.MIGRATION_5_6, FoodyDatabase.MIGRATION_6_7).build();
         try {
             Restaurant r=db.restaurantDao().readAll().get(0);assertEquals("Test",r.name);assertTrue(r.favorite);assertNull(r.latitude);assertNull(r.longitude);
             assertEquals(1,db.restaurantDao().updateCoordinates(1,10.7725,106.698));

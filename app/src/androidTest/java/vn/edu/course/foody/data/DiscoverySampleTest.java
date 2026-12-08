@@ -13,7 +13,7 @@ public class DiscoverySampleTest {
     @Test public void freshInstallHasTenAdditionalVenuesWithMenus() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         FoodyDatabase db = Room.inMemoryDatabaseBuilder(context, FoodyDatabase.class)
-                .addCallback(FoodyDatabase.SAMPLE_DATA).build();
+                .addCallback(FoodyDatabase.CATALOG_DATA).build();
         try {
             assertEquals(29, db.restaurantDao().readAll().size());
             try (android.database.Cursor rows = db.getOpenHelper().getReadableDatabase().query(

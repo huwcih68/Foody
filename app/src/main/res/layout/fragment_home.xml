@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingTop="16dp"
-            android:paddingBottom="20dp">
+            android:paddingBottom="124dp">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -33,10 +33,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/app_name"
-                    android:textColor="@color/foody_accent"
-                    android:fontFamily="serif"
-                    app:fontFamily="serif"
-                    android:textStyle="normal"
+                    android:textColor="@color/foody_ink"
+                    android:fontFamily="@font/be_vietnam_pro"
+                    app:fontFamily="@font/be_vietnam_pro"
+                    android:textStyle="bold"
                     android:textSize="@dimen/foody_brand_size"
                     android:includeFontPadding="true"
                     android:letterSpacing="-0.015" />
@@ -78,8 +78,8 @@
                     <ImageView android:id="@+id/homeFeaturePhoto" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
                     <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/foody_hero_scrim" />
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:orientation="vertical" android:padding="20dp">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_featured" android:textColor="#FFFFFF" android:textSize="13sp" android:fontFamily="serif" />
-                        <TextView android:id="@+id/homeFeatureName" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="24sp" android:fontFamily="serif" android:layout_marginTop="6dp" android:maxLines="2" android:ellipsize="end" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_featured" android:textColor="#FFFFFF" android:textSize="13sp" android:fontFamily="@font/be_vietnam_pro" />
+                        <TextView android:id="@+id/homeFeatureName" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="24sp" android:fontFamily="@font/be_vietnam_pro" android:layout_marginTop="6dp" android:maxLines="2" android:ellipsize="end" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_featured_hint" android:textColor="#FFFFFF" android:textSize="13sp" android:layout_marginTop="6dp" />
                     </LinearLayout>
                 </FrameLayout>
@@ -107,7 +107,7 @@
                 app:carouselRadius="180dp"
                 app:carouselPerspective="1560dp" app:carouselTilt="-5"
                 app:carouselCurvature="0" app:carouselCutoutItems="true"
-                app:carouselAutoRotate="true"
+                app:carouselAutoRotate="false"
                 app:carouselAutoSpeed="5" app:carouselResumeDelay="4500"
                 app:carouselInertia="0.8" app:carouselSpringDamping="0.85"
                 app:carouselSpringStiffness="160" />

@@ -1,0 +1,22 @@
+<resources>
+    <string name="map_position">Vị trí của tôi</string>
+    <string name="map_fit">Xem tất cả</string>
+    <string name="map_no_key">Bản đồ chưa khả dụng. Bạn vẫn có thể tìm quán và mở Google Maps để chỉ đường.</string>
+    <string name="map_denied">Chưa có quyền vị trí. Bạn vẫn xem được các quán.</string>
+    <string name="map_settings">Cài đặt</string>
+    <string name="map_rationale">Chỉ dùng vị trí khi bạn yêu cầu để tìm quán gần bạn. Vị trí gần đúng cũng đủ; ứng dụng không theo dõi nền hoặc lưu vị trí thiết bị.</string>
+    <string name="map_locating">Đang lấy vị trí…</string>
+    <string name="map_no_fix">Chưa lấy được vị trí. Kiểm tra dịch vụ vị trí rồi thử lại.</string>
+    <string name="map_open_external">Mở ứng dụng bản đồ</string>
+    <string name="map_open_detail">Xem chi tiết quán</string>
+    <string name="map_unknown">Chưa xác minh tọa độ</string>
+    <string name="map_all_radius">Tất cả khoảng cách</string>
+    <string name="map_radius">Bán kính quanh tôi</string>
+    <string name="map_empty">Không có quán phù hợp trong bán kính. Hãy chọn bán kính lớn hơn.</string>
+    <string name="map_summary">%1$d / %2$d quán có tọa độ · %3$d quán đang hiển thị</string>
+    <string name="map_fix">Vị trí: %1$.5f, %2$.5f · sai số khoảng %3$.0f m</string>
+    <string name="map_title">Bản đồ quán ăn</string>
+    <string name="map_search">Tìm tên quán, địa chỉ</string>
+    <string name="map_offline">Bạn đang ngoại tuyến. Danh sách quán đã lưu vẫn khả dụng.</string>
+    <string name="map_gps_off">Dịch vụ vị trí đang tắt. Bật vị trí rồi thử lại.</string>
+</resources>

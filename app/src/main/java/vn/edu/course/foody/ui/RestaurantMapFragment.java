@@ -29,7 +29,8 @@ public final class RestaurantMapFragment extends Fragment {
     private RestaurantMapViewModel model;
     private GoogleMap map;
     private boolean fitted;
-    private androidx.appcompat.app.AlertDialog coordinatesDialog;
+    private long selectedId;
+    private String query = "", category = "";
     private boolean cameraPending;
     private final ActivityResultLauncher<String[]> permission = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), grants -> {
@@ -39,6 +40,22 @@ public final class RestaurantMapFragment extends Fragment {
     public RestaurantMapFragment() { super(R.layout.fragment_restaurant_map); }
     @Override public void onViewCreated(@NonNull View view, Bundle state) {
         model = new ViewModelProvider(this).get(RestaurantMapViewModel.class);
+        selectedId = state != null ? state.getLong("selected") : getArguments() == null ? 0 : getArguments().getLong("restaurantId");
+        view.findViewById(R.id.mapBack).setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
+        ((EditText) view.findViewById(R.id.mapSearch)).addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence t, int start, int count, int after) { }
+            public void onTextChanged(CharSequence t, int start, int before, int count) { query = t.toString().trim().toLowerCase(Locale.ROOT); render(); fit(); }
+            public void afterTextChanged(android.text.Editable t) { }
+        });
+        com.google.android.material.chip.ChipGroup chips = view.findViewById(R.id.mapCategories);
+        String[] keys = {"", "noodles", "rice", "cafe", "other"};
+        int[] labels = {R.string.restaurants, R.string.category_noodles, R.string.category_rice, R.string.category_cafe, R.string.category_other};
+        for (int i = 0; i < keys.length; i++) {
+            final String key = keys[i];
+            com.google.android.material.chip.Chip chip = new com.google.android.material.chip.Chip(requireContext());
+            chip.setId(View.generateViewId()); chip.setText(labels[i]); chip.setCheckable(true); chips.addView(chip);
+            chip.setChecked(i == 0); chip.setOnCheckedChangeListener((button, checked) -> { if (checked) { category = key; render(); fit(); } });
+        }
         fitted = state != null && state.getBoolean("fitted");
         cameraPending = false;
         if (BuildConfig.HAS_MAPS_KEY) {
@@ -48,24 +65,21 @@ public final class RestaurantMapFragment extends Fragment {
                 if (getView() == null) return;
                 map = ready;
                 boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-                map.setMapStyle(new MapStyleOptions(dark ? "[{\"elementType\":\"geometry\",\"stylers\":[{\"color\":\"#24201e\"}]},{\"elementType\":\"labels.text.fill\",\"stylers\":[{\"color\":\"#e6d8ce\"}]}]" : "[]"));
+                map.setMapStyle(new MapStyleOptions(dark ? "[{\"elementType\":\"geometry\",\"stylers\":[{\"color\":\"#37291f\"}]},{\"elementType\":\"labels.text.fill\",\"stylers\":[{\"color\":\"#dde3e8\"}]}]" : "[]"));
                 map.getUiSettings().setZoomControlsEnabled(true);
                 map.getUiSettings().setMyLocationButtonEnabled(false);
+                map.setOnMarkerClickListener(marker -> { if (marker.getTag() instanceof Long) select((Long) marker.getTag()); return true; });
                 map.setOnInfoWindowClickListener(marker -> { if (marker.getTag() instanceof Long) openDetail((Long) marker.getTag()); });
                 map.setOnMapLoadedCallback(() -> { render(); if (!fitted) fit(); });
                 render();
             });
         } else {
             view.findViewById(R.id.googleMapContainer).setVisibility(View.GONE);
-            ((TextView) view.findViewById(R.id.mapNotice)).setText(getString(R.string.map_no_key) + "\n" + getString(R.string.map_demo));
+            view.findViewById(R.id.mapNotice).setVisibility(View.VISIBLE);
+            ((TextView) view.findViewById(R.id.mapNotice)).setText(getString(R.string.map_no_key));
         }
         view.findViewById(R.id.mapMyPosition).setOnClickListener(v -> requestPosition());
         view.findViewById(R.id.mapFit).setOnClickListener(v -> fit());
-        view.findViewById(R.id.mapLookup).setOnClickListener(v -> {
-            List<Restaurant> missing = new ArrayList<>();
-            if (model.places.getValue() != null) for (RestaurantSummary s : model.places.getValue()) if (!hasPoint(s.restaurant)) missing.add(s.restaurant);
-            model.lookup(missing);
-        });
         view.findViewById(R.id.mapRadius).setOnClickListener(v -> {
             if (model.position.getValue() == null) { requestPosition(); return; }
             new FoodyDialogBuilder(requireContext()).setTitle(R.string.map_radius)
@@ -81,13 +95,14 @@ public final class RestaurantMapFragment extends Fragment {
             }
         });
         model.status.observe(getViewLifecycleOwner(), text -> ((TextView) view.findViewById(R.id.mapStatus)).setText(text));
-        model.busy.observe(getViewLifecycleOwner(), busy -> view.findViewById(R.id.mapLookup).setEnabled(!busy));
     }
     private boolean hasPoint(Restaurant r) { return r.latitude != null && r.longitude != null && GeoMath.valid(r.latitude, r.longitude); }
     private List<Restaurant> visible() {
         List<Restaurant> rows = new ArrayList<>(); Location fix = model.position.getValue();
         if (model.places.getValue() != null) for (RestaurantSummary s : model.places.getValue()) {
             Restaurant r = s.restaurant;
+            if (!category.isEmpty() && !category.equals(r.category)) continue;
+            if (!query.isEmpty() && !(r.name + " " + r.address).toLowerCase(Locale.ROOT).contains(query)) continue;
             if (model.radiusKm == 0 || fix == null || hasPoint(r) && GeoMath.distance(fix.getLatitude(), fix.getLongitude(), r.latitude, r.longitude) <= model.radiusKm) rows.add(r);
         }
         if (fix != null) rows.sort(Comparator.comparingDouble(r -> hasPoint(r) ? GeoMath.distance(fix.getLatitude(), fix.getLongitude(), r.latitude, r.longitude) : Double.MAX_VALUE));
@@ -101,7 +116,7 @@ public final class RestaurantMapFragment extends Fragment {
             map.clear();
             try { map.setMyLocationEnabled(model.permitted()); } catch (SecurityException ignored) { }
             for (Restaurant r : rows) if (hasPoint(r)) {
-                Marker marker = map.addMarker(new MarkerOptions().position(new LatLng(r.latitude, r.longitude)).title(r.name).snippet(r.address));
+                Marker marker = map.addMarker(new MarkerOptions().position(new LatLng(r.latitude, r.longitude)).title(r.name).snippet(r.address).icon(BitmapDescriptorFactory.defaultMarker(r.id == selectedId ? BitmapDescriptorFactory.HUE_ORANGE : BitmapDescriptorFactory.HUE_VIOLET)).zIndex(r.id == selectedId ? 2 : 0));
                 if (marker != null) marker.setTag(r.id);
             }
         }
@@ -111,50 +126,45 @@ public final class RestaurantMapFragment extends Fragment {
         ((TextView) view.findViewById(R.id.mapSummary)).setText(getString(R.string.map_summary, known, total, rows.size()));
         ((MaterialButton) view.findViewById(R.id.mapRadius)).setText(model.radiusKm == 0 ? getString(R.string.map_all_radius) : getString(R.string.map_radius) + ": " + model.radiusKm + " km");
         view.findViewById(R.id.mapFit).setEnabled(map != null && known > 0);
+        LinearLayout card = view.findViewById(R.id.mapSelectedCard); card.removeAllViews(); card.setVisibility(View.GONE);
+        for (Restaurant r : rows) if (r.id == selectedId) {
+            card.setVisibility(View.VISIBLE);
+            ImageView photo = new ImageView(requireContext()); photo.setAdjustViewBounds(true); photo.setMaxHeight(dp(150));
+            int image = RestaurantPresentation.photo(r.id); if (image != 0) photo.setImageResource(image);
+            else photo.setImageResource(R.drawable.ic_foody_photo);
+            if (!r.coverPhoto.isEmpty()) ContributionPhotos.load(photo, r.coverPhoto, 600);
+            photo.setContentDescription(r.name); card.addView(photo, new LinearLayout.LayoutParams(-1, dp(120)));
+            TextView title = new TextView(requireContext()); title.setText(r.name); title.setTextSize(20); card.addView(title);
+            TextView score = new TextView(requireContext());
+            if (model.places.getValue() != null) for (RestaurantSummary summary : model.places.getValue()) if (summary.restaurant.id == r.id) RestaurantPresentation.bindScore(score, summary.ratingAverage, summary.ratingCount);
+            card.addView(score);
+            TextView address = new TextView(requireContext()); address.setText(r.address); card.addView(address);
+            MaterialButton detail = new MaterialButton(requireContext()); detail.setText(R.string.map_open_detail); detail.setOnClickListener(v -> openDetail(r.id)); card.addView(detail);
+            MaterialButton directions = new MaterialButton(requireContext()); directions.setText(R.string.map_open_external); directions.setOnClickListener(v -> directions(r)); card.addView(directions);
+            FoodyTypography.apply(card);
+        }
         LinearLayout list = view.findViewById(R.id.mapPlaces); list.removeAllViews();
         if (rows.isEmpty()) { TextView empty = new TextView(requireContext()); empty.setText(R.string.map_empty); list.addView(empty); }
         for (Restaurant r : rows) {
             MaterialButton row = new MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
             String extra = !hasPoint(r) ? getString(R.string.map_unknown) : String.format(Locale.getDefault(), "%.5f, %.5f", r.latitude, r.longitude);
             if (hasPoint(r) && fix != null) extra += String.format(Locale.getDefault(), " · %.2f km", GeoMath.distance(fix.getLatitude(), fix.getLongitude(), r.latitude, r.longitude));
-            row.setTextSize(16); row.setTypeface(android.graphics.Typeface.SERIF); row.setCornerRadius((int) (14 * getResources().getDisplayMetrics().density));
+            row.setTextSize(16); row.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.be_vietnam_pro_regular)); row.setCornerRadius((int) (14 * getResources().getDisplayMetrics().density));
             row.setText(r.name + "\n" + r.address + "\n" + extra); row.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             row.setMinHeight((int) (88 * getResources().getDisplayMetrics().density));
-            row.setOnClickListener(v -> actions(r)); list.addView(row, new LinearLayout.LayoutParams(-1, -2));
+            row.setOnClickListener(v -> select(r.id)); list.addView(row, new LinearLayout.LayoutParams(-1, -2));
         }
     }
-    private void actions(Restaurant r) {
-        new FoodyDialogBuilder(requireContext()).setTitle(r.name).setItems(new String[]{getString(R.string.map_open_detail), getString(R.string.map_open_external), getString(R.string.map_edit), getString(R.string.map_lookup_one)}, (d, i) -> {
-            if (i == 0) openDetail(r.id);
-            else if (i == 1) {
-                String geo = hasPoint(r) ? "geo:" + r.latitude + "," + r.longitude + "?q=" + r.latitude + "," + r.longitude + "(" + Uri.encode(r.name) + ")" : "geo:0,0?q=" + Uri.encode(r.address + ", Việt Nam");
-                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(geo))); } catch (ActivityNotFoundException e) { message(R.string.contribution_no_maps); }
-            } else if (i == 2) edit(r); else model.lookup(Collections.singletonList(r));
-        }).show();
+    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+    private void select(long id) {
+        selectedId = id; render();
+        for (Restaurant r : visible()) if (r.id == id && hasPoint(r) && map != null)
+            move(CameraUpdateFactory.newLatLngZoom(new LatLng(r.latitude, r.longitude), 16));
     }
-    private void edit(Restaurant r) {
-        LinearLayout box = new LinearLayout(requireContext()); box.setOrientation(LinearLayout.VERTICAL); int pad = (int) (20 * getResources().getDisplayMetrics().density); box.setPadding(pad, pad, pad, pad);
-        TextView hint = new TextView(requireContext()); hint.setText(R.string.map_coordinate_hint); box.addView(hint);
-        EditText lat = coordinate(box, R.string.map_latitude, r.latitude), lng = coordinate(box, R.string.map_longitude, r.longitude);
-        androidx.appcompat.app.AlertDialog dialog = new FoodyDialogBuilder(requireContext()).setTitle(R.string.map_coordinates).setView(box).setNegativeButton(R.string.close, null).setPositiveButton(R.string.map_save, null).create();
-        coordinatesDialog = dialog;
-        dialog.setOnShowListener(v -> dialog.getButton(-1).setOnClickListener(button -> {
-            try {
-                double a = Double.parseDouble(lat.getText().toString()), o = Double.parseDouble(lng.getText().toString());
-                if (!GeoMath.valid(a, o)) throw new NumberFormatException();
-                dialog.getButton(-1).setEnabled(false);
-                model.repository.updateCoordinates(r.id, a, o, ok -> {
-                    if (dialog.isShowing()) { dialog.getButton(-1).setEnabled(true); if (ok) dialog.dismiss(); }
-                    if (!ok && getView() != null) message(R.string.error_save);
-                });
-            } catch (NumberFormatException error) { lat.setError(getString(R.string.map_coordinate_error)); lat.requestFocus(); }
-        })); dialog.show();
-    }
-    private EditText coordinate(LinearLayout box, int label, Double value) {
-        TextView title = new TextView(requireContext()); title.setText(label); box.addView(title);
-        EditText field = new EditText(requireContext()); field.setId(View.generateViewId()); title.setLabelFor(field.getId());
-        field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL | android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);
-        if (value != null) field.setText(Double.toString(value)); field.setMinHeight((int) (48 * getResources().getDisplayMetrics().density)); box.addView(field); return field;
+    private void directions(Restaurant r) {
+        String destination = hasPoint(r) ? r.latitude + "," + r.longitude : r.name + ", " + r.address + ", Việt Nam";
+        Uri uri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=" + Uri.encode(destination));
+        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (ActivityNotFoundException e) { message(R.string.contribution_no_maps); }
     }
     private void openDetail(long id) { Bundle args = new Bundle(); args.putLong("restaurantId", id); NavHostFragment.findNavController(this).navigate(R.id.detailFragment, args); }
     private void requestPosition() {
@@ -185,7 +195,13 @@ public final class RestaurantMapFragment extends Fragment {
         if (container.getWidth() <= 0) return;
         move(count == 1 ? CameraUpdateFactory.newLatLngZoom(point, 15) : CameraUpdateFactory.newLatLngBounds(bounds.build(), container.getWidth(), container.getHeight(), (int) (40 * getResources().getDisplayMetrics().density))); fitted = true;
     }
-    @Override public void onResume() { super.onResume(); if (model != null && !model.permitted()) { model.position.setValue(null); model.radiusKm = 0; render(); } }
-    @Override public void onSaveInstanceState(@NonNull Bundle out) { out.putBoolean("fitted", fitted); super.onSaveInstanceState(out); }
-    @Override public void onDestroyView() { if (coordinatesDialog != null) { coordinatesDialog.dismiss(); coordinatesDialog=null; } model.cancelLocation(); map = null; super.onDestroyView(); }
+    @Override public void onStop() { if (model != null) model.cancelLocation(); super.onStop(); }
+    @Override public void onResume() { super.onResume();
+        android.net.ConnectivityManager connectivity = (android.net.ConnectivityManager) requireContext().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+        if (connectivity != null && connectivity.getActiveNetwork() == null && getView() != null) {
+            TextView notice = requireView().findViewById(R.id.mapNotice); notice.setText(R.string.map_offline); notice.setVisibility(View.VISIBLE);
+        }
+ if (model != null && !model.permitted()) { model.position.setValue(null); model.radiusKm = 0; render(); } }
+    @Override public void onSaveInstanceState(@NonNull Bundle out) { out.putBoolean("fitted", fitted); out.putLong("selected", selectedId); super.onSaveInstanceState(out); }
+    @Override public void onDestroyView() { model.cancelLocation(); map = null; super.onDestroyView(); }
 }

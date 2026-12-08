@@ -8,7 +8,7 @@ val mapProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val mapsKey = mapProperties.getProperty("MAPS_API_KEY", "").trim()
+val mapsKey = (System.getenv("MAPS_API_KEY") ?: mapProperties.getProperty("MAPS_API_KEY", "")).trim()
 
 android {
     namespace = "vn.edu.course.foody"

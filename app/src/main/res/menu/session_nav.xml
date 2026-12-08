@@ -1,9 +1,0 @@
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:title="@string/session_places"><menu>
-        <item android:id="@+id/sessionMap" android:title="@string/session_map" android:icon="@drawable/ic_session_map" android:checkable="true" />
-    </menu></item>
-    <item android:title="@string/session_learning"><menu>
-        <item android:id="@+id/sessionDistance" android:title="@string/session_distance" android:icon="@drawable/ic_session_steps" android:checkable="true" />
-        <item android:id="@+id/sessionQuiz" android:title="@string/session_quiz" android:icon="@drawable/ic_session_book" android:checkable="true" />
-    </menu></item>
-</menu>

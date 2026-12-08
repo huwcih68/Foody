@@ -70,10 +70,7 @@ final class RestaurantPresentation {
     }
 
     static void bindHours(TextView view, long restaurantId) {
-        if (restaurantId == 3) view.setText("06:30 – 21:00");
-        else if (restaurantId == 2) view.setText("09:00 – 21:00");
-        else if (restaurantId == 1) view.setText("07:00 – 22:00");
-        else view.setText(R.string.unknown_hours);
+        view.setText(R.string.unknown_hours);
     }
 
     static void bindScore(TextView view, double average, int count) {
