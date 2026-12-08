@@ -15,3 +15,29 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Local tools and generated files
+/.idea/
+/.gradle/
+/.agents/
+**/build/
+/artifacts/
+/local.properties
+*.iml
+*.apk
+*.aab
+*.jks
+*.keystore
+__pycache__/
+*.pyc
+
+# Development references
+/design/
+/docs/
+/session-04.pdf
+/session-05.pdf
+/session-06.pdf
+/category-contact-sheet.png
+/photo_sources.py
+/UI_UX_FILES.txt
+/UI_UX_UPGRADE.md
