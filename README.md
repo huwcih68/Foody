@@ -16,3 +16,7 @@ The application uses Room schema 7 with non-destructive migrations, local review
 Google Maps requires a restricted API key. See [MAPS_SETUP.md](MAPS_SETUP.md).
 
 Read [FOODY_UPGRADE.md](FOODY_UPGRADE.md) for implemented changes, verification evidence and release limitations. The inherited venue catalog is unverified: see [LOCATION_AUDIT.md](LOCATION_AUDIT.md). Local contributions are not a shared community backend.
+
+
+hihihihii
+
