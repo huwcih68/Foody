@@ -94,7 +94,9 @@ final class RestaurantPhotoReveal extends View {
         host.getLocationInWindow(origin); target.getLocationInWindow(location);
         to.set(location[0] - origin[0], location[1] - origin[1],
                 location[0] - origin[0] + target.getWidth(), location[1] - origin[1] + target.getHeight());
-        target.setAlpha(0);
+        // Use View alpha; ImageView.setAlpha(int) would leave the drawable transparent
+        // after finish() restores the view's float alpha.
+        target.setAlpha(0f);
         info.setTranslationY(Math.max(0, host.getHeight() - to.bottom));
         info.setAlpha(0); toolbar.setAlpha(0); action.setTranslationY(action.getHeight());
         animator = ValueAnimator.ofFloat(0, 1);
