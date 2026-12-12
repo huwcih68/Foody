@@ -90,7 +90,7 @@ public final class BrowseFragment extends Fragment {
                 });
         HorizontalScrollView filterScroll = view.findViewById(R.id.filterScroll);
         View filterIndicator = view.findViewById(R.id.filterIndicator);
-        boolean returning = entered && FoodyMotion.enabled(view.getContext());
+        boolean returning = false;
         if (returning) postponeEnterTransition(400, TimeUnit.MILLISECONDS);
         boolean[] waitingForReturn = {returning};
 
@@ -101,15 +101,8 @@ public final class BrowseFragment extends Fragment {
             if (controller != null) controller.hide(WindowInsetsCompat.Type.ime());
             Bundle arguments = new Bundle();
             arguments.putLong("restaurantId", restaurant.id);
-            if (photo.getVisibility() == View.VISIBLE && FoodyMotion.enabled(view.getContext())) {
-                String transitionName = RestaurantPresentation.nameForTransition(restaurant.id);
-                arguments.putBoolean("sharedPhoto", true);
-                FragmentNavigator.Extras extras = new FragmentNavigator.Extras.Builder()
-                        .addSharedElement(photo, transitionName).build();
-                navigation.navigate(R.id.openDetail, arguments, null, extras);
-            } else {
-                navigation.navigate(R.id.openDetail, arguments);
-            }
+            RestaurantPhotoReveal.prepare(photo, restaurant.id);
+            navigation.navigate(R.id.openDetail, arguments);
         }, (restaurant, complete) -> ((vn.edu.course.foody.FoodyApplication) requireActivity()
                 .getApplication()).repository().toggleFavorite(restaurant.id, success -> {
                     complete.run();
@@ -214,18 +207,7 @@ public final class BrowseFragment extends Fragment {
 
     private static void moveIndicator(View indicator, ChipGroup filters,
                                       HorizontalScrollView scroll, boolean animate) {
-        if (filters.getCheckedChipId() == View.NO_ID) return;
-        View selected = filters.findViewById(filters.getCheckedChipId());
-        if (selected == null || selected.getWidth() == 0) return;
-        float x = selected.getLeft() + selected.getWidth() / 2f - scroll.getScrollX()
-                - indicator.getWidth() / 2f;
-        indicator.animate().cancel();
-        if (animate && FoodyMotion.enabled(indicator.getContext())) {
-            indicator.animate().translationX(x).setDuration(250)
-                    .setInterpolator(new OvershootInterpolator(.55f)).start();
-        } else {
-            indicator.setTranslationX(x);
-        }
+        ((LiquidFilterIndicator) indicator).select(filters, scroll, animate);
     }
 
     private void showSettings(BrowseViewModel model) {

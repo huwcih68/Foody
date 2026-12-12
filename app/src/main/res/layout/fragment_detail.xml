@@ -9,42 +9,44 @@
                     <ImageView android:id="@+id/detailPhoto" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" android:scaleType="centerCrop" />
                     <TextView android:id="@+id/detailNoPhoto" style="@style/FoodyMeta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="@string/no_photo" android:visibility="gone" />
                 </FrameLayout>
-                <TextView android:id="@+id/detailCategory" style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginHorizontal="18dp" />
-                <TextView android:id="@+id/detailName" style="@style/FoodyHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:accessibilityHeading="true" android:layout_marginHorizontal="18dp" />
-                <TextView android:id="@+id/detailScore" style="@style/FoodyScore" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginHorizontal="18dp" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:background="@drawable/foody_card_background" android:orientation="vertical" android:padding="14dp" android:layout_marginHorizontal="18dp">
+                <LinearLayout android:id="@+id/detailInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/detailCategory" style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginHorizontal="20dp" />
+                <TextView android:id="@+id/detailName" style="@style/FoodyHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:accessibilityHeading="true" android:layout_marginHorizontal="20dp" />
+                <TextView android:id="@+id/detailScore" style="@style/FoodyScore" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginHorizontal="20dp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:background="@drawable/foody_card_background" android:orientation="vertical" android:padding="14dp" android:layout_marginHorizontal="20dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false">
-                        <TextView style="@style/FoodyMeta" android:layout_width="96dp" android:layout_height="wrap_content" android:paddingEnd="8dp" android:text="@string/address" />
+                        <TextView style="@style/FoodyMeta" android:layout_width="96dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="8dp" android:text="@string/address" />
                         <TextView android:id="@+id/detailAddress" style="@style/FoodyLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
                     </LinearLayout>
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:baselineAligned="false">
-                        <TextView style="@style/FoodyMeta" android:layout_width="96dp" android:layout_height="wrap_content" android:paddingEnd="8dp" android:text="@string/opening_hours" />
+                        <TextView style="@style/FoodyMeta" android:layout_width="96dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="8dp" android:text="@string/opening_hours" />
                         <TextView android:id="@+id/detailHours" style="@style/FoodyLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
                     </LinearLayout>
                 </LinearLayout>
-                <com.google.android.material.chip.ChipGroup android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="8dp" android:layout_marginHorizontal="18dp">
+                <com.google.android.material.chip.ChipGroup android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="8dp" android:layout_marginHorizontal="20dp">
                     <com.google.android.material.button.MaterialButton android:id="@+id/call" style="@style/FoodySecondaryButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/call" />
                     <com.google.android.material.button.MaterialButton android:id="@+id/favorite" style="@style/FoodySecondaryButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/save_favorite" />
                 </com.google.android.material.chip.ChipGroup>
-                <com.google.android.material.chip.ChipGroup android:layout_width="match_parent" android:layout_height="wrap_content" app:chipSpacingHorizontal="8dp" android:layout_marginHorizontal="18dp">
+                <com.google.android.material.chip.ChipGroup android:layout_width="match_parent" android:layout_height="wrap_content" app:chipSpacingHorizontal="8dp" android:layout_marginHorizontal="20dp">
                     <com.google.android.material.button.MaterialButton android:id="@+id/detailDirections" style="@style/FoodySecondaryButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/directions" />
                     <com.google.android.material.button.MaterialButton android:id="@+id/detailShare" style="@style/FoodySecondaryButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/share_place" />
                 </com.google.android.material.chip.ChipGroup>
-                <vn.edu.course.foody.ui.ContributionPreviewView android:id="@+id/detailContribution" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:visibility="gone" android:layout_marginHorizontal="18dp" />
-                <TextView style="@style/FoodySection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="9dp" android:accessibilityHeading="true" android:text="@string/reviews" android:layout_marginHorizontal="18dp" />
-                <LinearLayout android:id="@+id/ratingDistribution" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="16dp" android:contentDescription="@string/rating_distribution" android:layout_marginHorizontal="18dp" />
-                <LinearLayout android:id="@+id/reviewList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginHorizontal="18dp" />
-                <TextView style="@style/FoodySection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="9dp" android:accessibilityHeading="true" android:text="@string/menu" android:layout_marginHorizontal="18dp" />
-                <LinearLayout android:id="@+id/dishes" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginHorizontal="18dp" />
+                <vn.edu.course.foody.ui.ContributionPreviewView android:id="@+id/detailContribution" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:visibility="gone" android:layout_marginHorizontal="20dp" />
+                <TextView style="@style/FoodySection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" android:accessibilityHeading="true" android:text="@string/reviews" android:layout_marginHorizontal="20dp" />
+                <LinearLayout android:id="@+id/ratingDistribution" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="16dp" android:contentDescription="@string/rating_distribution" android:layout_marginHorizontal="20dp" />
+                <LinearLayout android:id="@+id/reviewList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginHorizontal="20dp" />
+                <TextView style="@style/FoodySection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" android:accessibilityHeading="true" android:text="@string/menu" android:layout_marginHorizontal="20dp" />
+                <LinearLayout android:id="@+id/dishes" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginHorizontal="20dp" />
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
     </FrameLayout>
-    <LinearLayout android:id="@+id/detailToolbar" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:gravity="center_vertical" android:paddingHorizontal="18dp" android:layout_gravity="top" android:elevation="4dp" android:background="@color/foody_surface">
-        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/back" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/back" app:srcCompat="@drawable/ic_foody_arrow" />
+    <LinearLayout android:id="@+id/detailToolbar" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:gravity="center_vertical" android:paddingHorizontal="20dp" android:layout_gravity="top" android:elevation="4dp" android:background="@color/foody_surface">
+        <vn.edu.course.foody.ui.GlassImageButton android:id="@+id/back" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/back" app:srcCompat="@drawable/ic_foody_arrow" />
         <TextView style="@style/FoodyCardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:accessibilityHeading="true" android:text="@string/detail" android:id="@+id/detailToolbarTitle" />
     </LinearLayout>
     <LinearLayout android:id="@+id/detailAction" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:layout_gravity="bottom" android:background="@color/foody_surface">
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/foody_line" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/openReview" style="@style/FoodyPrimaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="18dp" android:layout_marginTop="8dp" android:layout_marginBottom="10dp" android:text="@string/write_review" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/openReview" style="@style/FoodyPrimaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="20dp" android:layout_marginTop="8dp" android:layout_marginBottom="10dp" android:text="@string/write_review" />
     </LinearLayout>
 </FrameLayout>

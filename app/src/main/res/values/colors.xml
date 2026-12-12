@@ -2,8 +2,21 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="figma_peach">#E5E4E2</color>
-    <color name="figma_ink">#3A0F34</color>
-    <color name="figma_muted">#6D5266</color>
-    <color name="figma_orange">#946000</color>
+    <!-- Foody design tokens: warm paper, ink and one saffron accent. -->
+    <color name="foody_background">#FFF8F1</color>
+    <color name="foody_surface">#FFFFFC</color>
+    <color name="foody_ink">#2B211C</color>
+    <color name="foody_muted">#6F6259</color>
+    <color name="foody_accent">#9A4D2F</color>
+    <color name="foody_primary">#AA4E24</color>
+    <color name="foody_on_primary">#FFF8F1</color>
+    <color name="foody_tint">#F1DFD1</color>
+    <color name="foody_line">#DED0C5</color>
+    <color name="foody_success">#2F7453</color>
+    <color name="foody_success_tint">#DDEDE3</color>
+    <!-- Legacy aliases kept for existing layouts and tests. -->
+    <color name="figma_peach">@color/foody_background</color>
+    <color name="figma_ink">@color/foody_ink</color>
+    <color name="figma_muted">@color/foody_muted</color>
+    <color name="figma_orange">@color/foody_accent</color>
 </resources>

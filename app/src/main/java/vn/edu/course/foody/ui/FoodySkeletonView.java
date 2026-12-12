@@ -12,6 +12,8 @@ public final class FoodySkeletonView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private ValueAnimator shimmer;
     private float phase;
+    private LinearGradient gradient;
+    private final Matrix shimmerMatrix = new Matrix();
     public FoodySkeletonView(Context context, AttributeSet attrs) {
         super(context, attrs);
         setContentDescription(context.getString(R.string.loading_content));
@@ -25,8 +27,7 @@ public final class FoodySkeletonView extends View {
         paint.setColor(getContext().getColor(R.color.foody_line));
         if (shimmer != null) {
             float x = (phase * 2 - .5f) * getWidth();
-            paint.setShader(new LinearGradient(x - getWidth()/2f, 0, x + getWidth()/2f, 0,
-                new int[]{getContext().getColor(R.color.foody_line), getContext().getColor(R.color.foody_background), getContext().getColor(R.color.foody_line)}, null, Shader.TileMode.CLAMP));
+            shimmerMatrix.setTranslate(x,0); gradient.setLocalMatrix(shimmerMatrix);paint.setShader(gradient);
         }
         for (float y = 12*d; y < getHeight(); y += 300*d) {
             canvas.drawRoundRect(0, y, getWidth(), y + 190*d, 24*d, 24*d, paint);
@@ -34,6 +35,10 @@ public final class FoodySkeletonView extends View {
             canvas.drawRoundRect(12*d, y + 244*d, getWidth()*.5f, y + 258*d, 6*d, 6*d, paint);
         }
         paint.setShader(null);
+    }
+    @Override protected void onSizeChanged(int w,int h,int ow,int oh) {
+        super.onSizeChanged(w,h,ow,oh);
+        gradient=new LinearGradient(-w/2f,0,w/2f,0,new int[]{getContext().getColor(R.color.foody_line),getContext().getColor(R.color.foody_background),getContext().getColor(R.color.foody_line)},null,Shader.TileMode.CLAMP);
     }
     private void sync() {
         boolean active = isAttachedToWindow() && isShown() && getWindowVisibility() == VISIBLE && FoodyMotion.enabled(getContext());

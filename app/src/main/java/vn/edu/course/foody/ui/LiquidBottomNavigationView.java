@@ -93,12 +93,14 @@ public final class LiquidBottomNavigationView extends ViewGroup {
     }
     protected void onDraw(Canvas c) {
         super.onDraw(c);
-        c.save(); glassClip.rewind(); glassClip.addRoundRect(dp(1), dp(4), getWidth() - dp(1), getHeight() - dp(4), dp(42), dp(42), Path.Direction.CW);
+        if (GlassBackdrop.capturing) return;
+        buildSurface();
+        c.save();
         c.clipPath(glassClip); backdrop.draw(c); c.restore();
-        surface.setAlpha(android.os.Build.VERSION.SDK_INT >= 31 ? 205 : 245);
-        c.drawRoundRect(dp(1), dp(4), getWidth() - dp(1), getHeight() - dp(4), dp(42), dp(42), surface);
-        c.drawRoundRect(dp(1), dp(4), getWidth() - dp(1), getHeight() - dp(4), dp(42), dp(42), edge);
-        for (int i = 0; i < 4; i++) c.drawCircle(center(i), dp(39), dp(22), idle);
+        surface.setAlpha(android.os.Build.VERSION.SDK_INT >= 31 ? 88 : 220);
+        c.drawPath(glassClip, surface);
+        edge.setAlpha(160); c.drawPath(glassClip, edge);
+
         float d = Math.abs(headX - tailX), stretch = Math.min(1, d / Math.max(1, getWidth() / 3f));
         float remaining = Math.abs(center(selected) - headX), y = dp(33);
         float rh = dp(22) * (1 - .08f * stretch + .055f * (float) Math.sin(Math.min(1, remaining / dp(45)) * Math.PI));
@@ -118,6 +120,25 @@ public final class LiquidBottomNavigationView extends ViewGroup {
         c.drawArc(headX - rh + dp(2), y - rh + dp(2), headX + rh - dp(2), y + rh - dp(2), 210, 105, false, edge);
         edge.setColor(getContext().getColor(R.color.foody_line));
     }
+    // One continuous contour; the same head/tail coordinates drive droplet and Gaussian bulge.
+    private void buildSurface() {
+        float left = dp(1), right = getWidth() - dp(1), top = dp(10), bottom = getHeight() - dp(10);
+        float radius = (bottom - top) / 2;
+        float startX = left + radius, endX = right - radius;
+        glassClip.rewind(); glassClip.moveTo(startX, top - bulge(startX));
+        for (float x = startX + dp(3); x < endX; x += dp(3)) glassClip.lineTo(x, top - bulge(x));
+        glassClip.lineTo(endX, top - bulge(endX));
+        glassClip.cubicTo(right, top, right, bottom, endX, bottom + bulge(endX));
+        for (float x = endX - dp(3); x > startX; x -= dp(3)) glassClip.lineTo(x, bottom + bulge(x));
+        glassClip.lineTo(startX, bottom + bulge(startX));
+        glassClip.cubicTo(left, bottom, left, top, startX, top - bulge(startX)); glassClip.close();
+    }
+    private float bulge(float x) {
+        float distance = (x - headX) / dp(30);
+        float speed = Math.min(1, Math.abs(headX - tailX) / dp(60));
+        return dp(3 + 4 * speed) * (float) Math.exp(-.5f * distance * distance);
+    }
+    @Override public void draw(Canvas c) { if (!GlassBackdrop.capturing) super.draw(c); }
     private float center(int i) { return dp(6) + (getWidth() - dp(12)) * (i + .5f) / 4; }
     private float dp(float x) { return x * getResources().getDisplayMetrics().density; }
     private void finishMotion() {
@@ -142,7 +163,7 @@ public final class LiquidBottomNavigationView extends ViewGroup {
             super(c); this.index = index; label = c.getString(LABELS[index]);
             mutedIcon = ContextCompat.getDrawable(c, ICONS[index]).mutate(); activeIcon = ContextCompat.getDrawable(c, ICONS[index]).mutate();
             mutedIcon.setTint(c.getColor(R.color.foody_muted)); activeIcon.setTint(c.getColor(R.color.foody_primary));
-            text.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.be_vietnam_pro_bold)); text.setTextAlign(Paint.Align.CENTER); text.setColor(c.getColor(R.color.foody_ink));
+            text.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.lora_bold)); text.setTextAlign(Paint.Align.CENTER); text.setColor(c.getColor(R.color.foody_ink));
             setClickable(true); setFocusable(true); setSelected(index == selected);
             pressX = new SpringAnimation(this, SpringAnimation.SCALE_X).setSpring(new SpringForce(1).setStiffness(500).setDampingRatio(.65f));
             pressY = new SpringAnimation(this, SpringAnimation.SCALE_Y).setSpring(new SpringForce(1).setStiffness(500).setDampingRatio(.65f));

@@ -27,7 +27,7 @@
                         android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:text="@string/tab_saved" />
                     <TextView style="@style/FoodyMeta" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
                         android:text="@string/profile_saved_hint" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/profileOpenSaved" style="@style/FoodySecondaryButton"

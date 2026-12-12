@@ -62,20 +62,27 @@ public final class BrowseViewModel extends AndroidViewModel {
     }
 
     private final SavedStateHandle saved;
-    private final FoodyPreferences preferences;
+    interface Source { LiveData<List<RestaurantSummary>> observeAll(); }
+    interface Order { boolean isNameOrder(); void setNameOrder(boolean enabled); }
+    private final Order preferences;
     private final MediatorLiveData<State> state =
             new MediatorLiveData<>(new State(true, Collections.emptyList()));
     private List<RestaurantSummary> restaurants;
 
     public BrowseViewModel(@NonNull Application application, SavedStateHandle saved) {
+        this(application, saved, ((FoodyApplication) application).repository()::observeAll,
+                new Order() {
+                    final FoodyPreferences settings = ((FoodyApplication) application).preferences();
+                    public boolean isNameOrder() { return settings.isNameOrder(); }
+                    public void setNameOrder(boolean enabled) { settings.setNameOrder(enabled); }
+                });
+    }
+
+    BrowseViewModel(Application application, SavedStateHandle saved, Source source, Order order) {
         super(application);
         this.saved = saved;
-        FoodyApplication app = (FoodyApplication) application;
-        preferences = app.preferences();
-        state.addSource(app.repository().observeAll(), items -> {
-            restaurants = items;
-            publish();
-        });
+        this.preferences = order;
+        state.addSource(source.observeAll(), items -> { restaurants = items; publish(); });
     }
 
     LiveData<State> state() {

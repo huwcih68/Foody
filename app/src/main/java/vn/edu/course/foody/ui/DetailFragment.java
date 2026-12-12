@@ -34,6 +34,8 @@ import vn.edu.course.foody.data.Review;
 
 public final class DetailFragment extends Fragment {
     private android.app.Dialog photoDialog;
+    private android.view.ViewTreeObserver.OnPreDrawListener photoReady;
+    private RestaurantPhotoReveal photoReveal;
     public DetailFragment() {
         super(R.layout.fragment_detail);
     }
@@ -57,11 +59,13 @@ public final class DetailFragment extends Fragment {
         View action = view.findViewById(R.id.detailAction);
         View back = view.findViewById(R.id.back);
         ImageView photo = view.findViewById(R.id.detailPhoto);
+        photoReveal = RestaurantPhotoReveal.find(requireActivity().getWindow().getDecorView(),
+                requireArguments().getLong("restaurantId"));
         android.widget.ScrollView detailScroll = content;
         android.graphics.drawable.ColorDrawable toolbarColor = new android.graphics.drawable.ColorDrawable(requireContext().getColor(R.color.foody_surface));
         toolbarColor.setAlpha(0);
         view.findViewById(R.id.detailToolbar).setBackground(toolbarColor);
-        back.setBackgroundResource(R.drawable.foody_photo_remove_background);
+
         view.findViewById(R.id.detailToolbarTitle).setAlpha(0);
         detailScroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> {
             float progress = Math.min(1f, y / (220f * getResources().getDisplayMetrics().density));
@@ -87,8 +91,8 @@ public final class DetailFragment extends Fragment {
         MaterialButton compose = view.findViewById(R.id.openReview);
         LinearLayout dishes = view.findViewById(R.id.dishes);
         LinearLayout reviews = view.findViewById(R.id.reviewList);
-        boolean[] waitingForPhoto = {savedState == null && getSharedElementEnterTransition() != null};
-        if (waitingForPhoto[0]) postponeEnterTransition(400, TimeUnit.MILLISECONDS);
+        boolean[] waitingForPhoto = {savedState == null && (photoReveal != null || getSharedElementEnterTransition() != null)};
+        if (waitingForPhoto[0] && photoReveal == null) postponeEnterTransition(700, TimeUnit.MILLISECONDS);
 
         back.setOnClickListener(v -> leaveDetail(navigation));
         favorite.setOnClickListener(v -> {
@@ -119,7 +123,22 @@ public final class DetailFragment extends Fragment {
             action.setVisibility(content.getVisibility());
             if (!state.loading && waitingForPhoto[0]) {
                 waitingForPhoto[0] = false;
-                OneShotPreDrawListener.add(view, this::startPostponedEnterTransition);
+                // Room readiness does not imply that asynchronous image decoding is done.
+                // Keep observing draw readiness until the image is available; the postpone
+                // timeout remains the fallback for an unavailable or invalid local image.
+                photoReady = () -> {
+                    if (photoReveal != null || photo.getDrawable() != null || state.details == null) {
+                        clearPhotoReady(view);
+                        startPostponedEnterTransition();
+                        if (photoReveal != null) {
+                            if (state.details != null) photoReveal.start(photo, view.findViewById(R.id.detailInfo),
+                                    view.findViewById(R.id.detailToolbar), action);
+                            else photoReveal.finish();
+                        }
+                    }
+                    return true;
+                };
+                view.getViewTreeObserver().addOnPreDrawListener(photoReady);
             }
             if (state.details == null) return;
 
@@ -300,10 +319,19 @@ public final class DetailFragment extends Fragment {
     }
 
     @Override public void onDestroyView() {
+        if (photoReveal != null) { photoReveal.finish(); photoReveal = null; }
+        if (getView() != null) clearPhotoReady(getView());
         if (photoDialog != null) {
             photoDialog.dismiss();
             photoDialog = null;
         }
         super.onDestroyView();
+    }
+
+    private void clearPhotoReady(View view) {
+        if (photoReady != null && view.getViewTreeObserver().isAlive()) {
+            view.getViewTreeObserver().removeOnPreDrawListener(photoReady);
+        }
+        photoReady = null;
     }
 }

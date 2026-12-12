@@ -1,0 +1,4 @@
+ts	id	event	commit	hash	note	result
+2026-12-12T09:01:25Z	waived-app-src-main-java-vn-edu-course-foody-ui-foodymotion-java	waive	87388d6		Presentation easing only; no application rules changed. Reduced-motion behavior retained; runtime smoke testing used.	waived
+2026-12-12T09:01:26Z	waived-app-src-main-java-vn-edu-course-foody-ui-homefragment-java	waive	87388d6		Remove decorative parallax and repeated entrances only; existing data, handlers and navigation retained.	waived
+2026-12-12T09:14:18Z	waived-app-src-main-java-vn-edu-course-foody-ui-glassbackdrop-java	waive	87388d6		Presentation-only bitmap sampling cache, no application state or navigation rules. Emulator acceptance and gfxinfo compare used.	waived

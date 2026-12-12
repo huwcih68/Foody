@@ -1,8 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.Foody" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="fontFamily">@font/be_vietnam_pro</item>
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="fontFamily">@font/lora</item>
+        <item name="android:fontFamily">@font/lora</item>
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Foody.Body</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Foody.Body</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.Foody.Body</item>
@@ -21,6 +21,10 @@
         <item name="colorOnPrimary">@color/foody_on_primary</item>
         <item name="colorSecondaryContainer">@color/foody_tint</item>
         <item name="colorOnSecondaryContainer">@color/foody_accent</item>
+        <item name="colorSecondary">@color/foody_accent</item>
+        <item name="colorOnSecondary">@color/foody_on_primary</item>
+        <item name="colorSurfaceVariant">@color/foody_tint</item>
+        <item name="colorOutlineVariant">@color/foody_line</item>
         <item name="colorSurface">@color/foody_surface</item>
         <item name="colorOnSurface">@color/foody_ink</item>
         <item name="colorOnSurfaceVariant">@color/foody_muted</item>

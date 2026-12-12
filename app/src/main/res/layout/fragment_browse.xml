@@ -5,7 +5,7 @@
     android:layout_height="match_parent" android:paddingBottom="108dp"
     android:orientation="vertical"
     android:focusableInTouchMode="true"
-    android:background="@color/foody_surface">
+    android:background="@color/foody_background">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -21,8 +21,8 @@
             android:layout_weight="1"
             android:accessibilityHeading="true"
             android:text="@string/figma_browse_title"
-            android:fontFamily="@font/be_vietnam_pro"
-            app:fontFamily="@font/be_vietnam_pro"
+            android:fontFamily="@font/lora"
+            app:fontFamily="@font/lora"
             android:textColor="@color/figma_ink"
             android:textSize="22sp" />
         <com.google.android.material.button.MaterialButton
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
             android:text="@string/add_short" />
-        <androidx.appcompat.widget.AppCompatImageButton
+        <vn.edu.course.foody.ui.GlassImageButton
             android:id="@+id/settings"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -45,8 +45,8 @@
         style="@style/FoodyLabel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="5dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="8dp"
         android:paddingHorizontal="16dp"
         android:labelFor="@+id/search"
         android:text="@string/search" />
@@ -76,7 +76,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="18dp">
+        android:layout_marginTop="20dp">
+    <vn.edu.course.foody.ui.LiquidFilterIndicator
+        android:id="@+id/filterIndicator" android:layout_width="match_parent"
+        android:layout_height="65dp" android:importantForAccessibility="no" />
     <HorizontalScrollView
         android:id="@+id/filterScroll"
         android:layout_width="match_parent"
@@ -133,13 +136,7 @@
                 android:text="@string/favorites" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
-        <View
-            android:id="@+id/filterIndicator"
-            android:layout_width="28dp"
-            android:layout_height="5dp"
-            android:layout_gravity="bottom|start"
-            android:background="@drawable/foody_coral_pill"
-            android:importantForAccessibility="no" />
+
     </FrameLayout>
 
     <TextView
@@ -147,7 +144,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="12dp"
         android:paddingHorizontal="16dp"
         android:accessibilityHeading="true"
         android:text="@string/figma_top_places" />
@@ -186,7 +183,7 @@
                 style="@style/FoodySecondaryButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/clear_filters" />
         </LinearLayout>
     </FrameLayout>

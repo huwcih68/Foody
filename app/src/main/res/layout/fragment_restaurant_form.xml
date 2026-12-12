@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/foody_background">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="64dp" android:gravity="center_vertical" android:paddingHorizontal="12dp">
-        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/back" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/back" app:srcCompat="@drawable/ic_foody_arrow"/>
+        <vn.edu.course.foody.ui.GlassImageButton android:id="@+id/back" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/back" app:srcCompat="@drawable/ic_foody_arrow"/>
         <TextView style="@style/FoodyCardTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/add_restaurant"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/saveContributionDraft" style="@style/FoodySecondaryButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:text="@string/contribution_save_draft"/>
     </LinearLayout>

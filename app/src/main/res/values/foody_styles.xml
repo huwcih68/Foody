@@ -11,14 +11,14 @@
         <item name="android:color">@color/foody_tint</item>
     </style>
     <style name="FigmaSection">
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/lora</item>
         <item name="android:textColor">@color/figma_ink</item>
         <item name="android:textSize">20sp</item>
     </style>
     <style name="FigmaSeeAll">
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
-        <item name="fontFamily">@font/be_vietnam_pro</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/lora</item>
+        <item name="fontFamily">@font/lora</item>
+        <item name="android:textStyle">normal</item>
         <item name="android:textColor">@color/foody_ink</item>
         <item name="android:textSize">14sp</item>
     </style>
@@ -29,9 +29,9 @@
         <item name="android:background">?attr/selectableItemBackground</item>
     </style>
     <style name="FigmaBrowseChip" parent="Widget.Material3.Chip.Filter">
-        <item name="chipBackgroundColor">@color/figma_chip_fill</item>
+        <item name="chipBackgroundColor">@android:color/transparent</item>
         <item name="chipStrokeWidth">0dp</item>
-        <item name="chipMinHeight">36dp</item>
+        <item name="chipMinHeight">48dp</item>
         <item name="chipCornerRadius">20dp</item>
         <item name="checkedIconVisible">false</item>
         <item name="android:textSize">14sp</item>
@@ -40,46 +40,35 @@
     <style name="FigmaBrowseInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/foody_surface</item>
         <item name="boxStrokeColor">@color/figma_orange</item>
-        <item name="boxStrokeWidth">2dp</item>
-        <item name="boxCornerRadiusTopStart">10dp</item>
-        <item name="boxCornerRadiusTopEnd">10dp</item>
-        <item name="boxCornerRadiusBottomStart">10dp</item>
-        <item name="boxCornerRadiusBottomEnd">10dp</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
     </style>
-    <color name="foody_background">#E5E4E2</color>
-    <color name="foody_surface">#F5F3F4</color>
-    <color name="foody_ink">#3A0F34</color>
-    <color name="foody_muted">#6D5266</color>
-    <color name="foody_accent">#946000</color>
-    <color name="foody_primary">#EAA000</color>
-    <color name="foody_on_primary">#3A0F34</color>
-    <color name="foody_tint">#F3DFB4</color>
-    <color name="foody_line">#C9BDC5</color>
-    <color name="foody_success">#276347</color>
-    <color name="foody_success_tint">#DDEBDD</color>
 
     <style name="FoodyHeading">
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
-        <item name="fontFamily">@font/be_vietnam_pro</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/lora</item>
+        <item name="fontFamily">@font/lora</item>
+        <item name="android:textStyle">normal</item>
         <item name="android:textColor">@color/foody_ink</item>
-        <item name="android:textSize">28sp</item>
+        <item name="android:textSize">30sp</item>
     </style>
     <style name="FoodyBody">
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:fontFamily">@font/lora</item>
         <item name="android:textColor">@color/foody_muted</item>
         <item name="android:textSize">16sp</item>
     </style>
     <style name="FoodyMeta" parent="FoodyBody">
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
-        <item name="fontFamily">@font/be_vietnam_pro</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/lora</item>
+        <item name="fontFamily">@font/lora</item>
+        <item name="android:textStyle">normal</item>
         <item name="android:textSize">14sp</item>
     </style>
     <style name="FoodyLabel" parent="FoodyMeta">
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
-        <item name="fontFamily">@font/be_vietnam_pro</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/lora</item>
+        <item name="fontFamily">@font/lora</item>
+        <item name="android:textStyle">normal</item>
         <item name="android:textColor">@color/foody_ink</item>
     </style>
     <style name="FoodyCardTitle" parent="FoodyLabel">
@@ -89,11 +78,11 @@
         <item name="android:textColor">@color/foody_accent</item>
     </style>
     <style name="FoodySection" parent="FoodyCardTitle">
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
-        <item name="fontFamily">@font/be_vietnam_pro</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/lora</item>
+        <item name="fontFamily">@font/lora</item>
+        <item name="android:textStyle">normal</item>
         <item name="android:textColor">@color/foody_ink</item>
-        <item name="android:textSize">23sp</item>
+        <item name="android:textSize">22sp</item>
     </style>
     <style name="FoodyInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/foody_surface</item>
@@ -110,20 +99,30 @@
         <item name="boxCornerRadiusBottomEnd">@dimen/foody_radius_medium</item>
     </style>
     <style name="FoodyPrimaryButton" parent="Widget.Material3.Button">
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
-        <item name="fontFamily">@font/be_vietnam_pro</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">true</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">8dp</item>
+        <item name="android:fontFamily">@font/lora</item>
+        <item name="fontFamily">@font/lora</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:minHeight">52dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="cornerRadius">14dp</item>
     </style>
     <style name="FoodySecondaryButton" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
-        <item name="fontFamily">@font/be_vietnam_pro</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">true</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">8dp</item>
+        <item name="android:fontFamily">@font/lora</item>
+        <item name="fontFamily">@font/lora</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:minHeight">52dp</item>
         <item name="android:minWidth">48dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textColor">@color/foody_ink</item>
@@ -134,9 +133,9 @@
         <item name="cornerRadius">14dp</item>
     </style>
     <style name="FoodyFilterChip" parent="Widget.Material3.Chip.Filter">
-        <item name="android:fontFamily">@font/be_vietnam_pro</item>
-        <item name="fontFamily">@font/be_vietnam_pro</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/lora</item>
+        <item name="fontFamily">@font/lora</item>
+        <item name="android:textStyle">normal</item>
         <item name="chipBackgroundColor">@color/foody_chip_fill</item>
         <item name="chipStrokeColor">@color/foody_chip_stroke</item>
         <item name="chipStrokeWidth">1dp</item>

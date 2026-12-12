@@ -11,8 +11,8 @@
         android:layout_height="wrap_content"
         android:minHeight="56dp"
         android:gravity="center_vertical"
-        android:paddingHorizontal="18dp">
-        <androidx.appcompat.widget.AppCompatImageButton
+        android:paddingHorizontal="20dp">
+        <vn.edu.course.foody.ui.GlassImageButton
             android:id="@+id/back"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -41,7 +41,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="18dp"
+                android:paddingHorizontal="20dp"
                 android:paddingTop="12dp"
                 android:paddingBottom="22dp">
 
@@ -82,13 +82,13 @@
                     style="@style/FoodySection"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="20dp"
                     android:accessibilityHeading="true"
                     android:text="@string/review_question" />
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp">
+                    android:layout_marginTop="8dp">
                 <LinearLayout
                     android:id="@+id/rating"
                     android:layout_width="match_parent"
@@ -108,7 +108,7 @@
                     style="@style/FoodyLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="20dp"
                     android:layout_marginBottom="8dp"
                     android:labelFor="@+id/reviewComment"
                     android:text="@string/comment" />
@@ -136,7 +136,7 @@
                     style="@style/FoodyCardTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="20dp"
                     android:accessibilityHeading="true"
                     android:text="@string/review_photos" />
                 <com.google.android.material.button.MaterialButton
@@ -166,7 +166,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="18dp"
+                android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/foody_card_background"
                 android:orientation="vertical"
@@ -211,7 +211,7 @@
         style="@style/FoodyPrimaryButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="18dp"
+        android:layout_marginHorizontal="20dp"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="10dp"
         android:enabled="false"

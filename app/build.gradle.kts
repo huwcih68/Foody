@@ -22,8 +22,8 @@ android {
         targetSdk = 37
         manifestPlaceholders["MAPS_API_KEY"] = mapsKey
         buildConfigField("boolean", "HAS_MAPS_KEY", mapsKey.isNotEmpty().toString())
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         javaCompileOptions {
@@ -33,12 +33,21 @@ android {
         }
     }
 
+    val releaseStore = providers.environmentVariable("FOODY_KEYSTORE")
+    signingConfigs {
+        if (releaseStore.isPresent) create("upload") {
+            storeFile = file(releaseStore.get())
+            storePassword = providers.environmentVariable("FOODY_STORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("FOODY_KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("FOODY_KEY_PASSWORD").get()
+        }
+    }
     buildTypes {
         release {
-            optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            }
+            if (releaseStore.isPresent) signingConfig = signingConfigs.getByName("upload")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     buildFeatures { buildConfig = true }
@@ -64,6 +73,9 @@ dependencies {
     implementation(libs.dynamicanimation)
     annotationProcessor(libs.room.compiler)
     testImplementation(libs.junit)
+    testImplementation("androidx.arch.core:core-testing:2.2.0")
+    testImplementation("org.mockito:mockito-core:5.21.0")
+    androidTestImplementation("androidx.test.espresso:espresso-contrib:3.7.0")
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.work.testing)

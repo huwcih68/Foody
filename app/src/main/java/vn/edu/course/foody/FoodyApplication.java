@@ -20,6 +20,12 @@ public final class FoodyApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        if (BuildConfig.DEBUG) {
+            android.os.StrictMode.setThreadPolicy(new android.os.StrictMode.ThreadPolicy.Builder()
+                    .detectDiskReads().detectDiskWrites().detectNetwork().penaltyLog().build());
+            android.os.StrictMode.setVmPolicy(new android.os.StrictMode.VmPolicy.Builder()
+                    .detectActivityLeaks().detectLeakedClosableObjects().penaltyLog().build());
+        }
         preferences = new FoodyPreferences(this);
         FoodyDatabase database = Room.databaseBuilder(this, FoodyDatabase.class, "foody.db")
                 .addMigrations(FoodyDatabase.MIGRATION_1_2, FoodyDatabase.MIGRATION_2_3,

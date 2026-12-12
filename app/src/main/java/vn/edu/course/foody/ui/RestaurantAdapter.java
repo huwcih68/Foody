@@ -72,8 +72,7 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
         holder.address.setText(restaurant.address);
         ((TextView) holder.itemView.findViewById(R.id.rowCategory)).setText(Cuisine.fromKey(restaurant.category).label);
         RestaurantPresentation.bindScore(holder.score, summary.ratingAverage, summary.ratingCount);
-        holder.favorite.setImageResource(restaurant.favorite
-                ? R.drawable.ic_tab_saved_filled : R.drawable.ic_tab_saved);
+        ((FavoriteGlassButton) holder.favorite).setSaved(restaurant.favorite);
         holder.favorite.setContentDescription(holder.itemView.getContext().getString(
                 restaurant.favorite ? R.string.remove_favorite : R.string.save_favorite));
         holder.favorite.setOnClickListener(v -> {

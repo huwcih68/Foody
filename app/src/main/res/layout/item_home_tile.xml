@@ -10,7 +10,7 @@
         android:clipToOutline="true" android:importantForAccessibility="no" />
     <TextView android:id="@+id/tileTitle" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="8dp"
-        android:maxLines="2" android:ellipsize="end" android:fontFamily="@font/be_vietnam_pro" android:textSize="16sp"
+        android:maxLines="2" android:ellipsize="end" android:fontFamily="@font/lora" android:textSize="16sp"
         android:textColor="@color/figma_ink" />
     <TextView android:id="@+id/tileScore" style="@style/FoodyScore" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" />
     <TextView android:id="@+id/tileSubtitle" android:layout_width="match_parent"

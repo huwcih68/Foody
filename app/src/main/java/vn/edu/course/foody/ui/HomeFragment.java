@@ -53,10 +53,6 @@ public final class HomeFragment extends Fragment {
             model.selectCategory(-1);
         });
         android.widget.ScrollView scroll = view.findViewById(R.id.homeScroll);
-        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> {
-            ImageView cover = view.findViewById(R.id.homeFeaturePhoto);
-            cover.setTranslationY(FoodyMotion.enabled(v.getContext()) ? Math.min(dp(28), y * .12f) : 0);
-        });
         renderedCategory = Integer.MIN_VALUE;
         if (savedState != null) {
             int[] restored = savedState.getIntArray("homeHorizontalOffsets");
@@ -72,13 +68,7 @@ public final class HomeFragment extends Fragment {
                 R.id.homeSearch, R.id.homeSettings}) {
             FoodyMotion.press(view.findViewById(id));
         }
-        if (savedState == null) {
-            FoodyMotion.enter(view.findViewById(R.id.homeSettings), -12, 0);
-            FoodyMotion.enter(view.findViewById(R.id.homeSearch), 12, 90);
-            FoodyMotion.enter(view.findViewById(R.id.homeCategories), 16, 130);
-            FoodyMotion.enter(view.findViewById(R.id.homeDishes), 18, 190);
-            FoodyMotion.enter(view.findViewById(R.id.homeDrinks), 18, 240);
-        }
+        if (savedState == null) FoodyMotion.enter(view.findViewById(R.id.homeScroll), 8, 0);
     }
 
     @Override public void onResume() {
@@ -209,26 +199,17 @@ public final class HomeFragment extends Fragment {
             tile.setOnClickListener(v -> openDetail(nav, summary.restaurant.id, photo));
             FoodyMotion.press(tile);
             row.addView(tile);
-            FoodyMotion.enter(tile, 12, Math.min(4, row.getChildCount() - 1) * 55L);
+
         }
     }
 
     private void openDetail(NavController nav, long restaurantId, ImageView photo) {
         if (nav.getCurrentDestination() == null ||
                 nav.getCurrentDestination().getId() != R.id.homeFragment) return;
-        photo.setTransitionName(RestaurantPresentation.nameForTransition(restaurantId));
+        RestaurantPhotoReveal.prepare(photo, restaurantId);
         Bundle args = new Bundle();
         args.putLong("restaurantId", restaurantId);
-        if (FoodyMotion.enabled(photo.getContext()) && photo.getVisibility() == View.VISIBLE
-                && photo.getDrawable() != null) {
-            args.putBoolean("sharedPhoto", true);
-            FragmentNavigator.Extras extras = new FragmentNavigator.Extras.Builder()
-                    .addSharedElement(photo, RestaurantPresentation.nameForTransition(restaurantId))
-                    .build();
-            nav.navigate(R.id.homeToDetail, args, null, extras);
-        } else {
-            nav.navigate(R.id.homeToDetail, args);
-        }
+        nav.navigate(R.id.homeToDetail, args);
     }
 
     private void open(NavController nav, String filter) {

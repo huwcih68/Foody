@@ -15,7 +15,7 @@ public final class FoodyTypography {
             Typeface current = text.getTypeface();
             if (current == null || !current.equals(Typeface.MONOSPACE))
                 text.setTypeface(ResourcesCompat.getFont(text.getContext(), text instanceof Button || current != null && current.isBold()
-                        ? R.font.be_vietnam_pro_bold : R.font.be_vietnam_pro_regular));
+                        ? R.font.lora_bold : R.font.lora_regular));
         }
         if (root instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) root).getChildCount(); i++) apply(((ViewGroup) root).getChildAt(i));
     }

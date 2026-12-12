@@ -40,6 +40,8 @@ public final class RestaurantMapFragment extends Fragment {
     public RestaurantMapFragment() { super(R.layout.fragment_restaurant_map); }
     @Override public void onViewCreated(@NonNull View view, Bundle state) {
         model = new ViewModelProvider(this).get(RestaurantMapViewModel.class);
+        if(state!=null){query=state.getString("query","");category=state.getString("category","");}
+        ((EditText)view.findViewById(R.id.mapSearch)).setText(query);
         selectedId = state != null ? state.getLong("selected") : getArguments() == null ? 0 : getArguments().getLong("restaurantId");
         view.findViewById(R.id.mapBack).setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         ((EditText) view.findViewById(R.id.mapSearch)).addTextChangedListener(new android.text.TextWatcher() {
@@ -54,7 +56,7 @@ public final class RestaurantMapFragment extends Fragment {
             final String key = keys[i];
             com.google.android.material.chip.Chip chip = new com.google.android.material.chip.Chip(requireContext());
             chip.setId(View.generateViewId()); chip.setText(labels[i]); chip.setCheckable(true); chips.addView(chip);
-            chip.setChecked(i == 0); chip.setOnCheckedChangeListener((button, checked) -> { if (checked) { category = key; render(); fit(); } });
+            chip.setChecked(key.equals(category)); chip.setOnCheckedChangeListener((button, checked) -> { if (checked) { category = key; render(); fit(); } });
         }
         fitted = state != null && state.getBoolean("fitted");
         cameraPending = false;
@@ -149,7 +151,7 @@ public final class RestaurantMapFragment extends Fragment {
             MaterialButton row = new MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
             String extra = !hasPoint(r) ? getString(R.string.map_unknown) : String.format(Locale.getDefault(), "%.5f, %.5f", r.latitude, r.longitude);
             if (hasPoint(r) && fix != null) extra += String.format(Locale.getDefault(), " · %.2f km", GeoMath.distance(fix.getLatitude(), fix.getLongitude(), r.latitude, r.longitude));
-            row.setTextSize(16); row.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.be_vietnam_pro_regular)); row.setCornerRadius((int) (14 * getResources().getDisplayMetrics().density));
+            row.setTextSize(16); row.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.lora_regular)); row.setCornerRadius((int) (14 * getResources().getDisplayMetrics().density));
             row.setText(r.name + "\n" + r.address + "\n" + extra); row.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             row.setMinHeight((int) (88 * getResources().getDisplayMetrics().density));
             row.setOnClickListener(v -> select(r.id)); list.addView(row, new LinearLayout.LayoutParams(-1, -2));
@@ -201,7 +203,11 @@ public final class RestaurantMapFragment extends Fragment {
         if (connectivity != null && connectivity.getActiveNetwork() == null && getView() != null) {
             TextView notice = requireView().findViewById(R.id.mapNotice); notice.setText(R.string.map_offline); notice.setVisibility(View.VISIBLE);
         }
+ else if (getView()!=null) {
+            TextView notice=requireView().findViewById(R.id.mapNotice);
+            notice.setText(R.string.map_no_key);notice.setVisibility(BuildConfig.HAS_MAPS_KEY?View.GONE:View.VISIBLE);
+        }
  if (model != null && !model.permitted()) { model.position.setValue(null); model.radiusKm = 0; render(); } }
-    @Override public void onSaveInstanceState(@NonNull Bundle out) { out.putBoolean("fitted", fitted); out.putLong("selected", selectedId); super.onSaveInstanceState(out); }
+    @Override public void onSaveInstanceState(@NonNull Bundle out) { out.putString("query",query); out.putString("category",category); out.putBoolean("fitted", fitted); out.putLong("selected", selectedId); super.onSaveInstanceState(out); }
     @Override public void onDestroyView() { model.cancelLocation(); map = null; super.onDestroyView(); }
 }

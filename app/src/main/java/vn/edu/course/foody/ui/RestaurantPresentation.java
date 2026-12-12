@@ -16,7 +16,6 @@ final class RestaurantPresentation {
     private RestaurantPresentation() {}
 
     static void bindPhoto(ImageView image, View placeholder, vn.edu.course.foody.data.Restaurant restaurant) {
-        image.setTag(null);
         if (restaurant.coverPhoto.isEmpty()) { bindPhoto(image, placeholder, restaurant.id); return; }
         image.setVisibility(View.VISIBLE); placeholder.setVisibility(View.GONE);
         image.setTransitionName(nameForTransition(restaurant.id));
@@ -63,7 +62,8 @@ final class RestaurantPresentation {
 
     static void bindPhoto(ImageView image, View placeholder, long restaurantId) {
         int resource = photo(restaurantId);
-        image.setImageResource(resource);
+        if (resource != 0) RestaurantPhotos.load(image, resource);
+        else image.setImageDrawable(null);
         image.setVisibility(resource == 0 ? View.INVISIBLE : View.VISIBLE);
         placeholder.setVisibility(resource == 0 ? View.VISIBLE : View.GONE);
         image.setTransitionName(resource == 0 ? null : nameForTransition(restaurantId));

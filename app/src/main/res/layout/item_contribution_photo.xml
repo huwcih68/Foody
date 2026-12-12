@@ -5,10 +5,10 @@
     <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
         <ImageView android:id="@+id/contributionThumbnail" android:layout_width="match_parent"
             android:layout_height="match_parent" android:scaleType="centerCrop" />
-        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/replaceContributionPhoto"
+        <vn.edu.course.foody.ui.GlassImageButton android:id="@+id/replaceContributionPhoto"
             android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|start"
             android:background="@drawable/foody_photo_remove_background" app:srcCompat="@drawable/ic_foody_photo" />
-        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/removeContributionPhoto"
+        <vn.edu.course.foody.ui.GlassImageButton android:id="@+id/removeContributionPhoto"
             android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end"
             android:background="@drawable/foody_photo_remove_background" app:srcCompat="@drawable/ic_foody_close" />
         <com.google.android.material.button.MaterialButton android:id="@+id/setContributionCover"

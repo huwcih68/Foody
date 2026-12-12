@@ -82,4 +82,3 @@ public final class HomeViewModel extends AndroidViewModel {
         state.setValue(new State(selected, visible, loading));
     }
 }
-

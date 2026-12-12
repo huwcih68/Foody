@@ -798,7 +798,7 @@ public final class CircularCarouselView extends ViewGroup {
             paint.setColor(Color.WHITE);
             // Compensate for fitting on narrow screens; the front caption stays 14sp.
             paint.setTextSize(14 * getResources().getDisplayMetrics().scaledDensity / Math.max(.65f, fit));
-            paint.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.be_vietnam_pro_bold));
+            paint.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.lora_bold));
             paint.setTextAlign(Paint.Align.LEFT);
             android.text.TextPaint text = new android.text.TextPaint(paint);
             float titleWidth = paint.measureText(item.title, 0, item.title.length());
@@ -834,8 +834,13 @@ public final class CircularCarouselView extends ViewGroup {
             title.draw(canvas);
             canvas.restore();
             if (cutoutItems) {
-                String name = getResources().getResourceEntryName(item.image);
-                int blurredId = getResources().getIdentifier(name + "_depth", "drawable", getContext().getPackageName());
+                int blurredId = 0;
+                if(item.image==R.drawable.category_cutout_local) blurredId=R.drawable.category_cutout_local_depth;
+                else if(item.image==R.drawable.category_cutout_fast) blurredId=R.drawable.category_cutout_fast_depth;
+                else if(item.image==R.drawable.category_cutout_drink) blurredId=R.drawable.category_cutout_drink_depth;
+                else if(item.image==R.drawable.category_cutout_breakfast) blurredId=R.drawable.category_cutout_breakfast_depth;
+                else if(item.image==R.drawable.category_cutout_lunch) blurredId=R.drawable.category_cutout_lunch_depth;
+                else if(item.image==R.drawable.category_cutout_dinner) blurredId=R.drawable.category_cutout_dinner_depth;
                 if (blurredId != 0) {
                     depthTexture = texture.copy(Bitmap.Config.ARGB_8888, true);
                     Canvas depthCanvas = new Canvas(depthTexture);
