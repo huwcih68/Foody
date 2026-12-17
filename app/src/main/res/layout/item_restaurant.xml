@@ -38,11 +38,8 @@
             <vn.edu.course.foody.ui.FavoriteGlassButton
                 android:id="@+id/rowFavorite"
                 android:layout_width="48dp" android:layout_height="48dp"
-                android:layout_gravity="top|end" android:layout_margin="8dp"
-                android:padding="12dp"
-                android:background="@drawable/foody_photo_remove_background"
-                app:tint="@color/foody_accent"
-                app:srcCompat="@drawable/ic_tab_saved" />
+                android:layout_gravity="top|end" android:layout_margin="12dp"
+                android:padding="12dp" />
         <vn.edu.course.foody.ui.CelebrationView android:id="@+id/heartParticles" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" />
         </FrameLayout>
 
@@ -50,8 +47,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="16dp">
+            android:paddingStart="16dp" android:paddingEnd="16dp"
+            android:paddingTop="16dp" android:paddingBottom="16dp">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -71,7 +68,7 @@
                     android:gravity="end"
                     android:maxWidth="116dp" />
             </LinearLayout>
-            <TextView android:id="@+id/rowCategory" style="@style/FoodyLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/foody_accent" />
+            <TextView android:id="@+id/rowCategory" style="@style/FoodyLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/foody_primary" />
             <TextView
                 android:id="@+id/rowAddress"
                 style="@style/FoodyMeta"

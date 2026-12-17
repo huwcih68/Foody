@@ -1,0 +1,62 @@
+// Coordinates are device pixels in the control. Only the scene texture is downsampled.
+uniform shader scene;
+uniform float trail;       // signed lag of the two moving ends, in slot widths
+uniform float4 mapping;    // local origin in scene pixels, then texels / pixel
+uniform float4 box;        // centre.xy, half extents
+uniform float4 optical;    // radius, bevel depth, refraction range, zoom
+uniform float4 light;      // relative touch, pressure/motion, density
+uniform float4 tint;       // RGB, minimum frost
+uniform float4 finish;     // night, diffusion radius, accent strength, bezel intensity
+
+half3 readScene(float2 p) {
+    return scene.eval((p + mapping.xy) * mapping.zw).rgb;
+}
+
+half4 main(float2 p) {
+    float2 local = p - box.xy;
+    // Compress the trailing lobe, keeping the tip rounded as the head accelerates.
+    float sideX = sign(trail) * local.x / max(1.0, box.z);
+    float taper = 1.0 - 0.29 * abs(trail) * smoothstep(-0.62,0.78,sideX);
+    float2 field = float2(local.x,local.y / taper);
+    float2 q = abs(field) - box.zw + optical.x;
+    float2 corner = max(q, float2(0.0));
+    float distanceIn = optical.x - length(corner) - min(max(q.x,q.y), 0.0);
+    float alpha = abs(trail) > 0.001 ? smoothstep(-0.6,0.6,distanceIn) : 1.0;
+    float inside = max(0.0, distanceIn);
+    float2 axis = q.x > q.y ? float2(1,0) : float2(0,1);
+    float2 normal = sign(local) * (dot(corner,corner) > 0.001
+            ? corner / max(0.001,length(corner)) : axis);
+    float bevel = 1.0 - smoothstep(0.0, optical.y, inside);
+    float2 bent = normal * (optical.z * bevel * bevel * (1.0 + 0.22 * light.z));
+    float2 uv = box.xy + local / optical.w - bent;
+    float2 split = bent * 0.042;
+    half3 base = readScene(uv);
+    if (bevel > 0.02) {
+        base.r = readScene(uv + split).r;
+        base.b = readScene(uv - split).b;
+    }
+    // Short cross filter on the reduced scene. Keep the curved rim optically sharper.
+    float2 tap = float2(finish.y * (1.0 - 0.65 * bevel), 0.0);
+    half3 soft = (readScene(uv + tap.xy) + readScene(uv - tap.xy)
+               + readScene(uv + tap.yx) + readScene(uv - tap.yx)) * 0.25;
+    float3 rgb = mix(float3(base), float3(soft), 0.65 - 0.36 * bevel);
+    float lum = dot(rgb, float3(0.2126,0.7152,0.0722));
+    float risk = mix(1.0-lum, lum, finish.x);
+    float coverage = tint.w + (1.0 - tint.w) * smoothstep(0.10,0.86,risk) * 0.66;
+    rgb = mix(rgb, tint.rgb, coverage * (1.0 - 0.25 * bevel));
+    float2 source = mix(float2(-0.45,-0.94), 2.0 * light.xy - 1.0, 0.8 * light.z);
+    float2 dir = source / max(0.01, length(source));
+    float side = dot(normal,dir);
+    float front = max(0.0,side);
+    float back = max(0.0,-side);
+    float rim = 1.0 - smoothstep(0.0, 1.65 * light.w, inside);
+    float fresnel = bevel * bevel * bevel;
+    float glint = (rim * (0.13 + 0.69 * front * front + 0.43 * back * back)
+                + fresnel * front * 0.16) * finish.w;
+    float2 delta = (p - (box.xy + (2.0 * light.xy - 1.0) * box.zw)) / max(1.0,box.w);
+    glint += 0.14 * light.z / (1.0 + 2.0 * dot(delta,delta));
+    rgb *= 1.0 - 0.085 * bevel * (1.0 - rim) * (1.0 - front);
+    rgb = mix(rgb, float3(1.0), clamp(glint,0.0,0.96));
+    rgb += finish.z * back * bevel * (1.0 - rim) * float3(0.10,0.065,0.015);
+    return half4(clamp(rgb,0.0,1.0) * alpha,alpha);
+}

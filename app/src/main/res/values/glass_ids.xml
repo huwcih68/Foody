@@ -1,0 +1,5 @@
+<resources>
+    <item name="glass_scene" type="id" />
+    <item name="glass_surface" type="id" />
+    <item name="glass_external" type="id" />
+</resources>

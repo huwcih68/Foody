@@ -14,8 +14,6 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
-import androidx.appcompat.widget.AppCompatImageButton;
-
 import com.google.android.material.chip.ChipGroup;
 
 import org.json.JSONArray;
@@ -55,7 +53,7 @@ final class ReviewPhotos {
         Context context = container.getContext();
         container.removeAllViews();
         container.setVisibility(uris.isEmpty() ? View.GONE : View.VISIBLE);
-        int tileSize = dp(context, 74);
+        int tileSize = dp(context, remove == null ? 74 : 96);
         for (int index = 0; index < uris.size(); index++) {
             String value = uris.get(index);
             FrameLayout tile = new FrameLayout(context);
@@ -67,15 +65,13 @@ final class ReviewPhotos {
             image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             tile.addView(image, new FrameLayout.LayoutParams(tileSize, tileSize));
             if (remove != null) {
-                AppCompatImageButton button = new AppCompatImageButton(context);
-                button.setBackgroundResource(R.drawable.foody_photo_remove_background);
+                GlassImageButton button = new GlassImageButton(context, null);
                 button.setImageResource(R.drawable.ic_foody_close);
                 button.setContentDescription(context.getString(R.string.remove_photo, index + 1));
                 button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-                int target = dp(context, 44);
+                int target = dp(context, 48);
                 tile.addView(button, new FrameLayout.LayoutParams(target, target, Gravity.TOP | Gravity.END));
                 button.setOnClickListener(v -> remove.accept(value));
-                FoodyMotion.press(button);
             }
             container.addView(tile, new ViewGroup.MarginLayoutParams(tileSize, tileSize));
             load(image, Uri.parse(value));
@@ -105,11 +101,15 @@ final class ReviewPhotos {
 
     private static Bitmap readThumbnail(ContentResolver resolver, Uri uri) throws IOException {
         if (Build.VERSION.SDK_INT >= 29) {
-            return resolver.loadThumbnail(uri, new Size(THUMBNAIL_PIXELS, THUMBNAIL_PIXELS), null);
+            Bitmap result = resolver.loadThumbnail(uri, new Size(THUMBNAIL_PIXELS, THUMBNAIL_PIXELS), null);
+            // Shared scene capture uses a software Canvas, which cannot draw a hardware bitmap.
+            return result.getConfig() == Bitmap.Config.HARDWARE
+                    ? result.copy(Bitmap.Config.ARGB_8888, false) : result;
         }
         if (Build.VERSION.SDK_INT >= 28) {
             return ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri),
                     (decoder, info, source) -> {
+                        decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
                         int largest = Math.max(info.getSize().getWidth(), info.getSize().getHeight());
                         if (largest > THUMBNAIL_PIXELS) {
                             decoder.setTargetSampleSize(Math.max(1, largest / THUMBNAIL_PIXELS));

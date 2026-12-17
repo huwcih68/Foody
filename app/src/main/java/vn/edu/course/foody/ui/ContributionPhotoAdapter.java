@@ -5,7 +5,6 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.*;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.button.MaterialButton;
 import java.util.*;
 import vn.edu.course.foody.R;
 import vn.edu.course.foody.data.ContributionPhotos;
@@ -40,20 +39,36 @@ final class ContributionPhotoAdapter extends RecyclerView.Adapter<ContributionPh
         h.photo.setContentDescription(h.photo.getContext().getString(R.string.photo_number, position + 1));
         h.card.setStrokeColor(h.card.getContext().getColor(selected ? R.color.foody_accent : R.color.foody_line));
         h.cover.setText(selected ? R.string.contribution_cover : R.string.contribution_set_cover);
+        h.cover.setSelected(selected);
+        h.cover.setPrimary(selected);
         h.remove.setContentDescription(h.remove.getContext().getString(R.string.remove_photo, position + 1));
         h.replace.setContentDescription(h.replace.getContext().getString(R.string.contribution_replace_photo, position + 1));
         h.photo.setOnClickListener(v -> actions.preview(uri));
         h.remove.setOnClickListener(v -> { int p = h.getBindingAdapterPosition(); if (p != RecyclerView.NO_POSITION) actions.remove(p); });
         h.replace.setOnClickListener(v -> { int p = h.getBindingAdapterPosition(); if (p != RecyclerView.NO_POSITION) actions.replace(p); });
-        h.cover.setOnClickListener(v -> { int p = h.getBindingAdapterPosition(); if (p != RecyclerView.NO_POSITION) { actions.cover(p); FoodyMotion.pop(h.cover); } });
+        h.cover.setOnClickListener(v -> {
+            int p = h.getBindingAdapterPosition();
+            if (p != RecyclerView.NO_POSITION) {
+                actions.cover(p);
+                FoodyMotion.confirm(v);
+            }
+        });
     }
     public void onViewAttachedToWindow(@NonNull Holder holder) {
         super.onViewAttachedToWindow(holder);
         if (FoodyMotion.enabled(holder.itemView.getContext())) { holder.itemView.setAlpha(.4f); holder.itemView.setScaleX(.96f); holder.itemView.setScaleY(.96f); holder.itemView.animate().alpha(1).scaleX(1).scaleY(1).setDuration(180).start(); }
     }
-    public void onViewRecycled(@NonNull Holder h) { h.photo.setTag(null); h.photo.setImageDrawable(null); h.itemView.animate().cancel(); super.onViewRecycled(h); }
+    public void onViewRecycled(@NonNull Holder h) {
+        h.photo.setTag(null);
+        h.photo.setImageDrawable(null);
+        h.itemView.animate().cancel();
+        h.itemView.setAlpha(1);
+        h.itemView.setScaleX(1);
+        h.itemView.setScaleY(1);
+        super.onViewRecycled(h);
+    }
     static final class Holder extends RecyclerView.ViewHolder {
-        final MaterialCardView card; final ImageView photo; final MaterialButton cover; final View remove, replace;
+        final MaterialCardView card; final ImageView photo; final LiquidGlassButton cover; final View remove, replace;
         Holder(View v) { super(v); card = (MaterialCardView) v; photo = v.findViewById(R.id.contributionThumbnail); cover = v.findViewById(R.id.setContributionCover); remove = v.findViewById(R.id.removeContributionPhoto); replace = v.findViewById(R.id.replaceContributionPhoto); }
     }
 }

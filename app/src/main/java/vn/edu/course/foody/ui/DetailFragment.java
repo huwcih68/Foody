@@ -9,7 +9,6 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.view.OneShotPreDrawListener;
@@ -26,6 +25,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import com.google.android.material.snackbar.Snackbar;
 import vn.edu.course.foody.R;
 import vn.edu.course.foody.data.Dish;
 import vn.edu.course.foody.data.Restaurant;
@@ -61,23 +61,24 @@ public final class DetailFragment extends Fragment {
         ImageView photo = view.findViewById(R.id.detailPhoto);
         photoReveal = RestaurantPhotoReveal.find(requireActivity().getWindow().getDecorView(),
                 requireArguments().getLong("restaurantId"));
-        android.widget.ScrollView detailScroll = content;
-        android.graphics.drawable.ColorDrawable toolbarColor = new android.graphics.drawable.ColorDrawable(requireContext().getColor(R.color.foody_surface));
-        toolbarColor.setAlpha(0);
-        view.findViewById(R.id.detailToolbar).setBackground(toolbarColor);
-
-        view.findViewById(R.id.detailToolbarTitle).setAlpha(0);
-        detailScroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> {
-            float progress = Math.min(1f, y / (220f * getResources().getDisplayMetrics().density));
-            toolbarColor.setAlpha(Math.round(255 * progress));
-            view.findViewById(R.id.detailToolbarTitle).setAlpha(progress);
-            view.findViewById(R.id.detailToolbar).setElevation(Math.min(8f, y / 20f));
-            if (FoodyMotion.enabled(v.getContext())) {
-                photo.setTranslationY(Math.min(y * .18f,
-                        42f * getResources().getDisplayMetrics().density));
-            } else {
-                photo.setTranslationY(0f);
-            }
+        LiquidGlassLayout surface = view.findViewById(R.id.detailToolbarSurface);
+        surface.setMaterial(GlassBackdrop.Material.CARD);
+        TextView toolbarTitle = view.findViewById(R.id.detailToolbarTitle);
+        View shareButton = view.findViewById(R.id.detailShare);
+        float density = getResources().getDisplayMetrics().density;
+        Runnable updateToolbar = () -> {
+            float y = Math.max(0, content.getScrollY());
+            float distance = Math.max(1, photo.getHeight() - 84 * density);
+            float t = Math.max(0, Math.min(1, (y / distance - .42f) / .58f));
+            float coverage = t * t * (3f - 2f * t);
+            surface.setAlpha(coverage);
+            toolbarTitle.setAlpha(Math.max(0, coverage * 2 - 1));
+            photo.setTranslationY(FoodyMotion.enabled(view.getContext())
+                    ? Math.min(y * .18f, 42f * density) : 0);
+        };
+        content.setOnScrollChangeListener((v, x, y, oldX, oldY) -> updateToolbar.run());
+        action.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (b - t != content.getPaddingBottom()) content.setPadding(0, 0, 0, b - t);
         });
         ((View) photo.getParent()).setClipToOutline(true);
         View noPhoto = view.findViewById(R.id.detailNoPhoto);
@@ -87,19 +88,16 @@ public final class DetailFragment extends Fragment {
         TextView hours = view.findViewById(R.id.detailHours);
         TextView score = view.findViewById(R.id.detailScore);
         MaterialButton call = view.findViewById(R.id.call);
-        MaterialButton favorite = view.findViewById(R.id.favorite);
-        MaterialButton compose = view.findViewById(R.id.openReview);
+        FavoriteGlassButton favorite = view.findViewById(R.id.favorite);
+        LiquidGlassButton compose = view.findViewById(R.id.openReview);
+        compose.setPrimary(true);
         LinearLayout dishes = view.findViewById(R.id.dishes);
         LinearLayout reviews = view.findViewById(R.id.reviewList);
         boolean[] waitingForPhoto = {savedState == null && (photoReveal != null || getSharedElementEnterTransition() != null)};
         if (waitingForPhoto[0] && photoReveal == null) postponeEnterTransition(700, TimeUnit.MILLISECONDS);
 
         back.setOnClickListener(v -> leaveDetail(navigation));
-        favorite.setOnClickListener(v -> {
-            FoodyMotion.confirm(v);
-            FoodyMotion.pop(v);
-            model.toggleFavorite();
-        });
+        favorite.setOnClickListener(v -> model.toggleFavorite());
         compose.setOnClickListener(v -> {
             if (navigation.getCurrentDestination() == null
                     || navigation.getCurrentDestination().getId() != R.id.detailFragment) return;
@@ -107,10 +105,6 @@ public final class DetailFragment extends Fragment {
             arguments.putLong("restaurantId", requireArguments().getLong("restaurantId"));
             navigation.navigate(R.id.openReview, arguments);
         });
-        FoodyMotion.press(back);
-        FoodyMotion.press(call);
-        FoodyMotion.press(favorite);
-        FoodyMotion.press(compose);
         photo.setOnClickListener(v -> showPhoto(photo));
         FoodyMotion.press(photo);
         photo.setContentDescription(getString(R.string.open_photo));
@@ -121,6 +115,8 @@ public final class DetailFragment extends Fragment {
             missing.setVisibility(!state.loading && state.details == null ? View.VISIBLE : View.GONE);
             content.setVisibility(state.details == null ? View.GONE : View.VISIBLE);
             action.setVisibility(content.getVisibility());
+            favorite.setVisibility(content.getVisibility());
+            shareButton.setVisibility(content.getVisibility());
             if (!state.loading && waitingForPhoto[0]) {
                 waitingForPhoto[0] = false;
                 // Room readiness does not imply that asynchronous image decoding is done.
@@ -156,6 +152,7 @@ public final class DetailFragment extends Fragment {
                     contribution.bind(data, false);
                 }
                 name.setText(item.name);
+                toolbarTitle.setText(item.name);
                 Cuisine cuisine = Cuisine.fromKey(item.category);
                 category.setText(cuisine == Cuisine.NOODLES ? R.string.filter_noodles : cuisine.label);
                 address.setText(item.address);
@@ -164,11 +161,11 @@ public final class DetailFragment extends Fragment {
                     args.putLong("restaurantId", item.id);
                     navigation.navigate(R.id.restaurantMapFragment, args);
                 });
-                view.findViewById(R.id.detailShare).setOnClickListener(v -> {
+                shareButton.setOnClickListener(v -> {
                     Intent share = new Intent(Intent.ACTION_SEND).setType("text/plain")
                             .putExtra(Intent.EXTRA_TEXT, item.name + "\n" + item.address);
                     try { startActivity(Intent.createChooser(share, getString(R.string.share_place))); }
-                    catch (ActivityNotFoundException e) { Toast.makeText(requireContext(), R.string.error_save, Toast.LENGTH_SHORT).show(); }
+                    catch (ActivityNotFoundException e) { GlassNotice.make(requireView(), R.string.error_save, Snackbar.LENGTH_SHORT).show(); }
                 });
                 int stars = 0;
                 for (Review review : state.details.reviews) stars += review.rating;
@@ -179,17 +176,12 @@ public final class DetailFragment extends Fragment {
                 renderDishes(dishes, state.details.dishes);
                 renderReviews(reviews, state.details.reviews);
                 renderDistribution(view.findViewById(R.id.ratingDistribution), state.details.reviews);
-                OneShotPreDrawListener.add(view, () -> {
-                    float progress = Math.min(1f, detailScroll.getScrollY()
-                            / (220f * getResources().getDisplayMetrics().density));
-                    toolbarColor.setAlpha(Math.round(255 * progress));
-                    view.findViewById(R.id.detailToolbarTitle).setAlpha(progress);
-                });
+                OneShotPreDrawListener.add(view, updateToolbar);
             }
             favorite.setEnabled(!state.toggling);
-            favorite.setText(item.favorite ? R.string.remove_favorite : R.string.save_favorite);
+            favorite.bind(item.id, item.favorite);
             if (state.saveFailed) {
-                Toast.makeText(requireContext(), R.string.error_save, Toast.LENGTH_SHORT).show();
+                GlassNotice.make(requireView(), R.string.error_save, Snackbar.LENGTH_SHORT).show();
                 model.clearFailure();
             }
         });
@@ -294,7 +286,7 @@ public final class DetailFragment extends Fragment {
         try {
             startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null)));
         } catch (ActivityNotFoundException error) {
-            Toast.makeText(requireContext(), R.string.dial_error, Toast.LENGTH_SHORT).show();
+            GlassNotice.make(requireView(), R.string.dial_error, Snackbar.LENGTH_SHORT).show();
         }
     }
 

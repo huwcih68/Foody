@@ -2,35 +2,36 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent" android:paddingBottom="108dp"
+    android:layout_height="match_parent"
     android:orientation="vertical"
-    android:focusableInTouchMode="true"
-    android:background="@color/foody_background">
+    android:focusableInTouchMode="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="48dp"
         android:gravity="center_vertical"
-        android:paddingHorizontal="16dp"
-        android:layout_marginTop="8dp">
+        android:paddingStart="16dp" android:paddingEnd="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp">
         <TextView
             style="@style/FoodyHeading"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:accessibilityHeading="true"
             android:text="@string/figma_browse_title"
-            android:fontFamily="@font/lora"
-            app:fontFamily="@font/lora"
-            android:textColor="@color/figma_ink"
-            android:textSize="22sp" />
-        <com.google.android.material.button.MaterialButton
+            android:fontFamily="@font/be_vietnam_pro_bold"
+            app:fontFamily="@font/be_vietnam_pro_bold"
+            android:textColor="@color/foody_ink"
+            android:textSize="24sp"
+            android:id="@+id/browseTitle" />
+        <vn.edu.course.foody.ui.LiquidGlassButton
             android:id="@+id/openForm"
             style="@style/FoodySecondaryButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
+            android:contentDescription="@string/add_restaurant"
             android:text="@string/add_short" />
         <vn.edu.course.foody.ui.GlassImageButton
             android:id="@+id/settings"
@@ -41,150 +42,165 @@
             app:srcCompat="@drawable/ic_foody_settings" />
     </LinearLayout>
 
-    <TextView
-        style="@style/FoodyLabel"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="8dp"
-        android:paddingHorizontal="16dp"
-        android:labelFor="@+id/search"
-        android:text="@string/search" />
-
-    <com.google.android.material.textfield.TextInputLayout
-        style="@style/FigmaBrowseInput"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        app:hintEnabled="false"
-        app:endIconMode="clear_text">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@id/search"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="54dp"
-            android:textSize="16sp"
-            android:textColorHint="@color/foody_muted"
-            android:hint="@string/search_example"
-            android:inputType="text"
-            android:imeOptions="actionDone"
-            android:saveEnabled="false"
-            android:singleLine="true" />
-    </com.google.android.material.textfield.TextInputLayout>
-
     <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="20dp">
-    <vn.edu.course.foody.ui.LiquidFilterIndicator
-        android:id="@+id/filterIndicator" android:layout_width="match_parent"
-        android:layout_height="65dp" android:importantForAccessibility="no" />
-    <HorizontalScrollView
-        android:id="@+id/filterScroll"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingBottom="9dp"
-        android:fillViewport="true"
-        android:fadingEdgeLength="20dp"
-        android:requiresFadingEdge="horizontal"
-        android:scrollbars="none">
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/filters"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="2dp"
-            app:chipSpacingHorizontal="8dp"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filterAll"
-                style="@style/FigmaBrowseChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/all" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filterNoodles"
-                style="@style/FigmaBrowseChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/filter_noodles" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filterRice"
-                style="@style/FigmaBrowseChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/category_rice" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filterCafe"
-                style="@style/FigmaBrowseChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/filter_cafe" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filterOther"
-                style="@style/FigmaBrowseChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/category_other" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filterFavorites"
-                style="@style/FigmaBrowseChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/favorites" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
-
-    </FrameLayout>
-
-    <TextView
-        style="@style/FoodySection"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="12dp"
-        android:paddingHorizontal="16dp"
-        android:accessibilityHeading="true"
-        android:text="@string/figma_top_places" />
-
-    <FrameLayout
-        android:id="@+id/resultsPanel"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_weight="1">
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/restaurantList"
+        android:layout_weight="1"
+        android:layout_marginStart="16dp" android:layout_marginEnd="16dp">
+        <FrameLayout
+            android:id="@+id/resultsPanel"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingBottom="16dp" />
-        <vn.edu.course.foody.ui.FoodySkeletonView android:id="@+id/loading" android:layout_width="match_parent" android:layout_height="match_parent" />
-        <LinearLayout
-            android:id="@+id/empty"
+            android:layout_height="match_parent">
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/restaurantList"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingTop="132dp"
+                android:paddingBottom="112dp"
+                android:contentDescription="@string/figma_top_places" />
+            <vn.edu.course.foody.ui.FoodySkeletonView android:id="@+id/loading" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <LinearLayout
+                android:id="@+id/empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="132dp"
+                android:layout_marginBottom="8dp"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="12dp"
+                android:background="@drawable/foody_card_background"
+                android:visibility="gone">
+                <TextView
+                    style="@style/FoodyCardTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:text="@string/empty" />
+                <vn.edu.course.foody.ui.LiquidGlassButton
+                    android:id="@+id/clearFilters"
+                    style="@style/FoodySecondaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/clear_filters" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <vn.edu.course.foody.ui.LiquidFilterIndicator
+            android:id="@+id/filterIndicator"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:padding="18dp"
-            android:background="@drawable/foody_card_background"
-            android:visibility="gone">
-            <TextView
-                style="@style/FoodyCardTitle"
-                android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:layout_marginTop="64dp">
+            <HorizontalScrollView
+                android:id="@+id/filterScroll"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite"
-                android:text="@string/empty" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/clearFilters"
-                style="@style/FoodySecondaryButton"
-                android:layout_width="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:fillViewport="true"
+                android:fadingEdgeLength="20dp"
+                android:requiresFadingEdge="horizontal"
+                android:scrollbars="none">
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/filters"
+                    android:theme="@style/FoodyGlassFilterTheme"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="4dp" android:paddingEnd="4dp"
+                    app:chipSpacingHorizontal="2dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/filterAll"
+                        style="@style/FigmaBrowseChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/all" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/filterNoodles"
+                        style="@style/FigmaBrowseChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/filter_noodles" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/filterRice"
+                        style="@style/FigmaBrowseChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_rice" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/filterCafe"
+                        style="@style/FigmaBrowseChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/filter_cafe" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/filterOther"
+                        style="@style/FigmaBrowseChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_other" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/filterFavorites"
+                        style="@style/FigmaBrowseChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/favorites" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+        </vn.edu.course.foody.ui.LiquidFilterIndicator>
+
+        <vn.edu.course.foody.ui.LiquidSearchBar
+            android:id="@+id/browseSearchBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:gravity="center_vertical"
+                android:paddingStart="4dp" android:paddingEnd="4dp">
+                <ImageButton
+                    android:id="@+id/searchLens"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_tab_browse"
+                    app:tint="@color/foody_primary"
+                    android:contentDescription="@string/search" />
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/search"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:paddingStart="2dp" android:paddingEnd="2dp"
+                    android:background="@null"
+                    android:importantForAutofill="no"
+                    android:textColor="@color/foody_ink"
+                    android:textColorHint="@color/foody_muted"
+                    android:textSize="16sp"
+                    android:hint="@string/search"
+                    android:inputType="text"
+                    android:imeOptions="actionSearch"
+                    android:singleLine="true"
+                    android:saveEnabled="false" />
+                <vn.edu.course.foody.ui.GlassImageButton
+                    android:id="@+id/searchClear"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@drawable/ic_foody_close"
+                    android:contentDescription="@string/foody_clear_search"
+                    android:visibility="invisible" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/searchSuggestions"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/clear_filters" />
-        </LinearLayout>
+                android:layout_marginTop="56dp"
+                android:paddingBottom="8dp"
+                android:orientation="vertical" />
+        </vn.edu.course.foody.ui.LiquidSearchBar>
     </FrameLayout>
 </LinearLayout>

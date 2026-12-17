@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -17,15 +16,16 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import vn.edu.course.foody.FoodyApplication;
+import com.google.android.material.snackbar.Snackbar;
 import vn.edu.course.foody.R;
 import vn.edu.course.foody.data.FoodyPreferences;
 import vn.edu.course.foody.reminders.RestaurantReminders;
@@ -36,8 +36,7 @@ public final class ProfileFragment extends Fragment {
                 FoodyPreferences prefs = ((FoodyApplication) requireActivity().getApplication()).preferences();
                 prefs.setRemindersEnabled(granted);
                 RestaurantReminders.syncSchedule(requireContext());
-                if (!granted) Toast.makeText(requireContext(), R.string.reminders_permission_denied,
-                        Toast.LENGTH_LONG).show();
+                if (!granted) GlassNotice.make(requireView(), R.string.reminders_permission_denied, Snackbar.LENGTH_LONG).show();
                 updateReminderViews();
             });
 
@@ -47,6 +46,13 @@ public final class ProfileFragment extends Fragment {
         FoodyApplication app = (FoodyApplication) requireActivity().getApplication();
         FoodyPreferences prefs = app.preferences();
         NavController nav = NavHostFragment.findNavController(this);
+        ViewCompat.setAccessibilityHeading(view.findViewById(R.id.profileTitle), true);
+        ViewCompat.setAccessibilityHeading(view.findViewById(R.id.profileSettingsTitle), true);
+        LiquidGlassLayout settings = view.findViewById(R.id.profileMenu);
+        settings.setCornerRadiusDp(24);
+        settings.setMaterial(GlassBackdrop.Material.CARD);
+        settings.setClipToOutline(true);
+        updateSettings(view, prefs);
         view.findViewById(R.id.profileMap).setOnClickListener(v -> nav.navigate(R.id.restaurantMapFragment));
         TextView count = view.findViewById(R.id.profileSavedCount);
         app.repository().observeAll().observe(getViewLifecycleOwner(), items -> {
@@ -65,7 +71,9 @@ public final class ProfileFragment extends Fragment {
                             getText(R.string.appearance_light), getText(R.string.appearance_dark)}, choice,
                             (dialog, selected) -> {
                                 prefs.setThemeMode(modes[selected]);
+                                updateSettings(view, prefs);
                                 dialog.dismiss();
+                                ThemeCrossfade.prepare((vn.edu.course.foody.MainActivity) requireActivity());
                                 AppCompatDelegate.setDefaultNightMode(modes[selected]);
                             }).setNegativeButton(R.string.close, null).show();
         });
@@ -80,6 +88,7 @@ public final class ProfileFragment extends Fragment {
                                 dialog.dismiss();
                                 AppCompatDelegate.setApplicationLocales(
                                         LocaleListCompat.forLanguageTags(tags[index]));
+                                updateSettings(view, prefs);
                             }).setNegativeButton(R.string.close, null).show();
         });
         view.findViewById(R.id.profileSort).setOnClickListener(v ->
@@ -88,6 +97,7 @@ public final class ProfileFragment extends Fragment {
                                         getText(R.string.sort_name)},
                                 prefs.isNameOrder() ? 1 : 0, (dialog, choice) -> {
                                     prefs.setNameOrder(choice == 1);
+                                    updateSettings(view, prefs);
                                     dialog.dismiss();
                                 }).setNegativeButton(R.string.close, null).show());
         view.findViewById(R.id.profileNotificationSettings).setOnClickListener(v -> {
@@ -99,9 +109,23 @@ public final class ProfileFragment extends Fragment {
             startActivity(intent);
         });
         updateReminderViews();
-        for (int id : new int[]{R.id.profileOpenSaved, R.id.profileAppearance,
+        for (int id : new int[]{R.id.profileAppearance,
                 R.id.profileLanguage, R.id.profileSort}) FoodyMotion.press(view.findViewById(id));
         if (savedState == null) FoodyMotion.enter(count, 12, 0);
+    }
+
+    private static void updateSettings(View view, FoodyPreferences preferences) {
+        int mode = preferences.themeMode();
+        ((TextView) view.findViewById(R.id.profileAppearanceValue)).setText(
+                mode == AppCompatDelegate.MODE_NIGHT_YES ? R.string.appearance_dark
+                        : mode == AppCompatDelegate.MODE_NIGHT_NO ? R.string.appearance_light
+                        : R.string.appearance_system);
+        String locale = AppCompatDelegate.getApplicationLocales().toLanguageTags();
+        ((TextView) view.findViewById(R.id.profileLanguageValue)).setText(
+                locale.startsWith("vi") ? R.string.language_vi
+                        : locale.startsWith("en") ? R.string.language_en : R.string.language_system);
+        ((TextView) view.findViewById(R.id.profileSortValue)).setText(
+                preferences.isNameOrder() ? R.string.sort_name : R.string.sort_recent);
     }
 
     @Override public void onResume() {
@@ -131,7 +155,7 @@ public final class ProfileFragment extends Fragment {
                 notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
             } else {
                 if (enabled && !RestaurantReminders.canNotify(requireContext())) {
-                    Toast.makeText(requireContext(), R.string.reminders_permission_denied, Toast.LENGTH_LONG).show();
+                    GlassNotice.make(requireView(), R.string.reminders_permission_denied, Snackbar.LENGTH_LONG).show();
                 }
                 updateReminderViews();
             }

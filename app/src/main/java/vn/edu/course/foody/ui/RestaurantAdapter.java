@@ -6,7 +6,7 @@ import android.view.ViewGroup;
 import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
-import androidx.appcompat.widget.AppCompatImageButton;
+import java.util.List;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
@@ -18,6 +18,7 @@ import vn.edu.course.foody.data.Restaurant;
 import vn.edu.course.foody.data.RestaurantSummary;
 
 final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantAdapter.Holder> {
+    private static final Object FAVORITE = new Object();
     interface Selection {
         void open(Restaurant restaurant, ImageView photo);
     }
@@ -34,11 +35,21 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
                 @Override
                 public boolean areContentsTheSame(@NonNull RestaurantSummary old,
                                                   @NonNull RestaurantSummary next) {
+                    return sameDetails(old, next) && old.restaurant.favorite == next.restaurant.favorite;
+                }
+
+                @Override public Object getChangePayload(@NonNull RestaurantSummary old,
+                                                         @NonNull RestaurantSummary next) {
+                    return sameDetails(old, next) ? FAVORITE : null;
+                }
+
+                private boolean sameDetails(RestaurantSummary old, RestaurantSummary next) {
                     return old.restaurant.name.equals(next.restaurant.name)
                             && old.restaurant.address.equals(next.restaurant.address)
+                            && old.restaurant.coverPhoto.equals(next.restaurant.coverPhoto)
+                            && old.restaurant.category.equals(next.restaurant.category)
                             && old.ratingCount == next.ratingCount
-                            && old.ratingAverage == next.ratingAverage
-                            && old.restaurant.favorite == next.restaurant.favorite;
+                            && old.ratingAverage == next.ratingAverage;
                 }
             };
 
@@ -64,6 +75,12 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
     }
 
     @Override
+    public void onBindViewHolder(@NonNull Holder holder, int position, @NonNull List<Object> changes) {
+        if (changes.contains(FAVORITE)) bindFavorite(holder, getItem(position).restaurant);
+        else onBindViewHolder(holder, position);
+    }
+
+    @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         RestaurantSummary summary = getItem(position);
         Restaurant restaurant = summary.restaurant;
@@ -72,23 +89,26 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
         holder.address.setText(restaurant.address);
         ((TextView) holder.itemView.findViewById(R.id.rowCategory)).setText(Cuisine.fromKey(restaurant.category).label);
         RestaurantPresentation.bindScore(holder.score, summary.ratingAverage, summary.ratingCount);
-        ((FavoriteGlassButton) holder.favorite).setSaved(restaurant.favorite);
-        holder.favorite.setContentDescription(holder.itemView.getContext().getString(
-                restaurant.favorite ? R.string.remove_favorite : R.string.save_favorite));
+        bindFavorite(holder, restaurant);
+        holder.itemView.setOnClickListener(v -> selection.open(restaurant, holder.photo));
+    }
+
+    private void bindFavorite(Holder holder, Restaurant restaurant) {
+        holder.favorite.bind(restaurant.id, restaurant.favorite);
+        holder.favorite.setEnabled(true);
         holder.favorite.setOnClickListener(v -> {
             holder.favorite.setEnabled(false);
-            FoodyMotion.confirm(v);
-            FoodyMotion.pop(v);
             if (!restaurant.favorite) {
                 CelebrationView burst = holder.itemView.findViewById(R.id.heartParticles);
                 burst.burst(v.getX() + v.getWidth() / 2f, v.getY() + v.getHeight() / 2f, false);
             }
-            favorite.toggle(restaurant, () -> holder.favorite.setEnabled(true));
+            favorite.toggle(restaurant, () -> {
+                int position = holder.getBindingAdapterPosition();
+                if (position != RecyclerView.NO_POSITION && getItem(position).restaurant.id == restaurant.id) {
+                    holder.favorite.setEnabled(true);
+                }
+            });
         });
-        holder.favorite.setEnabled(true);
-        FoodyMotion.press(holder.favorite);
-        holder.itemView.setOnClickListener(v -> selection.open(restaurant, holder.photo));
-        FoodyMotion.press(holder.itemView);
     }
 
     @Override
@@ -98,10 +118,10 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
         if (!playEntry || position < 0 || position >= 6 || !FoodyMotion.enabled(card.getContext())) {
             return;
         }
-        card.setAlpha(0f);
-        card.setTranslationY(26f * card.getResources().getDisplayMetrics().density);
+        card.setAlpha(.65f);
+        card.setTranslationY(12f * card.getResources().getDisplayMetrics().density);
         card.animate().alpha(1f).translationY(0f)
-                .setStartDelay(new long[]{0, 65, 104, 159, 207, 258}[position])
+                .setStartDelay(position * 26L)
                 .setDuration(FoodyMotion.SCREEN)
                 .setInterpolator(new OvershootInterpolator(.25f)).start();
     }
@@ -121,10 +141,11 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
         final TextView name;
         final TextView address;
         final TextView score;
-        final AppCompatImageButton favorite;
+        final FavoriteGlassButton favorite;
 
         Holder(View item) {
             super(item);
+            FoodyMotion.press(item);
             photo = item.findViewById(R.id.rowPhoto);
             placeholder = item.findViewById(R.id.rowNoPhoto);
             name = item.findViewById(R.id.rowName);

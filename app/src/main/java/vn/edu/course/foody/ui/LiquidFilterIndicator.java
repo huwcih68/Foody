@@ -1,46 +1,112 @@
 package vn.edu.course.foody.ui;
 
 import android.content.Context;
-import android.graphics.*;
+import android.graphics.Canvas;
+import android.graphics.Outline;
+import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewOutlineProvider;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+
+import androidx.dynamicanimation.animation.FloatValueHolder;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
+
 import com.google.android.material.chip.ChipGroup;
-import androidx.dynamicanimation.animation.*;
+
 import vn.edu.course.foody.R;
 
-public final class LiquidFilterIndicator extends View {
+/** A single optical track, with the selected chip riding a second, faster lens. */
+public final class LiquidFilterIndicator extends FrameLayout {
+    private final RectF track = new RectF(), pill = new RectF();
+    private final GlassBackdrop backdrop = new GlassBackdrop(this);
+    private final SpringAnimation leftEdge = edge(true), rightEdge = edge(false);
     private float left, right;
     private boolean initialized;
     private HorizontalScrollView scroll;
-    private final Paint paint=new Paint(3);
-    private final Path path=new Path();
-    private final GlassBackdrop backdrop=new GlassBackdrop(this);
-    private final SpringAnimation leading=new SpringAnimation(this,new FloatPropertyCompat<LiquidFilterIndicator>("left") {
-        public float getValue(LiquidFilterIndicator v){return v.left;}
-        public void setValue(LiquidFilterIndicator v,float f){v.left=f;v.invalidate();}
-    }).setSpring(new SpringForce().setStiffness(380).setDampingRatio(.8f));
-    private final SpringAnimation trailing=new SpringAnimation(this,new FloatPropertyCompat<LiquidFilterIndicator>("right") {
-        public float getValue(LiquidFilterIndicator v){return v.right;}
-        public void setValue(LiquidFilterIndicator v,float f){v.right=f;v.invalidate();}
-    }).setSpring(new SpringForce().setStiffness(280).setDampingRatio(.85f));
-    public LiquidFilterIndicator(Context c,AttributeSet a){super(c,a);}
-    void select(ChipGroup chips,HorizontalScrollView scroll,boolean animate){
-        this.scroll=scroll;View selected=chips.findViewById(chips.getCheckedChipId());
-        if(selected==null || selected.getWidth()==0)return;
-        float l=selected.getLeft(),r=selected.getRight();
-        if(animate && initialized && FoodyMotion.enabled(getContext())){leading.animateToFinalPosition(l);trailing.animateToFinalPosition(r);}
-        else if(!initialized || !leading.isRunning() && !trailing.isRunning()){left=l;right=r;initialized=true;}
+
+    public LiquidFilterIndicator(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        setWillNotDraw(false);
+        setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, Outline outline) {
+                outline.setRoundRect(0, 0, getWidth(), getHeight(), getHeight() / 2f);
+            }
+        });
+        setClipToOutline(true);
+    }
+
+    private SpringAnimation edge(boolean start) {
+        SpringAnimation spring = new SpringAnimation(new FloatValueHolder())
+                .setSpring(new SpringForce().setDampingRatio(.8f));
+        spring.addUpdateListener((animation, value, velocity) -> {
+            if (start) left = value;
+            else right = value;
+            invalidate();
+        });
+        return spring;
+    }
+
+    void select(ChipGroup chips, HorizontalScrollView viewport, boolean animate) {
+        scroll = viewport;
+        View selected = chips.findViewById(chips.getCheckedChipId());
+        if (selected == null || selected.getWidth() == 0) return;
+        float x = viewport.getLeft() + chips.getLeft() + selected.getLeft();
+        float end = x + selected.getWidth();
+        if (animate && initialized && FoodyMotion.enabled(getContext())) {
+            // Keep the current velocities when the next chip is picked mid-flight.
+            boolean forward = x + end > left + right;
+            leftEdge.getSpring().setStiffness(forward ? 285 : 520);
+            rightEdge.getSpring().setStiffness(forward ? 520 : 285);
+            if (!leftEdge.isRunning()) leftEdge.setStartValue(left);
+            if (!rightEdge.isRunning()) rightEdge.setStartValue(right);
+            leftEdge.animateToFinalPosition(x);
+            rightEdge.animateToFinalPosition(end);
+        } else if (!leftEdge.isRunning() && !rightEdge.isRunning()) {
+            left = x;
+            right = end;
+            initialized = true;
+        }
         invalidate();
     }
-    @Override public void draw(Canvas c){if(!GlassBackdrop.capturing)super.draw(c);}
-    protected void onDraw(Canvas c){
-        if(!initialized)return;float d=getResources().getDisplayMetrics().density;
-        float x=scroll==null?0:scroll.getScrollX();float l=left-x,r=right-x;
-        path.rewind();path.addRoundRect(l,8*d,r,56*d,24*d,24*d,Path.Direction.CW);
-        c.save();c.clipPath(path);backdrop.draw(c);paint.setColor(getContext().getColor(R.color.foody_tint));paint.setAlpha(155);c.drawPath(path,paint);c.restore();
-        paint.setColor(0x99ffffff);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(d);c.drawPath(path,paint);paint.setStyle(Paint.Style.FILL);
+
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        super.onLayout(changed, l, t, r, b);
+        ChipGroup filters = findViewById(R.id.filters);
+        if (filters == null) filters = findViewById(R.id.mapCategories);
+        select(filters, findViewById(R.id.filterScroll), false);
     }
-    protected void onAttachedToWindow(){super.onAttachedToWindow();backdrop.attach();}
-    protected void onDetachedFromWindow(){backdrop.detach();leading.cancel();trailing.cancel();super.onDetachedFromWindow();}
+
+    @Override public void draw(Canvas canvas) {
+        // Exclude the labels too, otherwise a filtered ghost appears under sharp glyphs.
+        if (!GlassBackdrop.capturing) super.draw(canvas);
+    }
+
+    @Override protected void onDraw(Canvas canvas) {
+        track.set(0, 0, getWidth(), getHeight());
+        backdrop.draw(canvas, track, getHeight() / 2f, GlassBackdrop.Material.BAR, .3f, .15f, 0);
+        if (!initialized) return;
+        float offset = scroll.getScrollX();
+        float inset = Math.max(0, (getHeight() - scroll.getHeight()) * .5f);
+        pill.set(left - offset, inset, right - offset, getHeight() - inset);
+        if (!RectF.intersects(track, pill)) return;
+        boolean moving = leftEdge.isRunning() || rightEdge.isRunning();
+        backdrop.draw(canvas, pill, pill.height() / 2, GlassBackdrop.Material.CHIP,
+                pill.centerX() / getWidth(), .15f, moving ? .8f : .15f);
+    }
+
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        backdrop.attach();
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        backdrop.detach();
+        leftEdge.cancel();
+        rightEdge.cancel();
+        initialized = false;
+        super.onDetachedFromWindow();
+    }
 }

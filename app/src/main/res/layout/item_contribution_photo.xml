@@ -1,18 +1,18 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent"
-    android:layout_height="148dp" android:layout_margin="4dp" app:cardCornerRadius="16dp"
+    android:layout_height="156dp" android:layout_margin="4dp" app:cardCornerRadius="16dp"
     app:cardElevation="0dp" app:strokeWidth="2dp" app:strokeColor="@color/foody_line">
     <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
         <ImageView android:id="@+id/contributionThumbnail" android:layout_width="match_parent"
-            android:layout_height="match_parent" android:scaleType="centerCrop" />
+            android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="centerCrop" />
         <vn.edu.course.foody.ui.GlassImageButton android:id="@+id/replaceContributionPhoto"
             android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|start"
             android:background="@drawable/foody_photo_remove_background" app:srcCompat="@drawable/ic_foody_photo" />
         <vn.edu.course.foody.ui.GlassImageButton android:id="@+id/removeContributionPhoto"
             android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end"
             android:background="@drawable/foody_photo_remove_background" app:srcCompat="@drawable/ic_foody_close" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/setContributionCover"
+        <vn.edu.course.foody.ui.LiquidGlassButton android:id="@+id/setContributionCover"
             style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="48dp"
-            android:layout_gravity="bottom" android:textSize="11sp" android:paddingHorizontal="2dp" />
+            android:layout_gravity="bottom" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:layout_marginBottom="4dp" android:textSize="12sp" android:paddingStart="2dp" android:paddingEnd="2dp" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

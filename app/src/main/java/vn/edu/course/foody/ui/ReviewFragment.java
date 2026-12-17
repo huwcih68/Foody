@@ -63,6 +63,10 @@ public final class ReviewFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedState) {
         View back = view.findViewById(R.id.back);
+        for (int id : new int[]{R.id.reviewTitle, R.id.reviewQuestionTitle,
+                R.id.reviewPhotosTitle, R.id.reviewSavedMessage}) {
+            ViewCompat.setAccessibilityHeading(view.findViewById(id), true);
+        }
         View form = view.findViewById(R.id.reviewScroll);
         View confirmation = view.findViewById(R.id.reviewSuccess);
         View venue = view.findViewById(R.id.reviewVenue);
@@ -75,7 +79,8 @@ public final class ReviewFragment extends Fragment {
         LinearLayout rating = view.findViewById(R.id.rating);
         EditText comment = view.findViewById(R.id.reviewComment);
         MaterialButton addPhoto = view.findViewById(R.id.addReviewPhoto);
-        MaterialButton submit = view.findViewById(R.id.sendReview);
+        LiquidGlassButton submit = view.findViewById(R.id.sendReview);
+        submit.setPrimary(true);
         ChipGroup photos = view.findViewById(R.id.reviewPhotos);
 
         back.setOnClickListener(v -> goBack());
@@ -84,10 +89,6 @@ public final class ReviewFragment extends Fragment {
             if (model.status().getValue() == ReviewViewModel.Status.SAVED) goBack();
             else model.submit();
         });
-        FoodyMotion.press(back);
-        FoodyMotion.press(addPhoto);
-        FoodyMotion.press(submit);
-
         addStarButtons(rating);
         comment.setText(model.comment());
         comment.addTextChangedListener(new TextWatcher() {
@@ -127,7 +128,7 @@ public final class ReviewFragment extends Fragment {
                     vn.edu.course.foody.data.ContributionPhotos.load(venuePhoto, restaurant.coverPhoto, 600);
                 }
             } else {
-                Snackbar.make(view, R.string.detail_missing, Snackbar.LENGTH_LONG).setAnchorView(submit).show();
+                GlassNotice.make(view, R.string.detail_missing, Snackbar.LENGTH_LONG).setAnchorView(submit).show();
             }
             updateButtons.run();
         });
@@ -168,7 +169,7 @@ public final class ReviewFragment extends Fragment {
                 }
             }
             if (status == ReviewViewModel.Status.FAILED) {
-                Snackbar.make(view, R.string.error_save, Snackbar.LENGTH_LONG).setAnchorView(submit).show();
+                GlassNotice.make(view, R.string.error_save, Snackbar.LENGTH_LONG).setAnchorView(submit).show();
                 model.clearFailure();
             }
             updateButtons.run();
@@ -265,7 +266,7 @@ public final class ReviewFragment extends Fragment {
         if (failed || limitReached) {
             CharSequence message = failed ? getText(R.string.photo_unavailable)
                     : getString(R.string.photo_limit, ReviewViewModel.PHOTO_LIMIT);
-            Snackbar.make(view, message, Snackbar.LENGTH_LONG).setAnchorView(submit).show();
+            GlassNotice.make(view, message, Snackbar.LENGTH_LONG).setAnchorView(submit).show();
         }
     }
 

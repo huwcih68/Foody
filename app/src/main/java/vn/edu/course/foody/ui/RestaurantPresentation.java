@@ -77,7 +77,7 @@ final class RestaurantPresentation {
         Context context = view.getContext();
         bindStar(view, count > 0);
         view.setTextColor(ContextCompat.getColor(context,
-                count == 0 ? R.color.foody_muted : R.color.foody_accent));
+                count == 0 ? R.color.foody_muted : R.color.foody_primary));
         if (count == 0) {
             view.setText(R.string.no_rating);
             view.setContentDescription(null);
@@ -99,7 +99,7 @@ final class RestaurantPresentation {
         if (star != null) {
             int size = Math.round(view.getTextSize());
             star.setBounds(0, 0, size, size);
-            star.setTint(view.getContext().getColor(R.color.foody_primary));
+            star.setTint(view.getContext().getColor(R.color.foody_accent));
         }
         view.setCompoundDrawablesRelative(star, null, null, null);
         view.setCompoundDrawablePadding(Math.round(4 * view.getResources().getDisplayMetrics().density));

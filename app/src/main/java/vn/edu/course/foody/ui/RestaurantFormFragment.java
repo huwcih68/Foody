@@ -25,6 +25,7 @@ import com.google.android.material.textfield.*;
 import com.google.android.material.timepicker.*;
 import java.util.*;
 import java.util.function.Consumer;
+import com.google.android.material.snackbar.Snackbar;
 import vn.edu.course.foody.R;
 import vn.edu.course.foody.data.RestaurantSubmission;
 
@@ -51,6 +52,8 @@ public final class RestaurantFormFragment extends Fragment {
     @Override public void onCreate(Bundle state) { super.onCreate(state); model = new ViewModelProvider(this).get(RestaurantContributionViewModel.class); }
     @Override public void onViewCreated(@NonNull View root, Bundle state) {
         shownStep = -1; successAnimated = false;
+        ViewCompat.setAccessibilityHeading(root.findViewById(R.id.formStepTitle), true);
+        root.<LiquidGlassButton>findViewById(R.id.saveRestaurant).setPrimary(true);
         RestaurantSubmission d = model.draft;
         bind(root, R.id.restaurantName, d.name, s -> d.name = s);
         bind(root, R.id.restaurantDescription, d.description, s -> d.description = s);
@@ -81,7 +84,7 @@ public final class RestaurantFormFragment extends Fragment {
         if (restored instanceof MaterialTimePicker) bindTime((MaterialTimePicker) restored, restored.requireArguments().getBoolean("opening", true));
         root.findViewById(R.id.restaurantOpenMap).setOnClickListener(v -> {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(d.fullAddress())))); }
-            catch (ActivityNotFoundException e) { Toast.makeText(requireContext(), R.string.contribution_no_maps, Toast.LENGTH_SHORT).show(); }
+            catch (ActivityNotFoundException e) { GlassNotice.make(requireView(), R.string.contribution_no_maps, Snackbar.LENGTH_SHORT).show(); }
         });
         photoAdapter = new ContributionPhotoAdapter(new ContributionPhotoAdapter.Actions() {
             public void remove(int index) { model.removePhoto(index); }
@@ -106,7 +109,7 @@ public final class RestaurantFormFragment extends Fragment {
         root.findViewById(R.id.captureRestaurantPhoto).setOnClickListener(v -> model.requestCamera());
         model.cameraLaunch().observe(getViewLifecycleOwner(), uri -> {
             if (uri == null) return; model.consumeCameraLaunch();
-            try { takePicture.launch(uri); } catch (ActivityNotFoundException | SecurityException e) { model.cameraResult(false); Toast.makeText(requireContext(), R.string.contribution_camera_error, Toast.LENGTH_LONG).show(); }
+            try { takePicture.launch(uri); } catch (ActivityNotFoundException | SecurityException e) { model.cameraResult(false); GlassNotice.make(requireView(), R.string.contribution_camera_error, Snackbar.LENGTH_LONG).show(); }
         });
         root.findViewById(R.id.saveContributionDraft).setOnClickListener(v -> model.saveDraft());
         root.findViewById(R.id.previousContributionStep).setOnClickListener(v -> model.setStep(d.step - 1));
@@ -146,11 +149,17 @@ public final class RestaurantFormFragment extends Fragment {
         for (int i = 0; i < labels.length; i++) {
             final int bit = 1 << i; Chip chip = new Chip(requireContext(), null, com.google.android.material.R.attr.chipStyle);
             chip.setText(labels[i]); chip.setCheckable(true); chip.setEnsureMinTouchTargetSize(true); chip.setMinHeight(dp(48));
+            chip.setChipBackgroundColorResource(R.color.foody_chip_fill);
+            chip.setChipStrokeColorResource(R.color.foody_chip_stroke);
+            chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
+            chip.setTextColor(requireContext().getColorStateList(R.color.foody_chip_text));
+            FoodyMotion.press(chip);
             chip.setChecked(((days ? model.draft.days : model.draft.facilities) & bit) != 0);
             chip.setOnCheckedChangeListener((button, checked) -> {
                 if (days) model.draft.days = checked ? model.draft.days | bit : model.draft.days & ~bit;
                 else model.draft.facilities = checked ? model.draft.facilities | bit : model.draft.facilities & ~bit;
-                model.changed(); if (FoodyMotion.enabled(requireContext())) { chip.setScaleX(.96f); chip.setScaleY(.96f); chip.animate().scaleX(1).scaleY(1).setDuration(180).start(); }
+                model.changed();
+                FoodyMotion.confirm(chip);
             }); group.addView(chip);
         }
     }
@@ -178,8 +187,10 @@ public final class RestaurantFormFragment extends Fragment {
         root.findViewById(R.id.saveContributionDraft).setVisibility(success ? View.GONE : View.VISIBLE);
         photoAdapter.setPhotos(d.photos, d.cover());
         ((TextView) root.findViewById(R.id.restaurantPhotoCount)).setText(getString(R.string.contribution_photo_count, d.photos.size(), RestaurantSubmission.PHOTO_LIMIT));
-        ((MaterialButton) root.findViewById(R.id.restaurantOpenTime)).setText(getString(R.string.contribution_open) + " · " + ContributionPreviewView.time(d.openingMinutes));
-        ((MaterialButton) root.findViewById(R.id.restaurantCloseTime)).setText(getString(R.string.contribution_close) + " · " + ContributionPreviewView.time(d.closingMinutes));
+        ((MaterialButton) root.findViewById(R.id.restaurantOpenTime)).setText(getString(
+                R.string.foody_labeled_time, getString(R.string.contribution_open), ContributionPreviewView.time(d.openingMinutes)));
+        ((MaterialButton) root.findViewById(R.id.restaurantCloseTime)).setText(getString(
+                R.string.foody_labeled_time, getString(R.string.contribution_close), ContributionPreviewView.time(d.closingMinutes)));
         enableTree(root.findViewById(R.id.formPages), !model.busy());
         root.findViewById(R.id.restaurantOpenTime).setEnabled(!model.busy() && !d.allDay);
         root.findViewById(R.id.restaurantCloseTime).setEnabled(!model.busy() && !d.allDay);
@@ -200,7 +211,7 @@ public final class RestaurantFormFragment extends Fragment {
         if (state.message != 0) {
             if (state.message == R.string.contribution_photo_error || state.message == R.string.contribution_limit_error) {
                 TextView error = root.findViewById(R.id.restaurantPhotoError); error.setText(state.message); error.setVisibility(View.VISIBLE);
-            } else Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show();
+            } else GlassNotice.make(requireView(), state.message, Snackbar.LENGTH_LONG).show();
             model.acknowledge();
         }
         if (state.stage == RestaurantContributionViewModel.Stage.DUPLICATE && duplicateDialog == null) {
@@ -267,7 +278,7 @@ public final class RestaurantFormFragment extends Fragment {
         });
     }
     private void leave() {
-        if (model.busy()) { Toast.makeText(requireContext(), R.string.contribution_wait, Toast.LENGTH_SHORT).show(); return; }
+        if (model.busy()) { GlassNotice.make(requireView(), R.string.contribution_wait, Snackbar.LENGTH_SHORT).show(); return; }
         if (savedId > 0) NavHostFragment.findNavController(this).popBackStack();
         else if (model.draft.step > 0) model.setStep(model.draft.step - 1);
         else { model.changed(); NavHostFragment.findNavController(this).popBackStack(); }

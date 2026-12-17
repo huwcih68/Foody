@@ -1,0 +1,4 @@
+<resources>
+    <item type="id" name="foodyPressMotion" />
+    <string name="foody_clear_search">Clear search</string>
+</resources>

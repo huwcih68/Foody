@@ -2,6 +2,7 @@ package vn.edu.course.foody.ui;
 
 import android.content.Context;
 import android.annotation.SuppressLint;
+import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.database.ContentObserver;
 import android.graphics.Bitmap;
@@ -13,7 +14,6 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Parcel;
@@ -44,10 +44,12 @@ import androidx.dynamicanimation.animation.FloatPropertyCompat;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
 import vn.edu.course.foody.R;
+import vn.edu.course.foody.data.ContributionPhotos;
 
 /**
  * A genuine cylindrical carousel: each image is tessellated and projected in 3D.
@@ -153,8 +155,12 @@ public final class CircularCarouselView extends ViewGroup {
             if (!scroller.isFinished()) {
                 scroller.computeScrollOffset();
                 moveTo(scroller.getCurrX() / dragDistance);
-                if (scroller.isFinished()) settle(Math.round(position), true, 0);
-                else postFrame();
+                int remaining = scroller.getFinalX() - scroller.getCurrX();
+                if (scroller.isFinished() || Math.abs(remaining) < dragDistance * .35f) {
+                    // Hand off before a fling stalls. The spring receives velocity in cards/second.
+                    float speed = Math.signum(remaining) * scroller.getCurrVelocity() / dragDistance;
+                    settle(Math.round(scroller.getFinalX() / dragDistance), true, speed);
+                } else postFrame();
             } else if (canAutoRotate() && now >= resumeAt && !spring.isRunning()) {
                 float targetVelocity = autoSpeed * items.size() / 360f;
                 autoVelocity += (targetVelocity - autoVelocity) * Math.min(1, dt * 3);
@@ -241,6 +247,7 @@ public final class CircularCarouselView extends ViewGroup {
             CardView card = new CardView(getContext(), items.get(i), index);
             card.setOnClickListener(v -> selectItem(index, true));
             addView(card);
+            if (cutoutItems) card.requestCutout();
             drawOrder[i] = i;
         }
         selectedIndex = selectedIndex < items.size() ? selectedIndex : -1;
@@ -289,17 +296,17 @@ public final class CircularCarouselView extends ViewGroup {
 
     private void settle(float target, boolean commit, float velocity) { settle(target, commit, velocity, true); }
     private void settle(float target, boolean commit, float velocity, boolean animate) {
-        spring.cancel();
         scroller.forceFinished(true);
         pendingIndex = commit ? indexOf(Math.round(target)) : -1;
         if (!animate || !motionEnabled() || !isAttachedToWindow()) {
+            spring.cancel();
             moveTo(target);
             int index = pendingIndex;
             pendingIndex = -1;
             if (index >= 0) commitSelection(index);
             return;
         }
-        spring.setStartVelocity(velocity);
+        if (!spring.isRunning()) spring.setStartVelocity(velocity);
         spring.animateToFinalPosition(target);
     }
 
@@ -314,8 +321,8 @@ public final class CircularCarouselView extends ViewGroup {
     private void refreshSelectionTextures() {
         for (int i = 0; i < getChildCount(); i++) {
             CardView card = (CardView) getChildAt(i);
-            card.clearSelectionTexture();
             card.setSelected(i == selectedIndex);
+            card.prepareSelection();
             card.invalidate();
         }
     }
@@ -345,7 +352,8 @@ public final class CircularCarouselView extends ViewGroup {
         for (int i = 0; i < getChildCount(); i++) {
             CardView card = (CardView) getChildAt(i);
             card.layout(0, 0, getWidth(), getHeight());
-            if (Math.abs(previousFit - fit) > .01f) card.releaseTexture();
+            if (!cutoutItems && Math.abs(previousFit - fit) > .01f) card.releaseTexture();
+            card.prepareTexture();
         }
         project();
         updateViewport();
@@ -496,6 +504,7 @@ public final class CircularCarouselView extends ViewGroup {
                     Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, motionObserver);
             observersRegistered = true;
         }
+        requestLayout();
         windowFocused = hasWindowFocus();
         updateViewport();
         pauseAuto();
@@ -619,6 +628,32 @@ public final class CircularCarouselView extends ViewGroup {
         };
     }
 
+    private static int depthResource(int id) {
+        if (id == R.drawable.category_cutout_local) return R.drawable.category_cutout_local_depth;
+        if (id == R.drawable.category_cutout_fast) return R.drawable.category_cutout_fast_depth;
+        if (id == R.drawable.category_cutout_drink) return R.drawable.category_cutout_drink_depth;
+        if (id == R.drawable.category_cutout_breakfast) return R.drawable.category_cutout_breakfast_depth;
+        if (id == R.drawable.category_cutout_lunch) return R.drawable.category_cutout_lunch_depth;
+        if (id == R.drawable.category_cutout_dinner) return R.drawable.category_cutout_dinner_depth;
+        return 0;
+    }
+
+    /** Decode the original alpha textures without allocating and painting another full-size copy. */
+    private static void loadCutout(Resources resources, int id, int generation, WeakReference<CardView> card) {
+        ContributionPhotos.IO.execute(() -> {
+            if (card.get() == null) return;
+            Bitmap image = BitmapFactory.decodeResource(resources, id);
+            int depthId = depthResource(id);
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = 2;
+            Bitmap depth = depthId == 0 ? null : BitmapFactory.decodeResource(resources, depthId, options);
+            new Handler(Looper.getMainLooper()).post(() -> {
+                CardView target = card.get();
+                if (target != null && target.generation == generation) target.acceptCutout(image, depth);
+            });
+        });
+    }
+
     /** 12 curved strips, two vertical subdivisions: the surface has no vertical bend. */
     private final class CardView extends View {
         private static final int COLS = 12, ROWS = 2;
@@ -632,9 +667,17 @@ public final class CircularCarouselView extends ViewGroup {
         private final Rect accessibilityBounds = new Rect();
         private final int[] screenLocation = new int[2];
         private Bitmap texture;
+        private int generation;
+        private boolean loading;
         private Bitmap selectedTexture;
         private Bitmap depthTexture;
-        private boolean textureDirty = true;
+        private final android.text.TextPaint caption = new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint capsule = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF captionBounds = new RectF();
+        private String title;
+        private float titleWidth, titleX, titleY, titleScale, baseline;
+        private final int ink = getContext().getColor(R.color.foody_ink);
+        private final int tint = getContext().getColor(R.color.foody_tint);
         private float depth;
         private float facing;
         private final float pad = dp(10);
@@ -645,35 +688,64 @@ public final class CircularCarouselView extends ViewGroup {
             super(context);
             this.item = item;
             this.index = index;
+            caption.setTextAlign(Paint.Align.CENTER);
+            caption.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(context, R.font.be_vietnam_pro_semibold));
+            caption.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
+                    14, getResources().getDisplayMetrics()));
+            baseline = -(caption.ascent() + caption.descent()) * .5f;
             setContentDescription(item.title);
             setFocusable(true);
             setClickable(true);
             setWillNotDraw(false);
         }
 
+        void requestCutout() {
+            if (loading || texture != null) return;
+            loading = true;
+            loadCutout(getResources(), item.image, ++generation, new WeakReference<>(this));
+        }
+
+        void acceptCutout(Bitmap image, Bitmap blurred) {
+            loading = false;
+            texture = image;
+            depthTexture = blurred;
+            if (getWidth() > 0) project(0);
+        }
+
         void project(float angle) {
             if (cutoutItems) {
                 float offset = shortestDistance(index - position);
                 float distance = Math.abs(offset);
-                float scale = fit / (1 + .16f * distance + .06f * distance * distance);
+                float scale = fit / (1 + .12f * distance + .09f * distance * distance);
                 float rotation = (float) Math.toRadians(Math.max(-28, Math.min(28, -offset * 14)));
                 float centerX = getWidth() / 2f + offset * cardWidth * fit * .70f;
                 float centerY = getHeight() / 2f + distance * dp(7);
-                facing = 1 - Math.min(2, distance * .66f); depth = -distance;
+                float sin = (float) Math.sin(rotation), cos = (float) Math.cos(rotation);
+                titleScale = 1f / (1 + distance * .12f);
+                titleX = centerX;
+                titleY = centerY + (cardHeight * .5f - dp(12)) * scale;
+                facing = 1 - Math.min(2, distance * .66f);
+                depth = -distance;
                 float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
+                float aspect = texture == null ? 1 : texture.getWidth() / (float) texture.getHeight();
+                float imageHeight = Math.min(cardHeight - dp(30), cardWidth / aspect);
+                float imageWidth = imageHeight * aspect;
                 int point = 0;
                 for (int y = 0; y <= ROWS; y++) for (int x = 0; x <= COLS; x++) {
-                    float lx = (x / (float) COLS - .5f) * textureWidth;
-                    float ly = (y / (float) ROWS - .5f) * textureHeight;
-                    float z = lx * (float) Math.sin(rotation);
+                    float lx = (x / (float) COLS - .5f) * imageWidth;
+                    float ly = (y / (float) ROWS - .5f) * imageHeight - dp(15);
+                    float z = lx * sin;
                     float perspectiveScale = perspective / (perspective - z);
-                    float px = centerX + lx * (float) Math.cos(rotation) * scale * perspectiveScale;
+                    float px = centerX + lx * cos * scale * perspectiveScale;
                     float py = centerY + ly * scale * perspectiveScale;
                     mesh[point++] = px; mesh[point++] = py;
                     minX = Math.min(minX, px); maxX = Math.max(maxX, px);
                     minY = Math.min(minY, py); maxY = Math.max(maxY, py);
                 }
-                bounds.set(minX, minY, maxX, maxY); invalidate(); return;
+                bounds.set(Math.min(minX, titleX - titleWidth * .5f), minY,
+                        Math.max(maxX, titleX + titleWidth * .5f), Math.max(maxY, titleY + dp(18)));
+                invalidate();
+                return;
             }
             if (geometryRadius != radius) {
                 geometryRadius = radius;
@@ -716,39 +788,61 @@ public final class CircularCarouselView extends ViewGroup {
 
         boolean hitTest(float x, float y) { return facing > .12f && bounds.contains(x, y); }
 
-        void clearSelectionTexture() { selectedTexture = null; }
+        void prepareTexture() {
+            if (cutoutItems) {
+                requestCutout();
+                // Keep caption glyphs out of both projected food textures.
+                float width = Math.max(dp(44), cardWidth * fit * .68f - dp(5));
+                title = TextUtils.ellipsize(item.title, caption, width, TextUtils.TruncateAt.END).toString();
+                titleWidth = caption.measureText(title);
+            } else {
+                if (texture == null) buildTexture();
+                prepareSelection();
+            }
+        }
+
+        void prepareSelection() {
+            if (cutoutItems || texture == null || index != selectedIndex || selectedTexture != null) return;
+            selectedTexture = texture.copy(Bitmap.Config.ARGB_8888, true);
+            Canvas border = new Canvas(selectedTexture);
+            Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+            stroke.setStyle(Paint.Style.STROKE);
+            stroke.setStrokeWidth(dp(2));
+            stroke.setColor(accentColor);
+            border.drawRoundRect(pad + dp(1), pad + dp(1), pad + cardWidth - dp(1),
+                    pad + cardHeight - dp(1), cornerRadius, cornerRadius, stroke);
+        }
 
         @Override protected void onDraw(Canvas canvas) {
-            if (texture == null || textureDirty) buildTexture();
-            if (texture == null) return;
-            Bitmap image = texture;
-            if (index == selectedIndex) {
-                if (selectedTexture == null) {
-                    selectedTexture = texture.copy(Bitmap.Config.ARGB_8888, true);
-                    Canvas border = new Canvas(selectedTexture);
-                    Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-                    stroke.setStyle(Paint.Style.STROKE);
-                    stroke.setStrokeWidth(dp(2));
-                    stroke.setColor(accentColor);
-                    if (cutoutItems) {
-                        // The food silhouette stays free of a selection frame.
-                        float imageHeight = Math.min(cardHeight - dp(30), cardWidth);
-
-                    } else {
-                        border.drawRoundRect(pad + dp(1), pad + dp(1), pad + cardWidth - dp(1),
-                                pad + cardHeight - dp(1), cornerRadius, cornerRadius, stroke);
-                    }
-                }
-                image = selectedTexture;
-            }
+            if (texture == null || cutoutItems && facing <= -.65f) return;
+            Bitmap image = index == selectedIndex && selectedTexture != null ? selectedTexture : texture;
             float distance = (1 - facing) / 2;
+            // Fade out before wrapping from the far side, avoiding a jump across the viewport.
             float opacity = 1 - .45f * distance;
-            meshPaint.setAlpha(Math.round(255 * opacity));
+            if (cutoutItems) opacity *= clamp((facing + .65f) / .42f, 0, 1);
+            float blur = depthTexture == null ? 0 : clamp(distance * 1.45f, 0, 1);
+            meshPaint.setAlpha(Math.round(255 * opacity * (1 - .55f * blur)));
             canvas.drawBitmapMesh(image, COLS, ROWS, mesh, 0, null, 0, meshPaint);
-            if (depthTexture != null && distance > .001f) {
-                meshPaint.setAlpha(Math.round(255 * opacity * Math.min(1, distance * 1.6f)));
+            if (blur > .001f) {
+                meshPaint.setAlpha(Math.round(255 * opacity * blur));
                 canvas.drawBitmapMesh(depthTexture, COLS, ROWS, mesh, 0, null, 0, meshPaint);
             }
+            if (!cutoutItems || title == null) return;
+            canvas.save();
+            canvas.translate(titleX, titleY);
+            canvas.scale(titleScale, titleScale);
+            if (isSelected() || hasFocus()) {
+                float halfWidth = titleWidth / 2 + dp(10);
+                float halfHeight = Math.max(dp(14), (caption.descent() - caption.ascent()) * .5f + dp(4));
+                captionBounds.set(-halfWidth, -halfHeight, halfWidth, halfHeight);
+                capsule.setColor(hasFocus() ? accentColor : tint);
+                capsule.setAlpha(Math.round(255 * opacity));
+                canvas.drawRoundRect(captionBounds, halfHeight, halfHeight, capsule);
+            }
+            caption.setColor(ink);
+            caption.setAlpha(Math.round(255 * opacity));
+            canvas.drawText(title, 0, baseline, caption);
+            canvas.restore();
         }
 
         private void buildTexture() {
@@ -758,12 +852,10 @@ public final class CircularCarouselView extends ViewGroup {
             Canvas canvas = new Canvas(texture);
             Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
             RectF rect = new RectF(pad, pad, pad + cardWidth, pad + cardHeight);
-            if (!cutoutItems) {
-                paint.setColor(getContext().getColor(R.color.foody_surface));
-                paint.setShadowLayer(dp(6), 0, dp(3), 0x30000000);
-                canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
-                paint.clearShadowLayer();
-            }
+            paint.setColor(getContext().getColor(R.color.foody_surface));
+            paint.setShadowLayer(dp(6), 0, dp(3), 0x30000000);
+            canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
+            paint.clearShadowLayer();
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inJustDecodeBounds = true;
             BitmapFactory.decodeResource(getResources(), item.image, options);
@@ -775,97 +867,38 @@ public final class CircularCarouselView extends ViewGroup {
             if (photo != null) {
                 android.graphics.BitmapShader shader = new android.graphics.BitmapShader(photo, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
                 android.graphics.Matrix matrix = new android.graphics.Matrix();
-                float imageHeight = cutoutItems ? Math.min(cardHeight - dp(30), cardWidth) : cardHeight;
-                float scale = cutoutItems
-                        ? Math.min(cardWidth / photo.getWidth(), imageHeight / photo.getHeight())
-                        : Math.max(cardWidth / photo.getWidth(), cardHeight / photo.getHeight());
+                float scale = Math.max(cardWidth / photo.getWidth(), cardHeight / photo.getHeight());
                 matrix.setScale(scale, scale);
                 matrix.postTranslate(pad + (cardWidth - photo.getWidth() * scale) / 2,
-                        pad + (imageHeight - photo.getHeight() * scale) / 2);
+                        pad + (cardHeight - photo.getHeight() * scale) / 2);
                 shader.setLocalMatrix(matrix);
                 paint.setShader(shader);
-                if (cutoutItems) canvas.drawRect(pad, pad, pad + cardWidth, pad + imageHeight, paint);
-                else canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
-                paint.setShader(null);
-                // Decoded resource bitmaps may be shared by Resources. Let the GC own them.
-            }
-            if (!cutoutItems) {
-                paint.setShader(new LinearGradient(0, pad + cardHeight * .42f, 0, rect.bottom,
-                        new int[]{0x00000000, 0xC9000000}, null, Shader.TileMode.CLAMP));
                 canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
-                paint.setShader(null);
             }
-            paint.setColor(Color.WHITE);
-            // Compensate for fitting on narrow screens; the front caption stays 14sp.
-            paint.setTextSize(14 * getResources().getDisplayMetrics().scaledDensity / Math.max(.65f, fit));
-            paint.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.lora_bold));
-            paint.setTextAlign(Paint.Align.LEFT);
-            android.text.TextPaint text = new android.text.TextPaint(paint);
-            float titleWidth = paint.measureText(item.title, 0, item.title.length());
-            if (cutoutItems) {
-                text.setColor(getContext().getColor(R.color.foody_ink));
-                float pillHeight = 28 * getResources().getDisplayMetrics().density;
-                float pillWidth = Math.min(cardWidth - dp(12), Math.max(dp(68), titleWidth + dp(20)));
-                RectF pill = new RectF(pad + (cardWidth - pillWidth) / 2,
-                        pad + cardHeight - pillHeight, pad + (cardWidth + pillWidth) / 2,
-                        pad + cardHeight - dp(1));
-                paint.setColor(getContext().getColor(R.color.foody_surface));
-                paint.setStyle(Paint.Style.FILL);
-                paint.setShadowLayer(dp(3), 0, dp(1), 0x26000000);
-                canvas.drawRoundRect(pill, pillHeight / 2, pillHeight / 2, paint);
-                paint.clearShadowLayer();
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(dp(1));
-                paint.setColor(0x66FFFFFF);
-                canvas.drawRoundRect(pill, pillHeight / 2, pillHeight / 2, paint);
-                paint.setStyle(Paint.Style.FILL);
-                text.setColor(getContext().getColor(R.color.foody_ink));
-            }
-            android.text.StaticLayout title = android.text.StaticLayout.Builder.obtain(item.title, 0,
-                            item.title.length(), text, Math.max(1, Math.round(cutoutItems
-                                    ? Math.min(cardWidth - dp(20), titleWidth + dp(4))
-                                    : cardWidth - dp(20))))
+            paint.setShader(new LinearGradient(0, pad + cardHeight * .42f, 0, rect.bottom,
+                    0x00000000, 0xC9000000, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
+            android.text.TextPaint text = new android.text.TextPaint(caption);
+            text.setColor(Color.WHITE);
+            text.setTextAlign(Paint.Align.LEFT);
+            text.setTextSize(caption.getTextSize() / Math.max(.65f, fit));
+            android.text.StaticLayout label = android.text.StaticLayout.Builder.obtain(item.title, 0,
+                            item.title.length(), text, Math.max(1, Math.round(cardWidth - dp(20))))
                     .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).setIncludePad(false)
                     .setMaxLines(2).setEllipsize(TextUtils.TruncateAt.END).build();
             canvas.save();
-            canvas.translate(cutoutItems ? pad + (cardWidth - title.getWidth()) / 2 : pad + dp(10),
-                    cutoutItems ? pad + cardHeight - dp(7) - title.getHeight()
-                            : pad + cardHeight - dp(12) - title.getHeight());
-            title.draw(canvas);
+            canvas.translate(pad + dp(10), pad + cardHeight - dp(12) - label.getHeight());
+            label.draw(canvas);
             canvas.restore();
-            if (cutoutItems) {
-                int blurredId = 0;
-                if(item.image==R.drawable.category_cutout_local) blurredId=R.drawable.category_cutout_local_depth;
-                else if(item.image==R.drawable.category_cutout_fast) blurredId=R.drawable.category_cutout_fast_depth;
-                else if(item.image==R.drawable.category_cutout_drink) blurredId=R.drawable.category_cutout_drink_depth;
-                else if(item.image==R.drawable.category_cutout_breakfast) blurredId=R.drawable.category_cutout_breakfast_depth;
-                else if(item.image==R.drawable.category_cutout_lunch) blurredId=R.drawable.category_cutout_lunch_depth;
-                else if(item.image==R.drawable.category_cutout_dinner) blurredId=R.drawable.category_cutout_dinner_depth;
-                if (blurredId != 0) {
-                    depthTexture = texture.copy(Bitmap.Config.ARGB_8888, true);
-                    Canvas depthCanvas = new Canvas(depthTexture);
-                    float imageHeight = Math.min(cardHeight - dp(30), cardWidth);
-                    depthCanvas.save(); depthCanvas.clipRect(pad, pad, pad + cardWidth, pad + imageHeight);
-                    depthCanvas.drawColor(Color.TRANSPARENT, android.graphics.PorterDuff.Mode.CLEAR);
-                    Bitmap blurred = BitmapFactory.decodeResource(getResources(), blurredId, options);
-                    if (blurred != null) {
-                        float scale = Math.min(cardWidth / blurred.getWidth(), imageHeight / blurred.getHeight());
-                        float left = pad + (cardWidth - blurred.getWidth() * scale) / 2;
-                        float top = pad + (imageHeight - blurred.getHeight() * scale) / 2;
-                        depthCanvas.drawBitmap(blurred, null, new RectF(left, top, left + blurred.getWidth() * scale, top + blurred.getHeight() * scale), paint);
-                    }
-                    depthCanvas.restore();
-                }
-            }
-            textureDirty = false;
         }
 
         void releaseTexture() {
+            generation++;
+            loading = false;
             // Do not recycle a bitmap still referenced by a RenderThread display list.
             texture = null;
             selectedTexture = null;
             depthTexture = null;
-            textureDirty = true;
         }
 
         @Override protected void onFocusChanged(boolean gainFocus, int direction, @Nullable Rect previouslyFocusedRect) {

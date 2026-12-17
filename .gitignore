@@ -1,43 +1,58 @@
+# Android Studio
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/app/build
-/artifacts
-/captures
-.externalNativeBuild
-.cxx
 local.properties
+.DS_Store
 
-# Local tools and generated files
-/.idea/
-/.gradle/
-/.agents/
+# Gradle
+.gradle/
 **/build/
-/artifacts/
-/local.properties
-*.iml
+.externalNativeBuild/
+.cxx/
+captures/
+
+# Build outputs
 *.apk
 *.aab
+*.ap_
+*.dex
+*.log
+
+# Signing and secrets
 *.jks
 *.keystore
-__pycache__/
-*.pyc
+*.p12
+.env
+.env.*
+keystore.properties
 
-# Development references
+# AI tools
+/.100x/
+/.agents/
+/.codex/
+/.claude/
+
+# Development artifacts
+/artifacts/
 /design/
 /docs/
-/session-04.pdf
-/session-05.pdf
-/session-06.pdf
-/category-contact-sheet.png
+/scripts/
+/verify/
+
+# Python
+__pycache__/
+*.pyc
 /photo_sources.py
+
+# Reference documents
+/session-*.pdf
+/asset-audit.png
+/category-contact-sheet.png
 /UI_UX_FILES.txt
 /UI_UX_UPGRADE.md
+/FOODY_UPGRADE.md
+/LOCATION_AUDIT.md
+/NATIVE_UI_REDESIGN.md
+
+# Gradle Wrapper must be included
+!gradle/wrapper/gradle-wrapper.jar

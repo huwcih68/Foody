@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material3 chips paint colorSurface underneath even a transparent chipBackgroundColor. -->
+    <style name="FoodyGlassFilterTheme">
+        <item name="colorSurface">@android:color/transparent</item>
+    </style>
+    <string name="foody_tile_info" translatable="false">%1$s, %2$s</string>
+</resources>

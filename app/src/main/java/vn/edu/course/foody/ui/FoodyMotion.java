@@ -11,9 +11,9 @@ import android.transition.TransitionSet;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.HapticFeedbackConstants;
-import android.view.animation.AccelerateDecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.view.animation.PathInterpolator;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
 
 final class FoodyMotion {
     static final long MICRO = 140L;
@@ -29,30 +29,51 @@ final class FoodyMotion {
     }
 
     static void press(View view) {
-        if (view instanceof GlassImageButton) return;
-        view.setOnTouchListener((target, event) -> {
-            int action = event.getActionMasked();
-            if (action == MotionEvent.ACTION_DOWN) scale(target, .97f);
-            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
-                    || (action == MotionEvent.ACTION_MOVE
-                    && (event.getX() < 0 || event.getX() > target.getWidth()
-                    || event.getY() < 0 || event.getY() > target.getHeight()))) {
-                scale(target, 1f);
-            }
-            return false;
-        });
+        if (view instanceof GlassImageButton || view instanceof LiquidGlassButton
+                || view.getTag(vn.edu.course.foody.R.id.foodyPressMotion) != null) return;
+        PressMotion motion = new PressMotion(view);
+        view.setTag(vn.edu.course.foody.R.id.foodyPressMotion, motion);
+        view.setOnTouchListener(motion);
+        view.addOnAttachStateChangeListener(motion);
     }
 
-    private static void scale(View view, float scale) {
-        view.animate().cancel();
-        if (enabled(view.getContext())) {
-            view.animate().scaleX(scale).scaleY(scale)
-                    .setStartDelay(0)
-                    .setDuration(scale == 1f ? 180 : MICRO)
-                    .setInterpolator(new PathInterpolator(.2f, 0f, 0f, 1f)).start();
-        } else {
-            view.setScaleX(1f);
-            view.setScaleY(1f);
+    // Independent from ViewPropertyAnimator, so press feedback cannot abort a list fade or slide.
+    private static final class PressMotion implements View.OnTouchListener, View.OnAttachStateChangeListener {
+        private final SpringAnimation horizontal, vertical;
+        private boolean pressed;
+
+        PressMotion(View view) {
+            horizontal = new SpringAnimation(view, SpringAnimation.SCALE_X)
+                    .setSpring(new SpringForce(1).setStiffness(550f).setDampingRatio(.74f));
+            vertical = new SpringAnimation(view, SpringAnimation.SCALE_Y)
+                    .setSpring(new SpringForce(1).setStiffness(490f).setDampingRatio(.7f));
+        }
+
+        // Observe pressure only. Always delegate click detection, keyboard and TalkBack to the view.
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
+        @Override public boolean onTouch(View target, MotionEvent event) {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN && enabled(target.getContext())) {
+                pressed = true;
+                horizontal.animateToFinalPosition(.971f);
+                vertical.animateToFinalPosition(.961f);
+            } else if (pressed && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
+                    || (action == MotionEvent.ACTION_MOVE && (event.getX() < 0 || event.getX() > target.getWidth()
+                    || event.getY() < 0 || event.getY() > target.getHeight())))) {
+                pressed = false;
+                horizontal.animateToFinalPosition(1f);
+                vertical.animateToFinalPosition(1f);
+            }
+            return false;
+        }
+        @Override public void onViewAttachedToWindow(View view) { }
+        @Override public void onViewDetachedFromWindow(View view) { reset(view); }
+        void reset(View view) {
+            pressed = false;
+            horizontal.cancel();
+            vertical.cancel();
+            view.setScaleX(1);
+            view.setScaleY(1);
         }
     }
 
@@ -80,8 +101,8 @@ final class FoodyMotion {
     static void pop(View view) {
         if (!enabled(view.getContext())) return;
         view.animate().cancel();
-        view.setScaleX(.78f);
-        view.setScaleY(.78f);
+        view.setScaleX(.95f);
+        view.setScaleY(.95f);
         view.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(COMPONENT)
                 .setInterpolator(new PathInterpolator(.2f, 0f, 0f, 1f)).start();
     }
@@ -102,10 +123,12 @@ final class FoodyMotion {
     }
 
     static void settlePhotoPress(View photo) {
-        // A click arrives before the 180ms release animation has finished on the card.
+        // A click can arrive before the release springs have settled on the card.
         // Freeze its ancestors at rest before Fragment captures shared-element geometry.
         View current = photo;
         while (current != null) {
+            Object motion = current.getTag(vn.edu.course.foody.R.id.foodyPressMotion);
+            if (motion instanceof PressMotion) ((PressMotion) motion).reset(current);
             current.animate().cancel();
             current.setScaleX(1f);
             current.setScaleY(1f);

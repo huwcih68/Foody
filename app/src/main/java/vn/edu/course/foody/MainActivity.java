@@ -6,7 +6,8 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.content.res.Configuration;
-import android.widget.Toast;
+import com.google.android.material.snackbar.Snackbar;
+import vn.edu.course.foody.ui.GlassNotice;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -24,9 +25,11 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import vn.edu.course.foody.data.FoodyPreferences;
 import vn.edu.course.foody.reminders.RestaurantReminders;
+import vn.edu.course.foody.ui.ThemeCrossfade;
+import vn.edu.course.foody.ui.LiquidBottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
-    private vn.edu.course.foody.ui.LiquidBottomNavigationView bottom;
+    private LiquidBottomNavigationView bottom;
     private NavController navigation;
     private boolean keyboardVisible;
     private int requestedTab;
@@ -37,7 +40,7 @@ public class MainActivity extends AppCompatActivity {
                 if (!granted) {
                     ((FoodyApplication) getApplication()).preferences().setRemindersEnabled(false);
                     RestaurantReminders.syncSchedule(this);
-                    Toast.makeText(this, R.string.reminders_permission_denied, Toast.LENGTH_LONG).show();
+                    GlassNotice.make(findViewById(R.id.activityRoot), R.string.reminders_permission_denied, Snackbar.LENGTH_LONG).show();
                 }
             });
 
@@ -95,6 +98,7 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
         if (savedInstanceState == null) openReminder(getIntent());
+        else ThemeCrossfade.resume(this);
         FoodyPreferences preferences = application.preferences();
         if (Build.VERSION.SDK_INT >= 33 && preferences.remindersEnabled()
                 && !preferences.notificationPermissionRequested()
@@ -119,7 +123,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void navigateRoot(int destination) {
-        if (navigation.getCurrentDestination() != null && navigation.getCurrentDestination().getId() == destination) return;
+        if (navigation.getCurrentDestination() != null && navigation.getCurrentDestination().getId() == destination) {
+            // Browse and Saved share a destination, so no destination callback will run here.
+            if (requestedTab != 0) bottom.setSelectedItemId(requestedTab);
+            requestedTab = 0;
+            return;
+        }
         navigation.navigate(destination, null, new NavOptions.Builder().setLaunchSingleTop(true)
                 .setRestoreState(true).setPopUpTo(R.id.homeFragment, false, true).build());
     }

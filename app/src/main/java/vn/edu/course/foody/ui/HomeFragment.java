@@ -9,21 +9,23 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.view.OneShotPreDrawListener;
+import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
-import androidx.navigation.fragment.FragmentNavigator;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.snackbar.Snackbar;
 
-
-import java.util.concurrent.TimeUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
-import vn.edu.course.foody.data.RestaurantSummary;
-
+import vn.edu.course.foody.FoodyApplication;
 import vn.edu.course.foody.R;
+import vn.edu.course.foody.data.ContributionPhotos;
+import vn.edu.course.foody.data.Restaurant;
+import vn.edu.course.foody.data.RestaurantSummary;
 
 /** Featured dishes and drinks open their matching restaurant details. */
 public final class HomeFragment extends Fragment {
@@ -39,6 +41,10 @@ public final class HomeFragment extends Fragment {
             OneShotPreDrawListener.add(view, this::startPostponedEnterTransition);
         }
         NavController nav = NavHostFragment.findNavController(this);
+        for (int id : new int[]{R.id.homeHeadline, R.id.homeCategoryTitle, R.id.homeSavedTitle,
+                R.id.homeTopTitle, R.id.homeNewTitle}) {
+            ViewCompat.setAccessibilityHeading(view.findViewById(id), true);
+        }
         HomeViewModel model = new ViewModelProvider(this).get(HomeViewModel.class);
         carousel = view.findViewById(R.id.homeCategories);
         List<CircularCarouselView.Item> categories = new ArrayList<>();
@@ -52,7 +58,6 @@ public final class HomeFragment extends Fragment {
             carousel.restoreSelection(-1);
             model.selectCategory(-1);
         });
-        android.widget.ScrollView scroll = view.findViewById(R.id.homeScroll);
         renderedCategory = Integer.MIN_VALUE;
         if (savedState != null) {
             int[] restored = savedState.getIntArray("homeHorizontalOffsets");
@@ -61,11 +66,16 @@ public final class HomeFragment extends Fragment {
         model.state().observe(getViewLifecycleOwner(), state -> renderRestaurants(view, nav, state));
         view.findViewById(R.id.allDishes).setOnClickListener(v -> open(nav, model.filterName()));
         view.findViewById(R.id.allDrinks).setOnClickListener(v -> open(nav, model.filterName()));
-        view.findViewById(R.id.homeSearch).setOnClickListener(v ->
-                ((vn.edu.course.foody.MainActivity) requireActivity()).openSearch());
-        view.findViewById(R.id.homeSettings).setOnClickListener(v -> nav.navigate(R.id.profileFragment));
+        LiquidGlassLayout search = view.findViewById(R.id.homeSearch);
+        search.setCornerRadiusDp(28);
+        search.setOnClickListener(v -> {
+            if (canNavigate(nav)) ((vn.edu.course.foody.MainActivity) requireActivity()).openSearch();
+        });
+        view.findViewById(R.id.homeSettings).setOnClickListener(v -> {
+            if (canNavigate(nav)) nav.navigate(R.id.profileFragment);
+        });
         for (int id : new int[]{R.id.allDishes, R.id.allDrinks,
-                R.id.homeSearch, R.id.homeSettings}) {
+                R.id.homeSearch, R.id.homeCategoryAll, R.id.homeSettings}) {
             FoodyMotion.press(view.findViewById(id));
         }
         if (savedState == null) FoodyMotion.enter(view.findViewById(R.id.homeScroll), 8, 0);
@@ -118,19 +128,26 @@ public final class HomeFragment extends Fragment {
         recent.sort((a, b) -> Long.compare(b.restaurant.id, a.restaurant.id));
         List<RestaurantSummary> saved = new ArrayList<>();
         for (RestaurantSummary row : state.restaurants) if (row.restaurant.favorite) saved.add(row);
-        boolean animate = renderedCategory != Integer.MIN_VALUE && renderedCategory != state.category;
+        boolean first = renderedCategory == Integer.MIN_VALUE;
+        boolean animate = !first && renderedCategory != state.category;
         if (animate) java.util.Arrays.fill(horizontalOffsets, 0);
+        else if (!first) captureScroll(root);
         renderedCategory = state.category;
         root.findViewById(R.id.homeCategoryAll).setSelected(state.category < 0);
         updateRow(root.findViewById(R.id.homeDishes), animate, () -> {
-            LinearLayout row = root.findViewById(R.id.homeDishes); row.removeAllViews();
+            LinearLayout row = root.findViewById(R.id.homeDishes);
             addFilteredTiles(row, nav, ranked.subList(0, Math.min(6, ranked.size())));
         });
         updateRow(root.findViewById(R.id.homeDrinks), animate, () -> {
-            LinearLayout row = root.findViewById(R.id.homeDrinks); row.removeAllViews();
+            LinearLayout row = root.findViewById(R.id.homeDrinks);
             addFilteredTiles(row, nav, recent.subList(0, Math.min(6, recent.size())));
         });
-        LinearLayout savedRow = root.findViewById(R.id.homeSaved); savedRow.removeAllViews();
+        LinearLayout savedRow = root.findViewById(R.id.homeSaved);
+        if (!first && !animate && savedRow.isShown() && savedRow.getChildCount() != Math.min(6, saved.size())
+                && FoodyMotion.enabled(requireContext())) {
+            android.transition.TransitionManager.beginDelayedTransition(savedRow,
+                    new android.transition.AutoTransition().setDuration(140));
+        }
         root.findViewById(R.id.homeSavedSection).setVisibility(saved.isEmpty() ? View.GONE : View.VISIBLE);
         addFilteredTiles(savedRow, nav, saved.subList(0, Math.min(6, saved.size())));
         int[] rowIds = {R.id.homeDishes, R.id.homeDrinks, R.id.homeSaved};
@@ -144,9 +161,9 @@ public final class HomeFragment extends Fragment {
         if (!ranked.isEmpty()) {
             RestaurantSummary best = ranked.get(0);
             ImageView photo = root.findViewById(R.id.homeFeaturePhoto);
-            photo.setTag(null);
-            photo.setImageResource(RestaurantPresentation.photo(best.restaurant.id));
-            if (!best.restaurant.coverPhoto.isEmpty()) vn.edu.course.foody.data.ContributionPhotos.load(photo, best.restaurant.coverPhoto, 900);
+            bindPhoto(feature, photo, best.restaurant, 900);
+            bindFavorite(feature.findViewById(R.id.homeFeatureFavorite), best.restaurant);
+            ((TextView) root.findViewById(R.id.homeFeatureAddress)).setText(best.restaurant.address);
 
             ((TextView) root.findViewById(R.id.homeFeatureName)).setText(best.restaurant.name);
             feature.setContentDescription(getString(R.string.home_featured) + ", " + best.restaurant.name);
@@ -157,7 +174,7 @@ public final class HomeFragment extends Fragment {
 
     private void updateRow(LinearLayout row, boolean animate, Runnable bind) {
         row.animate().cancel();
-        if (!animate || row.getVisibility() != View.VISIBLE || !row.isShown()) {
+        if (!animate || !row.isShown() || !FoodyMotion.enabled(row.getContext())) {
             bind.run(); row.setAlpha(1); row.setTranslationY(0); return;
         }
         row.animate().alpha(0).translationY(-dp(6)).setStartDelay(0).setDuration(100)
@@ -173,6 +190,7 @@ public final class HomeFragment extends Fragment {
 
     private void addFilteredTiles(LinearLayout row, NavController nav, List<RestaurantSummary> restaurants) {
         if (restaurants.isEmpty()) {
+            row.removeAllViews();
             TextView empty = new TextView(requireContext());
             FoodyTypography.apply(empty);
             empty.setText(R.string.empty);
@@ -183,29 +201,87 @@ public final class HomeFragment extends Fragment {
             return;
         }
         LayoutInflater inflater = LayoutInflater.from(requireContext());
-        for (RestaurantSummary summary : restaurants) {
-            View tile = inflater.inflate(R.layout.item_home_tile, row, false);
+        int available = dp(getResources().getConfiguration().screenWidthDp) - dp(40);
+        // Show whole columns with a 16dp gutter. On narrow phones, let the next photo
+        // peek in without leaving half of its 48dp favorite action on the edge.
+        int columns = Math.max(1, (available + dp(16)) / dp(182));
+        int tileWidth = columns == 1 ? Math.max(dp(172), Math.round(available * .72f))
+                : (available - (columns - 1) * dp(16)) / columns;
+        // Preserve each heart's animation, image request and focus when Room republishes.
+        for (int i = 0; i < restaurants.size(); i++) {
+            RestaurantSummary summary = restaurants.get(i);
+            Restaurant place = summary.restaurant;
+            View tile = null;
+            for (int j = i; j < row.getChildCount(); j++) {
+                View candidate = row.getChildAt(j);
+                Object current = candidate.getTag();
+                if (current instanceof Restaurant && ((Restaurant) current).id == place.id) {
+                    tile = candidate;
+                    if (j != i) {
+                        row.removeViewAt(j);
+                        row.addView(tile, i);
+                    }
+                    break;
+                }
+            }
+            if (tile == null) {
+                tile = inflater.inflate(R.layout.item_home_tile, row, false);
+                tile.getLayoutParams().width = tileWidth;
+                row.addView(tile, i);
+                FoodyMotion.press(tile);
+            }
             ImageView photo = tile.findViewById(R.id.tilePhoto);
-            int image = RestaurantPresentation.photo(summary.restaurant.id);
-            photo.setTag(null);
-            photo.setImageResource(image);
-            if (!summary.restaurant.coverPhoto.isEmpty()) vn.edu.course.foody.data.ContributionPhotos.load(photo, summary.restaurant.coverPhoto, 600);
-
-            if (image == 0) photo.setContentDescription(getString(R.string.no_photo));
-            ((TextView) tile.findViewById(R.id.tileTitle)).setText(summary.restaurant.name);
+            photo.setClipToOutline(true);
+            bindPhoto(tile, photo, place, 600);
+            bindFavorite(tile.findViewById(R.id.tileFavorite), place);
+            ((TextView) tile.findViewById(R.id.tileTitle)).setText(place.name);
             RestaurantPresentation.bindScore(tile.findViewById(R.id.tileScore), summary.ratingAverage, summary.ratingCount);
-            ((TextView) tile.findViewById(R.id.tileSubtitle)).setText(getString(Cuisine.fromKey(summary.restaurant.category).label) + " · " + summary.restaurant.address);
-            tile.setContentDescription(summary.restaurant.name + ", " + summary.restaurant.address);
-            tile.setOnClickListener(v -> openDetail(nav, summary.restaurant.id, photo));
-            FoodyMotion.press(tile);
-            row.addView(tile);
+            ((TextView) tile.findViewById(R.id.tileSubtitle)).setText(
+                    getString(R.string.foody_tile_info, getString(Cuisine.fromKey(place.category).label), place.address));
+            tile.setContentDescription(getString(R.string.foody_tile_info, place.name, place.address));
+            tile.setOnClickListener(v -> openDetail(nav, place.id, photo));
+        }
+        int extras = row.getChildCount() - restaurants.size();
+        if (extras > 0) row.removeViews(restaurants.size(), extras);
+    }
 
+    private void bindPhoto(View card, ImageView photo, Restaurant place, int size) {
+        Restaurant old = (Restaurant) card.getTag();
+        card.setTag(place);
+        if (old != null && old.id == place.id && old.coverPhoto.equals(place.coverPhoto)) return;
+        if (!place.coverPhoto.isEmpty()) {
+            ContributionPhotos.load(photo, place.coverPhoto, size);
+        } else {
+            int resource = RestaurantPresentation.photo(place.id);
+            if (resource != 0) RestaurantPhotos.load(photo, resource);
+            else {
+                photo.setTag(null);
+                photo.setImageDrawable(null);
+            }
         }
     }
 
+    private void bindFavorite(FavoriteGlassButton button, Restaurant place) {
+        button.bind(place.id, place.favorite);
+        button.setEnabled(true);
+        button.setOnClickListener(v -> {
+            v.setEnabled(false);
+            ((FoodyApplication) requireActivity().getApplication()).repository()
+                    .toggleFavorite(place.id, success -> {
+                        if (!v.isAttachedToWindow()) return;
+                        v.setEnabled(true);
+                        if (!success) GlassNotice.make(v, R.string.error_save, Snackbar.LENGTH_LONG).show();
+                    });
+        });
+    }
+
+    private boolean canNavigate(NavController nav) {
+        return isAdded() && !isStateSaved() && nav.getCurrentDestination() != null
+                && nav.getCurrentDestination().getId() == R.id.homeFragment;
+    }
+
     private void openDetail(NavController nav, long restaurantId, ImageView photo) {
-        if (nav.getCurrentDestination() == null ||
-                nav.getCurrentDestination().getId() != R.id.homeFragment) return;
+        if (!canNavigate(nav)) return;
         RestaurantPhotoReveal.prepare(photo, restaurantId);
         Bundle args = new Bundle();
         args.putLong("restaurantId", restaurantId);
@@ -213,10 +289,7 @@ public final class HomeFragment extends Fragment {
     }
 
     private void open(NavController nav, String filter) {
-        if (nav.getCurrentDestination() == null ||
-                nav.getCurrentDestination().getId() != R.id.homeFragment) return;
-        Bundle args = new Bundle();
-        if (filter != null) args.putString("initialFilter", filter);
+        if (!canNavigate(nav)) return;
         ((vn.edu.course.foody.MainActivity) requireActivity()).openBrowse(filter);
     }
 

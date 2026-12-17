@@ -25,6 +25,8 @@ final class RestaurantPhotoReveal extends View {
     private final RectF from = new RectF(), to = new RectF(), frame = new RectF();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Path clip = new Path();
+    private final RectF snapshotBounds = new RectF();
+    private final android.graphics.Rect previousBounds = new android.graphics.Rect();
     private final PathInterpolator photoCurve = new PathInterpolator(.2f, 0, .2f, 1);
     private final PathInterpolator contentCurve = new PathInterpolator(.2f, 0, 0, 1);
     private final Runnable timeout = this::finish;
@@ -100,7 +102,7 @@ final class RestaurantPhotoReveal extends View {
         info.setTranslationY(Math.max(0, host.getHeight() - to.bottom));
         info.setAlpha(0); toolbar.setAlpha(0); action.setTranslationY(action.getHeight());
         animator = ValueAnimator.ofFloat(0, 1);
-        animator.setDuration(560);
+        animator.setDuration(360);
         animator.addUpdateListener(a -> {
             float time = a.getAnimatedFraction();
             progress = photoCurve.getInterpolation(Math.min(1, time / .72f));
@@ -121,13 +123,12 @@ final class RestaurantPhotoReveal extends View {
     @Override protected void onDraw(Canvas canvas) {
         if (background != null) {
             paint.setAlpha(Math.round(255 * (1 - progress)));
-            canvas.drawBitmap(background, null, new RectF(0, 0, getWidth(), getHeight()), paint);
+            snapshotBounds.set(0, 0, getWidth(), getHeight());
+            canvas.drawBitmap(background, null, snapshotBounds, paint);
         }
         if (!started) return;
         frame.set(mix(from.left, to.left), mix(from.top, to.top),
                 mix(from.right, to.right), mix(from.bottom, to.bottom));
-        // Before the destination is ready, hold the thumbnail exactly where it was tapped.
-        if (!started) frame.set(from);
         float radius = 24 * getResources().getDisplayMetrics().density;
         clip.rewind(); clip.addRoundRect(frame, radius, radius, Path.Direction.CW);
         canvas.save(); canvas.clipPath(clip);
@@ -135,8 +136,8 @@ final class RestaurantPhotoReveal extends View {
         float scale = Math.max(frame.width() / w, frame.height() / h);
         canvas.translate(frame.centerX() - w * scale / 2, frame.centerY() - h * scale / 2);
         canvas.scale(scale, scale);
-        android.graphics.Rect old = new android.graphics.Rect(image.getBounds());
-        image.setBounds(0, 0, (int) w, (int) h); image.draw(canvas); image.setBounds(old);
+        previousBounds.set(image.getBounds());
+        image.setBounds(0, 0, (int) w, (int) h); image.draw(canvas); image.setBounds(previousBounds);
         canvas.restore();
     }
 

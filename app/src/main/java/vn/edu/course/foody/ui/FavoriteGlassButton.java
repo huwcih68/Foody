@@ -2,39 +2,97 @@ package vn.edu.course.foody.ui;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
-import android.graphics.*;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.util.AttributeSet;
+import android.view.animation.PathInterpolator;
+import androidx.core.graphics.ColorUtils;
 import vn.edu.course.foody.R;
 
-/** Same outline geometry for both states; filling is continuous even if a write triggers rebinding. */
+/** The holder identity, not its position, determines whether a change should animate. */
 public final class FavoriteGlassButton extends GlassImageButton {
-    private final Paint ink = new Paint(3);
+    private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path heart = new Path();
-    private final Matrix matrix = new Matrix();
-    private ValueAnimator fillAnimator;
-    private float fill;
+    private final ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
+    private final int outline, fillColor;
+    private long restaurantId;
+    private float fill, pulse, initial;
     private boolean bound, saved;
-    public FavoriteGlassButton(Context c, AttributeSet a) { super(c,a); setImageDrawable(null); }
-    public void setSaved(boolean value) {
-        if (bound && saved==value) return;
-        saved=value;
-        if (fillAnimator!=null) fillAnimator.cancel();
-        if (!bound || !FoodyMotion.enabled(getContext())) {fill=value?1:0;invalidate();}
-        else {
-            fillAnimator=ValueAnimator.ofFloat(fill,value?1:0);fillAnimator.setDuration(value?230:160);
-            fillAnimator.addUpdateListener(v->{fill=(float)v.getAnimatedValue();invalidate();});fillAnimator.start();
+
+    public FavoriteGlassButton(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        setImageDrawable(null);
+        outline = context.getColor(R.color.foody_ink);
+        fillColor = context.getColor(R.color.foody_accent);
+        ink.setStrokeWidth(1.85f);
+        ink.setStrokeJoin(Paint.Join.ROUND);
+        heart.moveTo(12, 20.5f);
+        heart.cubicTo(10, 19, 2.5f, 14, 2.5f, 8.5f);
+        heart.cubicTo(2.5f, 3.3f, 9, 2.5f, 12, 6.3f);
+        heart.cubicTo(15, 2.5f, 21.5f, 3.3f, 21.5f, 8.5f);
+        heart.cubicTo(21.5f, 14, 14, 19, 12, 20.5f);
+        heart.close();
+        animator.setInterpolator(new PathInterpolator(.3f, 0, .2f, 1f));
+        animator.addUpdateListener(a -> {
+            float progress = a.getAnimatedFraction();
+            fill = initial + ((saved ? 1f : 0f) - initial) * progress;
+            pulse = (float) Math.sin(progress * Math.PI);
+            invalidate();
+        });
+    }
+
+    public void bind(long id, boolean value) {
+        boolean same = bound && restaurantId == id;
+        if (same && saved == value) return;
+        animator.cancel();
+        restaurantId = id;
+        bound = true;
+        saved = value;
+        setSelected(value);
+        setContentDescription(getContext().getString(value ? R.string.remove_favorite : R.string.save_favorite));
+        if (same && isShown() && FoodyMotion.enabled(getContext())) {
+            initial = fill;
+            animator.setDuration(saved ? 285 : 205);
+            animator.start();
+        } else {
+            resetPress();
+            settle();
         }
-        bound=true;setSelected(value);
     }
-    @Override protected void onDraw(Canvas c) {
-        float d=getResources().getDisplayMetrics().density;
-        heart.rewind();heart.moveTo(12,20);heart.cubicTo(10,18.5f,3,13.8f,3,8.5f);
-        heart.cubicTo(3,3.8f,9,2.8f,12,6.5f);heart.cubicTo(15,2.8f,21,3.8f,21,8.5f);
-        heart.cubicTo(21,13.8f,14,18.5f,12,20);heart.close();
-        float size=24*d*(1+.1f*(float)Math.sin(fill*Math.PI));
-        matrix.reset();matrix.setScale(size/24,size/24);matrix.postTranslate((getWidth()-size)/2,(getHeight()-size)/2);heart.transform(matrix);
-        ink.setColor(getContext().getColor(R.color.foody_accent));ink.setStyle(Paint.Style.FILL);ink.setAlpha(Math.round(255*fill));c.drawPath(heart,ink);
-        ink.setAlpha(255);ink.setStyle(Paint.Style.STROKE);ink.setStrokeWidth(1.8f*d);ink.setStrokeJoin(Paint.Join.ROUND);c.drawPath(heart,ink);
+
+    @Override public boolean performClick() {
+        if (isEnabled()) FoodyMotion.confirm(this);
+        return super.performClick();
     }
-    @Override protected void onDetachedFromWindow(){if(fillAnimator!=null)fillAnimator.cancel();super.onDetachedFromWindow();}
+
+    @Override float pulse() { return pulse; }
+
+    @Override protected void onDraw(Canvas canvas) {
+        float scale = getResources().getDisplayMetrics().density * (1f + (saved ? .18f : -.09f) * pulse);
+        canvas.save();
+        canvas.translate(getWidth() * .5f, getHeight() * .5f);
+        canvas.scale(scale, scale);
+        canvas.translate(-12f, -12f);
+        ink.setColor(fillColor);
+        ink.setStyle(Paint.Style.FILL);
+        ink.setAlpha(Math.round(255 * fill));
+        canvas.drawPath(heart, ink);
+        ink.setColor(ColorUtils.blendARGB(outline, fillColor, .3f * fill));
+        ink.setStyle(Paint.Style.STROKE);
+        canvas.drawPath(heart, ink);
+        canvas.restore();
+    }
+
+    private void settle() {
+        fill = saved ? 1f : 0f;
+        pulse = 0;
+        invalidate();
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        animator.cancel();
+        settle();
+        super.onDetachedFromWindow();
+    }
 }

@@ -4,13 +4,23 @@
     android:layout_marginEnd="16dp" android:paddingBottom="12dp" android:orientation="vertical"
     android:clickable="true" android:focusable="true"
     android:foreground="?attr/selectableItemBackground">
-    <ImageView android:id="@+id/tilePhoto" android:layout_width="212dp"
-        android:layout_height="176dp" android:scaleType="centerCrop"
-        android:background="@drawable/figma_tile_background"
-        android:clipToOutline="true" android:importantForAccessibility="no" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="176dp">
+        <ImageView android:id="@+id/tilePhoto" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:scaleType="centerCrop"
+            android:background="@drawable/figma_tile_background"
+            android:importantForAccessibility="no" />
+        <vn.edu.course.foody.ui.FavoriteGlassButton
+            android:id="@+id/tileFavorite"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="8dp"
+            android:saveEnabled="false"
+            android:contentDescription="@string/save_favorite" />
+    </FrameLayout>
     <TextView android:id="@+id/tileTitle" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="8dp"
-        android:maxLines="2" android:ellipsize="end" android:fontFamily="@font/lora" android:textSize="16sp"
+        android:maxLines="2" android:ellipsize="end" android:fontFamily="@font/be_vietnam_pro_semibold" android:textSize="16sp"
         android:textColor="@color/figma_ink" />
     <TextView android:id="@+id/tileScore" style="@style/FoodyScore" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" />
     <TextView android:id="@+id/tileSubtitle" android:layout_width="match_parent"

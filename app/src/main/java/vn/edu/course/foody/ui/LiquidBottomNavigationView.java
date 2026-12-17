@@ -1,196 +1,345 @@
 package vn.edu.course.foody.ui;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.*;
 import android.view.accessibility.AccessibilityNodeInfo;
-import android.view.animation.PathInterpolator;
 import android.widget.Button;
+
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
-import androidx.dynamicanimation.animation.*;
+import androidx.dynamicanimation.animation.FloatValueHolder;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
+
 import vn.edu.course.foody.R;
 
-/** A persistent navigation surface with a spring-driven, deforming liquid bridge. */
+/** Four native, accessible actions under a continuous, draggable optical selection. */
 public final class LiquidBottomNavigationView extends ViewGroup {
     public interface OnItemSelectedListener { boolean onItemSelected(int id); }
+
     private static final int[] IDS = {R.id.tabHome, R.id.tabBrowse, R.id.tabSaved, R.id.tabProfile};
-    private static final int[] ICONS = {R.drawable.ic_tab_home, R.drawable.ic_tab_browse, R.drawable.ic_tab_saved, R.drawable.ic_tab_profile};
-    private static final int[] LABELS = {R.string.tab_home, R.string.tab_browse, R.string.tab_saved, R.string.tab_profile};
-    private static final FloatPropertyCompat<LiquidBottomNavigationView> HEAD = new FloatPropertyCompat<LiquidBottomNavigationView>("head") {
-        public float getValue(LiquidBottomNavigationView v) { return v.headX; }
-        public void setValue(LiquidBottomNavigationView v, float x) { v.headX = x; v.invalidate(); }
-    };
-    private static final FloatPropertyCompat<LiquidBottomNavigationView> TAIL = new FloatPropertyCompat<LiquidBottomNavigationView>("tail") {
-        public float getValue(LiquidBottomNavigationView v) { return v.tailX; }
-        public void setValue(LiquidBottomNavigationView v, float x) { v.tailX = x; v.invalidate(); }
-    };
-    private final Paint surface = new Paint(3), edge = new Paint(3), liquid = new Paint(3), idle = new Paint(3);
-    private final Path bridge = new Path();
-    private final SpringAnimation headSpring, tailSpring;
-    private final float[] weights = {1, 0, 0, 0}, start = new float[4];
-    private final Tab[] tabs = new Tab[4];
+    private static final int[] ICONS = {R.drawable.ic_tab_home, R.drawable.ic_tab_browse,
+            R.drawable.ic_tab_saved, R.drawable.ic_tab_profile};
+    private static final int[] LABELS = {R.string.tab_home, R.string.tab_browse,
+            R.string.tab_saved, R.string.tab_profile};
+
+    private final Tab[] tabs = new Tab[IDS.length];
     private final GlassBackdrop backdrop = new GlassBackdrop(this);
-    private final Path glassClip = new Path();
-    private ValueAnimator animator;
+    private final RectF bar = new RectF(), lens = new RectF();
+    private final Paint shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final float density = getResources().getDisplayMetrics().density;
+    private final int slop, maxVelocity;
+    private final SpringAnimation front = spring(465, .77f);
+    private final SpringAnimation rear = spring(255, .81f);
+    private final SpringAnimation swell = spring(510, .73f);
     private OnItemSelectedListener listener;
-    private int selected;
-    private float headX, tailX;
-    public LiquidBottomNavigationView(Context c) { this(c, null); }
-    public LiquidBottomNavigationView(Context c, @Nullable AttributeSet attrs) {
-        super(c, attrs); setWillNotDraw(false); setClipChildren(false); setElevation(dp(9));
+    private int selected, pointer = MotionEvent.INVALID_POINTER_ID;
+    private float head, tail, speed, pressure, downX, downY, contactX, contactY;
+    private boolean dragging, motion;
+    private VelocityTracker tracker;
+
+    public LiquidBottomNavigationView(Context context) { this(context, null); }
+    public LiquidBottomNavigationView(Context context, @Nullable AttributeSet attrs) {
+        super(context, attrs);
+        setWillNotDraw(false);
+        setClipChildren(false);
+        setElevation(dp(8));
         setOutlineProvider(new ViewOutlineProvider() {
-            public void getOutline(View v, Outline o) { o.setRoundRect(0, (int) dp(4), getWidth(), getHeight() - (int) dp(4), dp(44)); o.setAlpha(.2f); }
+            @Override public void getOutline(View v, Outline outline) {
+                outline.setRoundRect(0, Math.round(bar.top), getWidth(), Math.round(bar.bottom), bar.height() / 2);
+                outline.setAlpha(.32f);
+            }
         });
-        edge.setColor(c.getColor(R.color.foody_line)); edge.setStyle(Paint.Style.STROKE); edge.setStrokeWidth(dp(1));
-        liquid.setColor(c.getColor(R.color.foody_tint)); idle.setColor(c.getColor(R.color.foody_background));
-        headSpring = new SpringAnimation(this, HEAD).setSpring(new SpringForce().setStiffness(340).setDampingRatio(.78f));
-        tailSpring = new SpringAnimation(this, TAIL).setSpring(new SpringForce().setStiffness(150).setDampingRatio(.86f));
-        for (int i = 0; i < 4; i++) {
-            final int index = i; tabs[i] = new Tab(c, i); tabs[i].setId(IDS[i]);
-            tabs[i].setContentDescription(c.getString(LABELS[i]));
-            tabs[i].setOnClickListener(v -> { if (listener == null || listener.onItemSelected(IDS[index])) setSelectedItemId(IDS[index], true); });
-            addView(tabs[i]);
+        ViewConfiguration config = ViewConfiguration.get(context);
+        slop = config.getScaledTouchSlop();
+        maxVelocity = config.getScaledMaximumFlingVelocity();
+        shadow.setColor(0x24300c20);
+        front.addUpdateListener((a, x, velocity) -> { head = x; speed = velocity; invalidate(); });
+        rear.addUpdateListener((a, x, velocity) -> { tail = x; invalidate(); });
+        swell.setMinimumVisibleChange(.002f);
+        swell.addUpdateListener((a, value, velocity) -> { pressure = value; invalidate(); });
+        for (int i = 0; i < tabs.length; i++) {
+            final int index = i;
+            Tab tab = new Tab(context, i);
+            tabs[i] = tab;
+            tab.setId(IDS[i]);
+            tab.setOnClickListener(v -> choose(index));
+            addView(tab);
         }
     }
-    public void setOnItemSelectedListener(@Nullable OnItemSelectedListener l) { listener = l; }
+
+    private static SpringAnimation spring(float stiffness, float damping) {
+        return new SpringAnimation(new FloatValueHolder())
+                .setSpring(new SpringForce().setStiffness(stiffness).setDampingRatio(damping))
+                .setMinimumVisibleChange(.4f);
+    }
+
+    public void setOnItemSelectedListener(@Nullable OnItemSelectedListener listener) { this.listener = listener; }
     public int getSelectedItemId() { return IDS[selected]; }
     public void setSelectedItemId(int id) { setSelectedItemId(id, true); }
-    public void setSelectedItemId(int id, boolean animate) {
-        int next = -1; for (int i = 0; i < 4; i++) if (IDS[i] == id) next = i;
-        if (next < 0 || next == selected) return;
-        selected = next; if (animator != null) animator.cancel(); System.arraycopy(weights, 0, start, 0, 4);
-        if (animate && FoodyMotion.enabled(getContext()) && isAttachedToWindow() && getWidth() > 0) {
-            // Retargeting preserves the current position and spring velocity even for rapid taps.
-            headSpring.animateToFinalPosition(center(selected)); tailSpring.animateToFinalPosition(center(selected));
-            animator = ValueAnimator.ofFloat(0, 1); animator.setDuration(230);
-            animator.setInterpolator(new PathInterpolator(.2f, 0, 0, 1));
-            animator.addUpdateListener(a -> {
-                float p = (float) a.getAnimatedValue();
-                for (int i = 0; i < 4; i++) { weights[i] = start[i] + ((i == selected ? 1 : 0) - start[i]) * p; tabs[i].invalidate(); }
-            }); animator.start();
-        } else finishMotion();
-        for (int i = 0; i < 4; i++) tabs[i].setSelected(i == selected);
-        invalidate();
-    }
-    protected void onMeasure(int w, int h) {
-        setMeasuredDimension(resolveSize((int) dp(360), w), resolveSize((int) dp(88), h));
-        for (Tab tab : tabs) tab.measure(MeasureSpec.makeMeasureSpec(Math.max(1, (getMeasuredWidth() - (int) dp(12)) / 4), MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));
-    }
-    protected void onLayout(boolean changed, int l, int t, int r, int b) {
-        float slot = (getWidth() - dp(12)) / 4;
-        for (int i = 0; i < 4; i++) tabs[i].layout(Math.round(dp(6) + slot * i), 0, Math.round(dp(6) + slot * (i + 1)), getHeight());
-        if (changed) finishMotion();
-    }
-    protected void onSizeChanged(int w, int h, int oldW, int oldH) {
-        super.onSizeChanged(w, h, oldW, oldH);
-        surface.setShader(new LinearGradient(0, 0, 0, h, getContext().getColor(R.color.foody_surface), getContext().getColor(R.color.foody_background), Shader.TileMode.CLAMP));
-    }
-    protected void onDraw(Canvas c) {
-        super.onDraw(c);
-        if (GlassBackdrop.capturing) return;
-        buildSurface();
-        c.save();
-        c.clipPath(glassClip); backdrop.draw(c); c.restore();
-        surface.setAlpha(android.os.Build.VERSION.SDK_INT >= 31 ? 88 : 220);
-        c.drawPath(glassClip, surface);
-        edge.setAlpha(160); c.drawPath(glassClip, edge);
 
-        float d = Math.abs(headX - tailX), stretch = Math.min(1, d / Math.max(1, getWidth() / 3f));
-        float remaining = Math.abs(center(selected) - headX), y = dp(33);
-        float rh = dp(22) * (1 - .08f * stretch + .055f * (float) Math.sin(Math.min(1, remaining / dp(45)) * Math.PI));
-        float rt = dp(22) * (1 - .78f * stretch);
-        if (d > dp(.5f)) {
-            float sign = headX >= tailX ? 1 : -1, x1 = tailX + sign * rt * .42f, x2 = headX - sign * rh * .42f;
-            float y1 = rt * .9f, y2 = rh * .9f, handle = d * .42f;
-            float neck = Math.min(y1, y2) * .65f * Math.min(1, d / dp(70));
-            bridge.rewind(); bridge.moveTo(x1, y - y1);
-            bridge.cubicTo(x1 + sign * handle, y - y1 + neck, x2 - sign * handle, y - y2 + neck, x2, y - y2);
-            bridge.lineTo(x2, y + y2);
-            bridge.cubicTo(x2 - sign * handle, y + y2 - neck, x1 + sign * handle, y + y1 - neck, x1, y + y1);
-            bridge.close(); c.drawPath(bridge, liquid);
+    public void setSelectedItemId(int id, boolean animate) {
+        for (int i = 0; i < tabs.length; i++) {
+            if (IDS[i] != id) continue;
+            if (selected == i && animate) return;
+            selected = i;
+            for (int j = 0; j < tabs.length; j++) tabs[j].setSelected(i == j);
+            if (animate && isLaidOut() && isShown() && FoodyMotion.enabled(getContext())) {
+                settle();
+            } else finishMotion();
+            return;
         }
-        c.drawCircle(tailX, y, rt, liquid); c.drawCircle(headX, y, rh, liquid);
-        edge.setColor(getContext().getColor(R.color.foody_ink)); edge.setAlpha(45);
-        c.drawArc(headX - rh + dp(2), y - rh + dp(2), headX + rh - dp(2), y + rh - dp(2), 210, 105, false, edge);
-        edge.setColor(getContext().getColor(R.color.foody_line));
     }
-    // One continuous contour; the same head/tail coordinates drive droplet and Gaussian bulge.
-    private void buildSurface() {
-        float left = dp(1), right = getWidth() - dp(1), top = dp(10), bottom = getHeight() - dp(10);
-        float radius = (bottom - top) / 2;
-        float startX = left + radius, endX = right - radius;
-        glassClip.rewind(); glassClip.moveTo(startX, top - bulge(startX));
-        for (float x = startX + dp(3); x < endX; x += dp(3)) glassClip.lineTo(x, top - bulge(x));
-        glassClip.lineTo(endX, top - bulge(endX));
-        glassClip.cubicTo(right, top, right, bottom, endX, bottom + bulge(endX));
-        for (float x = endX - dp(3); x > startX; x -= dp(3)) glassClip.lineTo(x, bottom + bulge(x));
-        glassClip.lineTo(startX, bottom + bulge(startX));
-        glassClip.cubicTo(left, bottom, left, top, startX, top - bulge(startX)); glassClip.close();
+
+    private void choose(int index) {
+        if (index != selected && (listener == null || listener.onItemSelected(IDS[index]))) {
+            // NavController may have synchronously set the destination during the callback.
+            setSelectedItemId(IDS[index]);
+            performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        } else if (FoodyMotion.enabled(getContext())) settle();
+        else finishMotion();
     }
-    private float bulge(float x) {
-        float distance = (x - headX) / dp(30);
-        float speed = Math.min(1, Math.abs(headX - tailX) / dp(60));
-        return dp(3 + 4 * speed) * (float) Math.exp(-.5f * distance * distance);
+
+    private void settle() {
+        // Retarget running springs in place. A new tap never zeros their velocity.
+        if (!front.isRunning()) front.setStartValue(head).setStartVelocity(speed);
+        if (!rear.isRunning()) rear.setStartValue(tail).setStartVelocity(0);
+        front.animateToFinalPosition(center(selected));
+        rear.animateToFinalPosition(center(selected));
     }
-    @Override public void draw(Canvas c) { if (!GlassBackdrop.capturing) super.draw(c); }
-    private float center(int i) { return dp(6) + (getWidth() - dp(12)) * (i + .5f) / 4; }
-    private float dp(float x) { return x * getResources().getDisplayMetrics().density; }
+
+    @Override protected void onMeasure(int width, int height) {
+        int w = Math.min(Math.round(dp(540)), resolveSize(Math.round(dp(360)), width));
+        int h = resolveSize(Math.round(dp(88)), height);
+        setMeasuredDimension(w, h);
+        for (Tab tab : tabs) tab.measure(MeasureSpec.makeMeasureSpec(Math.max(1,
+                Math.round((w - dp(12)) / tabs.length)), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+    }
+
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        float slot = slot();
+        for (int i = 0; i < tabs.length; i++) {
+            tabs[i].layout(Math.round(dp(6) + slot * i), 0, Math.round(dp(6) + slot * (i + 1)), getHeight());
+        }
+    }
+
+    @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+        super.onSizeChanged(w, h, oldW, oldH);
+        bar.set(dp(1), dp(8), w - dp(1), h - dp(8));
+        invalidateOutline();
+        finishMotion();
+    }
+
+    @Override public void draw(Canvas canvas) {
+        if (!GlassBackdrop.capturing) super.draw(canvas);
+    }
+
+    @Override protected void onDraw(Canvas canvas) {
+        float lead = clamp(head, center(0) - dp(3), center(3) + dp(3));
+        float lag = clamp(tail - lead, -.82f * slot(), .82f * slot());
+        float flight = Math.min(1, Math.abs(lag) / (.44f * slot()) + Math.abs(speed) / (slot() * 24));
+        float energy = Math.min(1, flight + Math.max(0, pressure));
+        float width = slot() * (.495f + .028f * pressure + .027f * flight);
+        float height = bar.height() * (.419f + .035f * pressure + .021f * flight);
+        float cy = bar.centerY();
+        // The leading edge follows the finger. The trailing edge stores stretch independently.
+        lens.set(Math.max(bar.left + dp(2), lead - width + Math.min(0, lag) * .77f),
+                cy - height, Math.min(bar.right - dp(2), lead + width + Math.max(0, lag) * .77f), cy + height);
+        float lightX = pointer == MotionEvent.INVALID_POINTER_ID
+                ? .38f + .25f * clamp(speed / (slot() * 7), -1, 1)
+                : clamp((contactX - lens.left) / lens.width(), 0, 1);
+        float lightY = pointer == MotionEvent.INVALID_POINTER_ID ? .09f : clamp(contactY / getHeight(), 0, 1);
+        backdrop.draw(canvas, bar, bar.height() / 2, GlassBackdrop.Material.BAR,
+                lead / getWidth(), lightY, energy);
+        float trail = clamp(lag / (.65f * slot()), -1, 1);
+        shadow.setAlpha(Math.round(36 * (1 - Math.abs(trail))));
+        canvas.save();
+        canvas.translate(0, dp(1.4f));
+        canvas.drawRoundRect(lens, height, height, shadow);
+        canvas.restore();
+        backdrop.draw(canvas, lens, height, GlassBackdrop.Material.LENS, lightX, lightY, energy, trail);
+        for (Tab tab : tabs) {
+            float distance = Math.abs(center(tab.index) - lens.centerX());
+            float cover = clamp((lens.width() * .5f + slot() * .24f - distance) / (slot() * .55f), 0, 1);
+            tab.setCoverage(cover, energy);
+        }
+    }
+
+    @Override public boolean onInterceptTouchEvent(MotionEvent event) { return isEnabled(); }
+
+    @Override public boolean onTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            if (!isEnabled() || !bar.contains(event.getX(), event.getY())) return false;
+            releaseTracker();
+            motion = FoodyMotion.enabled(getContext());
+            pointer = event.getPointerId(0);
+            downX = contactX = event.getX();
+            downY = contactY = event.getY();
+            tracker = VelocityTracker.obtain();
+            tracker.addMovement(event);
+            if (motion) swell.animateToFinalPosition(1);
+            invalidate();
+            return true;
+        }
+        if (pointer == MotionEvent.INVALID_POINTER_ID) return false;
+        int i = event.findPointerIndex(pointer);
+        if (action == MotionEvent.ACTION_CANCEL || i < 0 || action == MotionEvent.ACTION_POINTER_DOWN) {
+            cancelGesture();
+            return true;
+        }
+        tracker.addMovement(event);
+        contactX = event.getX(i);
+        contactY = event.getY(i);
+        if (action == MotionEvent.ACTION_MOVE) {
+            float dx = Math.abs(contactX - downX), dy = Math.abs(contactY - downY);
+            if (!dragging && dy > slop && dy > dx) { cancelGesture(); return true; }
+            if (!dragging && dx > slop) {
+                dragging = true;
+                getParent().requestDisallowInterceptTouchEvent(true);
+                front.cancel();
+            }
+            if (dragging) {
+                head = clamp(contactX, center(0), center(3));
+                tracker.computeCurrentVelocity(1000, maxVelocity);
+                speed = tracker.getXVelocity(pointer);
+                if (motion) {
+                    if (!rear.isRunning()) rear.setStartValue(tail);
+                    rear.animateToFinalPosition(head);
+                } else { tail = head; speed = 0; }
+            }
+            invalidate();
+        } else if (action == MotionEvent.ACTION_UP) {
+            if (contactY < -slop || contactY > getHeight() + slop
+                    || contactX < -slop || contactX > getWidth() + slop) {
+                cancelGesture();
+                return true;
+            }
+            float projected = contactX;
+            if (dragging) {
+                tracker.computeCurrentVelocity(1000, maxVelocity);
+                speed = clamp(tracker.getXVelocity(pointer), -slot() * 8, slot() * 8);
+                projected += clamp(speed * .055f, -slot() * .39f, slot() * .39f);
+            }
+            int target = Math.round(clamp((projected - center(0)) / slot(), 0, tabs.length - 1));
+            releaseTracker();
+            if (motion) swell.animateToFinalPosition(0);
+            tabs[target].performClick();
+        }
+        return true;
+    }
+
+    @Override public boolean performClick() { return super.performClick(); }
+
+    private void cancelGesture() {
+        releaseTracker();
+        if (motion) {
+            speed = 0;
+            swell.animateToFinalPosition(0);
+            settle();
+        } else finishMotion();
+    }
+
+    private void releaseTracker() {
+        if (tracker != null) tracker.recycle();
+        tracker = null;
+        if (dragging && getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+        pointer = MotionEvent.INVALID_POINTER_ID;
+        dragging = false;
+    }
+
     private void finishMotion() {
-        headSpring.cancel(); tailSpring.cancel(); if (animator != null) animator.cancel();
-        headX = tailX = center(selected);
-        for (int i = 0; i < 4; i++) { weights[i] = i == selected ? 1 : 0; if (tabs[i] != null) tabs[i].invalidate(); }
+        releaseTracker();
+        front.cancel();
+        rear.cancel();
+        swell.cancel();
+        head = tail = center(selected);
+        speed = pressure = 0;
+        swell.setStartValue(0);
         invalidate();
     }
-    protected void onVisibilityChanged(View changed, int visibility) {
-        super.onVisibilityChanged(changed, visibility); if (headSpring != null && visibility != VISIBLE) finishMotion();
+
+    @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); backdrop.attach(); }
+    @Override protected void onDetachedFromWindow() { backdrop.detach(); finishMotion(); super.onDetachedFromWindow(); }
+    @Override protected void onVisibilityChanged(View changed, int visibility) {
+        super.onVisibilityChanged(changed, visibility);
+        if (front != null && visibility != VISIBLE) finishMotion();
     }
-    protected void onAttachedToWindow() { super.onAttachedToWindow(); backdrop.attach(); }
-    protected void onDetachedFromWindow() { backdrop.detach(); finishMotion(); super.onDetachedFromWindow(); }
     @Override protected void onWindowVisibilityChanged(int visibility) {
         super.onWindowVisibilityChanged(visibility);
-        if (headSpring != null && visibility != VISIBLE) finishMotion();
+        if (front != null && visibility != VISIBLE) finishMotion();
     }
+
+    private float center(int index) { return dp(6) + slot() * (index + .5f); }
+    private float slot() { return Math.max(1, (getWidth() - dp(12)) / tabs.length); }
+    private float dp(float value) { return value * density; }
+    private static float clamp(float value, float min, float max) { return Math.max(min, Math.min(value, max)); }
+
     private final class Tab extends View {
-        final int index; final Drawable mutedIcon, activeIcon; final Paint text = new Paint(3); final String label;
-        final SpringAnimation pressX, pressY;
-        Tab(Context c, int index) {
-            super(c); this.index = index; label = c.getString(LABELS[index]);
-            mutedIcon = ContextCompat.getDrawable(c, ICONS[index]).mutate(); activeIcon = ContextCompat.getDrawable(c, ICONS[index]).mutate();
-            mutedIcon.setTint(c.getColor(R.color.foody_muted)); activeIcon.setTint(c.getColor(R.color.foody_primary));
-            text.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(getContext(), R.font.lora_bold)); text.setTextAlign(Paint.Align.CENTER); text.setColor(c.getColor(R.color.foody_ink));
-            setClickable(true); setFocusable(true); setSelected(index == selected);
-            pressX = new SpringAnimation(this, SpringAnimation.SCALE_X).setSpring(new SpringForce(1).setStiffness(500).setDampingRatio(.65f));
-            pressY = new SpringAnimation(this, SpringAnimation.SCALE_Y).setSpring(new SpringForce(1).setStiffness(500).setDampingRatio(.65f));
+        final int index;
+        final Drawable icon;
+        final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        final String label;
+        final int ink, active;
+        float coverage = -1;
+
+        Tab(Context context, int index) {
+            super(context);
+            this.index = index;
+            label = context.getString(LABELS[index]);
+            icon = ContextCompat.getDrawable(context, ICONS[index]).mutate();
+            ink = context.getColor(R.color.foody_ink);
+            active = context.getColor(R.color.glass_selected_ink);
+            text.setTypeface(ResourcesCompat.getFont(context, R.font.be_vietnam_pro_semibold));
+            text.setTextAlign(Paint.Align.CENTER);
+            setContentDescription(label);
+            setFocusable(true);
+            setClickable(true);
+            setSelected(index == selected);
         }
-        protected void onDraw(Canvas c) {
-            float a = weights[index], size = dp(24), cx = getWidth() / 2f, cy = dp(39) - dp(7) * a;
-            c.save(); c.translate(cx, cy); c.scale(1 + a * .08f, 1 + a * .08f);
-            mutedIcon.setBounds((int) (-size / 2), (int) (-size / 2), (int) (size / 2), (int) (size / 2)); activeIcon.setBounds(mutedIcon.getBounds());
-            mutedIcon.setAlpha(Math.round(255 * (1 - a))); activeIcon.setAlpha(Math.round(255 * a)); mutedIcon.draw(c); activeIcon.draw(c); c.restore();
-            if (a > .001f) {
-                text.setTextSize(11 * getResources().getDisplayMetrics().scaledDensity); text.setAlpha(Math.round(255 * a));
-                c.save(); c.translate(cx, getHeight() - dp(18)); c.scale(.65f + .35f * a, 1); c.drawText(label, 0, 0, text); c.restore();
+
+        void setCoverage(float value, float energy) {
+            float zoom = 1 + value * (.05f + .05f * energy);
+            setScaleX(zoom);
+            setScaleY(zoom);
+            if (Math.abs(coverage - value) < .003f) return;
+            coverage = value;
+            int color = androidx.core.graphics.ColorUtils.blendARGB(ink, active, value);
+            text.setColor(color);
+            icon.setTint(color);
+            invalidate();
+        }
+
+        @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+            float size = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
+                    11.5f, getResources().getDisplayMetrics());
+            text.setTextSize(Math.min(dp(14), size));
+            text.setTextSize(text.getTextSize() * Math.min(1, (w - dp(5)) / Math.max(1, text.measureText(label))));
+            int x = w / 2, y = Math.round(h / 2f - dp(8.5f)), radius = Math.round(dp(11.5f));
+            icon.setBounds(x - radius, y - radius, x + radius, y + radius);
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            icon.draw(canvas);
+            canvas.drawText(label, getWidth() * .5f, getHeight() * .5f + dp(17.5f), text);
+            if (isFocused()) {
+                text.setStyle(Paint.Style.STROKE);
+                text.setStrokeWidth(dp(1.5f));
+                canvas.drawRoundRect(dp(3), dp(16), getWidth() - dp(3), getHeight() - dp(16), dp(28), dp(28), text);
+                text.setStyle(Paint.Style.FILL);
             }
         }
-        public boolean onTouchEvent(MotionEvent e) {
-            if (e.getActionMasked() == MotionEvent.ACTION_DOWN && FoodyMotion.enabled(getContext())) { pressX.cancel(); pressY.cancel(); animate().scaleX(.92f).scaleY(.92f).setDuration(110).start(); }
-            if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-                animate().cancel(); if (FoodyMotion.enabled(getContext())) { pressX.animateToFinalPosition(1); pressY.animateToFinalPosition(1); }
-                else { setScaleX(1); setScaleY(1); }
-            }
-            return super.onTouchEvent(e);
-        }
-        public boolean performClick() { return super.performClick(); }
-        protected void onDetachedFromWindow() { pressX.cancel(); pressY.cancel(); animate().cancel(); super.onDetachedFromWindow(); }
-        public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo i) {
-            super.onInitializeAccessibilityNodeInfo(i); i.setClassName(Button.class.getName()); i.setSelected(index == selected);
-            i.setCollectionItemInfo(AccessibilityNodeInfo.CollectionItemInfo.obtain(0, 1, index, 1, false, index == selected));
+
+        @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(info);
+            info.setClassName(Button.class.getName());
+            info.setSelected(index == selected);
+            info.setCollectionItemInfo(AccessibilityNodeInfo.CollectionItemInfo.obtain(0, 1, index, 1, false, index == selected));
         }
     }
 }

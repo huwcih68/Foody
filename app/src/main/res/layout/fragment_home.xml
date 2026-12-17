@@ -3,9 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/figma_peach">
-    <vn.edu.course.foody.ui.FoodySkeletonView android:id="@+id/homeLoading" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginHorizontal="20dp" />
+    android:orientation="vertical">
+    <vn.edu.course.foody.ui.FoodySkeletonView android:id="@+id/homeLoading" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" />
     <ScrollView
         android:id="@+id/homeScroll"
         android:layout_width="match_parent"
@@ -26,7 +25,7 @@
                 android:minHeight="56dp"
                 android:paddingBottom="8dp"
                 android:gravity="center_vertical"
-                android:paddingHorizontal="20dp">
+                android:paddingStart="20dp" android:paddingEnd="20dp">
                 <TextView
                     android:id="@+id/homeBrand"
                     android:layout_width="0dp"
@@ -34,13 +33,13 @@
                     android:layout_weight="1"
                     android:text="@string/app_name"
                     android:textColor="@color/foody_ink"
-                    android:fontFamily="@font/lora"
-                    app:fontFamily="@font/lora"
+                    android:fontFamily="@font/be_vietnam_pro_bold"
+                    app:fontFamily="@font/be_vietnam_pro_bold"
                     android:textStyle="bold"
                     android:textSize="@dimen/foody_brand_size"
                     android:includeFontPadding="true"
                     android:letterSpacing="0" />
-                <ImageButton
+                <vn.edu.course.foody.ui.GlassImageButton
                     android:id="@+id/homeSettings"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
@@ -49,47 +48,110 @@
                     android:src="@drawable/ic_tab_profile" />
             </LinearLayout>
 
-            <TextView style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="20dp" android:text="@string/home_greeting" />
-            <TextView style="@style/FoodyHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="20dp" android:layout_marginTop="8dp" android:text="@string/home_headline" android:accessibilityHeading="true" />
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/homeSearch"
-                android:layout_width="match_parent" android:layout_height="52dp"
-                android:layout_marginHorizontal="20dp" android:layout_marginTop="12dp"
-                android:clickable="true" android:focusable="true"
-                android:contentDescription="@string/search"
-                app:cardBackgroundColor="@color/foody_surface"
-                app:cardCornerRadius="24dp" app:strokeColor="@color/foody_line"
-                app:strokeWidth="1dp" app:cardElevation="0dp">
-                <LinearLayout android:layout_width="match_parent"
-                    android:layout_height="match_parent" android:gravity="center_vertical"
-                    android:paddingHorizontal="20dp">
-                    <ImageView android:layout_width="22dp" android:layout_height="22dp"
-                        android:src="@drawable/ic_tab_browse"
-                        app:tint="@color/foody_accent" android:importantForAccessibility="no" />
-                    <TextView android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" android:layout_marginStart="12dp"
-                        android:text="@string/search" android:textColor="@color/foody_muted"
-                        android:textSize="16sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            <TextView
+                style="@style/FoodyHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="20dp" android:paddingEnd="20dp"
+                android:layout_marginBottom="16dp"
+                android:text="@string/home_headline"
+                android:textSize="25sp"
+                android:id="@+id/homeHeadline" />
 
-            <com.google.android.material.card.MaterialCardView android:id="@+id/homeFeature" android:layout_width="match_parent" android:layout_height="236dp" android:layout_marginHorizontal="20dp" android:layout_marginTop="24dp" android:clickable="true" android:focusable="true" app:cardCornerRadius="24dp" app:strokeWidth="0dp" app:cardElevation="0dp">
-                <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
-                    <ImageView android:id="@+id/homeFeaturePhoto" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
-                    <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/foody_hero_scrim" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:orientation="vertical" android:padding="20dp">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_featured" android:textColor="@color/white" android:textSize="13sp" android:fontFamily="@font/lora" />
-                        <TextView android:id="@+id/homeFeatureName" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/white" android:textSize="24sp" android:fontFamily="@font/lora" android:layout_marginTop="8dp" android:maxLines="2" android:ellipsize="end" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_featured_hint" android:textColor="@color/white" android:textSize="13sp" android:layout_marginTop="8dp" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:clipChildren="false">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/homeFeature"
+                    android:layout_width="match_parent"
+                    android:layout_height="268dp"
+                    android:layout_marginTop="28dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="28dp"
+                    app:strokeWidth="0dp"
+                    app:cardElevation="0dp">
+                    <ImageView
+                        android:id="@+id/homeFeaturePhoto"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:importantForAccessibility="no" />
+                    <View android:layout_width="match_parent" android:layout_height="match_parent"
+                        android:background="@drawable/foody_hero_scrim" />
+                    <LinearLayout android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+                        <TextView android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_featured"
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
+                            android:fontFamily="@font/be_vietnam_pro_medium" />
+                        <TextView
+                            android:id="@+id/homeFeatureName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/white"
+                            android:textSize="24sp"
+                            android:fontFamily="@font/be_vietnam_pro_bold"
+                            app:fontFamily="@font/be_vietnam_pro_bold"
+                            android:layout_marginTop="4dp"
+                            android:maxLines="2"
+                            android:ellipsize="end" />
+                        <TextView
+                            android:id="@+id/homeFeatureAddress"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
+                            android:layout_marginTop="6dp"
+                            android:maxLines="2"
+                            android:ellipsize="end" />
                     </LinearLayout>
-                </FrameLayout>
-            </com.google.android.material.card.MaterialCardView>
+                    <vn.edu.course.foody.ui.FavoriteGlassButton
+                        android:id="@+id/homeFeatureFavorite"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="40dp"
+                        android:layout_marginEnd="12dp"
+                        android:saveEnabled="false"
+                        android:contentDescription="@string/save_favorite" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <vn.edu.course.foody.ui.LiquidGlassLayout
+                    android:id="@+id/homeSearch"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="12dp" android:layout_marginEnd="12dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="@string/search">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center_vertical"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:drawableStart="@drawable/ic_tab_browse"
+                        android:drawablePadding="12dp"
+                        android:drawableTint="@color/foody_primary"
+                        android:text="@string/search"
+                        android:textColor="@color/foody_ink"
+                        android:textSize="16sp"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
+                </vn.edu.course.foody.ui.LiquidGlassLayout>
+            </FrameLayout>
+
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:paddingHorizontal="20dp"
+                android:layout_marginTop="8dp" android:paddingStart="20dp" android:paddingEnd="20dp"
                 android:gravity="center_vertical">
-                <TextView style="@style/FigmaSection" android:layout_width="0dp"
+                <TextView style="@style/FigmaSection" app:fontFamily="@font/be_vietnam_pro_bold" android:layout_width="0dp"
                     android:layout_height="wrap_content" android:layout_weight="1"
-                    android:accessibilityHeading="true" android:text="@string/figma_categories" />
+                    android:id="@+id/homeCategoryTitle" android:text="@string/figma_categories" />
                 <TextView android:id="@+id/homeCategoryAll" style="@style/FigmaSeeAll"
                     android:layout_width="wrap_content" android:layout_height="48dp"
                     android:minWidth="48dp" android:gravity="center"
@@ -100,7 +162,7 @@
             </LinearLayout>
             <vn.edu.course.foody.ui.CircularCarouselView
                 android:id="@+id/homeCategories"
-                android:layout_width="match_parent" android:layout_height="238dp"
+                android:layout_width="match_parent" android:layout_height="218dp"
                 android:contentDescription="@string/home_category_carousel"
                 app:carouselCardWidth="176dp" app:carouselCardHeight="194dp"
                 app:carouselCornerRadius="78dp" app:carouselGap="12dp"
@@ -109,15 +171,15 @@
                 app:carouselCurvature="0" app:carouselCutoutItems="true"
                 app:carouselAutoRotate="false"
                 app:carouselAutoSpeed="5" app:carouselResumeDelay="4500"
-                app:carouselInertia="0.8" app:carouselSpringDamping="0.85"
-                app:carouselSpringStiffness="160" />
+                app:carouselInertia="0.8" app:carouselSpringDamping="0.78"
+                app:carouselSpringStiffness="300" />
             <LinearLayout android:id="@+id/homeDishesSection"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="24dp" android:gravity="center_vertical"
-                android:paddingHorizontal="20dp">
-                <TextView style="@style/FigmaSection" android:layout_width="0dp"
+                android:layout_marginTop="16dp" android:gravity="center_vertical"
+                android:paddingStart="20dp" android:paddingEnd="20dp">
+                <TextView style="@style/FigmaSection" app:fontFamily="@font/be_vietnam_pro_bold" android:layout_width="0dp"
                     android:layout_height="wrap_content" android:layout_weight="1"
-                    android:text="@string/home_top" />
+                    android:text="@string/home_top" android:id="@+id/homeTopTitle" />
                 <TextView android:id="@+id/allDishes" style="@style/FigmaSeeAll"
                     android:layout_width="wrap_content" android:layout_height="48dp"
                     android:gravity="center" android:text="@string/figma_see_all" />
@@ -127,15 +189,15 @@
                 android:scrollbars="none">
                 <LinearLayout android:id="@+id/homeDishes"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:paddingHorizontal="20dp" />
+                    android:orientation="horizontal" android:paddingStart="20dp" android:paddingEnd="20dp" />
             </HorizontalScrollView>
             <LinearLayout android:id="@+id/homeDrinksSection"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="24dp" android:gravity="center_vertical"
-                android:paddingHorizontal="20dp">
-                <TextView style="@style/FigmaSection" android:layout_width="0dp"
+                android:layout_marginTop="16dp" android:gravity="center_vertical"
+                android:paddingStart="20dp" android:paddingEnd="20dp">
+                <TextView style="@style/FigmaSection" app:fontFamily="@font/be_vietnam_pro_bold" android:layout_width="0dp"
                     android:layout_height="wrap_content" android:layout_weight="1"
-                    android:text="@string/home_new" />
+                    android:text="@string/home_new" android:id="@+id/homeNewTitle" />
                 <TextView android:id="@+id/allDrinks" style="@style/FigmaSeeAll"
                     android:layout_width="wrap_content" android:layout_height="48dp"
                     android:gravity="center" android:text="@string/figma_see_all" />
@@ -145,12 +207,12 @@
                 android:scrollbars="none">
                 <LinearLayout android:id="@+id/homeDrinks"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:paddingHorizontal="20dp" />
+                    android:orientation="horizontal" android:paddingStart="20dp" android:paddingEnd="20dp" />
             </HorizontalScrollView>
             <LinearLayout android:id="@+id/homeSavedSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="24dp">
-                <TextView style="@style/FigmaSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="20dp" android:text="@string/home_saved" android:accessibilityHeading="true" />
+                <TextView style="@style/FigmaSection" app:fontFamily="@font/be_vietnam_pro_bold" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="20dp" android:paddingEnd="20dp" android:text="@string/home_saved" android:id="@+id/homeSavedTitle" />
                 <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:scrollbars="none">
-                    <LinearLayout android:id="@+id/homeSaved" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="20dp" />
+                    <LinearLayout android:id="@+id/homeSaved" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingStart="20dp" android:paddingEnd="20dp" />
                 </HorizontalScrollView>
             </LinearLayout>
             <TextView style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="24dp" android:gravity="center" android:text="@string/home_offline" />
