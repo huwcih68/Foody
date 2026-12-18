@@ -4,10 +4,6 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.os.Build;
 import android.provider.Settings;
-import android.transition.ChangeBounds;
-import android.transition.ChangeImageTransform;
-import android.transition.ChangeTransform;
-import android.transition.TransitionSet;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.HapticFeedbackConstants;
@@ -16,10 +12,14 @@ import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
 
 final class FoodyMotion {
-    static final long MICRO = 140L;
+    static final long PRESS = 100L;
+    static final long MICRO = 180L;
+    static final long PHOTO_OPEN = 475L;
+    static final long PHOTO_RETURN = 410L;
+    static final float STIFFNESS = 550f;
+    static final float DAMPING = .78f;
     static final long COMPONENT = 260L;
     static final long SCREEN = 340L;
-    static final long HERO = 340L;
     private FoodyMotion() {}
 
     static boolean enabled(Context context) {
@@ -44,7 +44,7 @@ final class FoodyMotion {
 
         PressMotion(View view) {
             horizontal = new SpringAnimation(view, SpringAnimation.SCALE_X)
-                    .setSpring(new SpringForce(1).setStiffness(550f).setDampingRatio(.74f));
+                    .setSpring(new SpringForce(1).setStiffness(STIFFNESS).setDampingRatio(DAMPING));
             vertical = new SpringAnimation(view, SpringAnimation.SCALE_Y)
                     .setSpring(new SpringForce(1).setStiffness(490f).setDampingRatio(.7f));
         }
@@ -105,21 +105,6 @@ final class FoodyMotion {
         view.setScaleY(.95f);
         view.animate().scaleX(1f).scaleY(1f).setStartDelay(0).setDuration(COMPONENT)
                 .setInterpolator(new PathInterpolator(.2f, 0f, 0f, 1f)).start();
-    }
-
-    static TransitionSet photoTransition() {
-        ChangeTransform transform = new ChangeTransform();
-        transform.setReparent(true);
-        transform.setReparentWithOverlay(true);
-        return new TransitionSet()
-                .addTransition(new ChangeBounds())
-                // The image changes parents: preserve its window position in an overlay.
-                .addTransition(transform)
-                .addTransition(new ChangeImageTransform())
-                // Bounds and crop move together; press-scale must not become a second zoom.
-                .setOrdering(TransitionSet.ORDERING_TOGETHER)
-                .setInterpolator(new PathInterpolator(.4f, 0f, .2f, 1f))
-                .setDuration(300L);
     }
 
     static void settlePhotoPress(View photo) {

@@ -61,6 +61,7 @@ public class MainActivity extends AppCompatActivity {
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
                 .setAppearanceLightStatusBars(!dark);
         setContentView(R.layout.activity_main);
+        if (savedInstanceState == null) vn.edu.course.foody.ui.FoodySplash.install(this);
         NavHostFragment rootHost = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.main);
         navigation = rootHost.getNavController();
         bottom = findViewById(R.id.bottomNav);

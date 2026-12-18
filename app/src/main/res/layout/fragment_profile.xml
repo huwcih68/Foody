@@ -10,6 +10,7 @@
         android:paddingTop="20dp" android:paddingBottom="124dp">
         <TextView android:id="@+id/profileTitle" style="@style/FoodyHeading"
             android:layout_width="match_parent" android:layout_height="wrap_content"
+            app:drawableEndCompat="@drawable/ic_foody_mark" android:gravity="center_vertical"
             android:text="@string/tab_profile" />
         <TextView style="@style/FoodySection" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="20dp"

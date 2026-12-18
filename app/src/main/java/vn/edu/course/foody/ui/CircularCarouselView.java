@@ -95,6 +95,8 @@ public final class CircularCarouselView extends ViewGroup {
     private final float gap;
     private final float cornerRadius;
     private final boolean cutoutItems;
+    private final GlassCategoryChip labels;
+    private float categoryStep, sideSlots;
     private final float perspective;
     private final float curvature;
     private final float tilt;
@@ -150,7 +152,7 @@ public final class CircularCarouselView extends ViewGroup {
             framePosted = false;
             if (!shouldAnimate()) { lastFrame = 0; return; }
             long now = SystemClock.uptimeMillis();
-            float dt = lastFrame == 0 ? 0 : Math.min(.032f, (now - lastFrame) / 1000f);
+            float dt = lastFrame == 0 ? 0 : Math.min(.064f, (now - lastFrame) / 1000f);
             lastFrame = now;
             if (!scroller.isFinished()) {
                 scroller.computeScrollOffset();
@@ -167,7 +169,12 @@ public final class CircularCarouselView extends ViewGroup {
                 moveTo(position + autoVelocity * dt);
                 // Bound coordinates to preserve float precision indefinitely.
                 if (Math.abs(position) > items.size() * 2f) moveTo(wrapPosition(position));
-                postFrame();
+                // Slow idle drift moves less than a pixel per refresh. Leave a vsync free for
+                // input and glass capture. Drag, fling and spring still use every display frame.
+                if (!framePosted) {
+                    framePosted = true;
+                    postOnAnimationDelayed(frame, 32L);
+                }
             } else {
                 lastFrame = 0;
             }
@@ -185,6 +192,7 @@ public final class CircularCarouselView extends ViewGroup {
         gap = Math.max(0, a.getDimension(R.styleable.CircularCarouselView_carouselGap, dp(12)));
         cornerRadius = Math.max(0, a.getDimension(R.styleable.CircularCarouselView_carouselCornerRadius, dp(18)));
         cutoutItems = a.getBoolean(R.styleable.CircularCarouselView_carouselCutoutItems, false);
+        labels = cutoutItems ? new GlassCategoryChip(this) : null;
         perspective = Math.max(dp(200), a.getDimension(R.styleable.CircularCarouselView_carouselPerspective, dp(850)));
         curvature = clamp(a.getFloat(R.styleable.CircularCarouselView_carouselCurvature, 1), 0, 1);
         tilt = (float) Math.toRadians(clamp(a.getFloat(R.styleable.CircularCarouselView_carouselTilt, -8), -25, 25));
@@ -217,13 +225,8 @@ public final class CircularCarouselView extends ViewGroup {
             @Override public boolean onDown(@NonNull MotionEvent e) { return true; }
             @Override public boolean onSingleTapUp(@NonNull MotionEvent e) {
                 if (horizontalDrag || verticalDrag) return false;
-                for (int order = drawOrder.length - 1; order >= 0; order--) {
-                    CardView card = (CardView) getChildAt(drawOrder[order]);
-                    if (card.hitTest(e.getX(), e.getY())) {
-                        card.performClick();
-                        return true;
-                    }
-                }
+                CardView card = cardAt(e.getX(), e.getY());
+                if (card != null) return card.performClick();
                 return performClick();
             }
         });
@@ -251,6 +254,7 @@ public final class CircularCarouselView extends ViewGroup {
             drawOrder[i] = i;
         }
         selectedIndex = selectedIndex < items.size() ? selectedIndex : -1;
+        if (labels != null) labels.reset(selectedIndex);
         position = items.isEmpty() ? 0 : wrapPosition(position);
         requestLayout();
         pauseAuto();
@@ -274,6 +278,7 @@ public final class CircularCarouselView extends ViewGroup {
         if (index < -1 || index >= items.size()) return;
         stopMotion();
         selectedIndex = index;
+        if (labels != null) labels.reset(index);
         if (index >= 0) moveTo(index);
         refreshSelectionTextures();
         pauseAuto();
@@ -298,6 +303,7 @@ public final class CircularCarouselView extends ViewGroup {
     private void settle(float target, boolean commit, float velocity, boolean animate) {
         scroller.forceFinished(true);
         pendingIndex = commit ? indexOf(Math.round(target)) : -1;
+        if (labels != null && commit) labels.select(pendingIndex, animate && motionEnabled() && isAttachedToWindow());
         if (!animate || !motionEnabled() || !isAttachedToWindow()) {
             spring.cancel();
             moveTo(target);
@@ -311,6 +317,7 @@ public final class CircularCarouselView extends ViewGroup {
     }
 
     private void commitSelection(int index) {
+        if (labels != null) labels.select(index, false);
         if (selectedIndex == index) return;
         selectedIndex = index;
         refreshSelectionTextures();
@@ -345,16 +352,22 @@ public final class CircularCarouselView extends ViewGroup {
         // larger cards really grow while still fitting the complete 3D ring.
         float boundRadius = radius + (1 - curvature) * cardWidth * .5f;
         float projectedWidth = 2 * boundRadius / (float) Math.sqrt(1 + 2 * boundRadius / perspective);
+        float projectedHeight = cutoutItems ? cardHeight - dp(6)
+                : cardHeight + 2 * radius * Math.abs((float) Math.sin(tilt));
         fit = Math.min(1, Math.min((getWidth() - dp(16)) / projectedWidth,
-                (getHeight() - dp(18)) / (cardHeight + 2 * radius * Math.abs((float) Math.sin(tilt)))));
+                (getHeight() - dp(18)) / projectedHeight));
         fit = Math.max(.1f, fit);
         dragDistance = Math.max(1, (cardWidth + gap) * fit);
+        categoryStep = cardWidth * fit * .79f;
         for (int i = 0; i < getChildCount(); i++) {
             CardView card = (CardView) getChildAt(i);
             card.layout(0, 0, getWidth(), getHeight());
             if (!cutoutItems && Math.abs(previousFit - fit) > .01f) card.releaseTexture();
             card.prepareTexture();
+            if (cutoutItems) categoryStep = Math.max(categoryStep, card.titleWidth + dp(30));
         }
+        // Only show complete side slots at rest. More fit on tablets or in landscape.
+        sideSlots = Math.max(1, (float) Math.floor(getWidth() * .5f / categoryStep - .4f));
         project();
         updateViewport();
     }
@@ -378,7 +391,58 @@ public final class CircularCarouselView extends ViewGroup {
             }
             drawOrder[j + 1] = key;
         }
+        if (labels != null) labels.contentChanged();
         invalidate();
+    }
+
+    private CardView cardAt(float x, float y) {
+        // Captions are painted in front of every photo, including the nearest neighbour.
+        if (labels != null) {
+            for (int index : drawOrder) {
+                CardView card = (CardView) getChildAt(index);
+                if (card.captionAlpha > 0 && card.captionBounds.contains(x, y)) return card;
+            }
+        }
+        for (int order = drawOrder.length - 1; order >= 0; order--) {
+            CardView card = (CardView) getChildAt(drawOrder[order]);
+            if (card.hitTest(x, y)) return card;
+        }
+        return null;
+    }
+
+    private void touchLabel(float x, float y) {
+        CardView card = cardAt(x, y);
+        if (card == null) return;
+        labels.touch(card.index, clamp(.5f + (x - card.titleX) / Math.max(1, card.captionBounds.width()), 0, 1),
+                clamp((y - card.bounds.top) / Math.max(1, card.bounds.height()), 0, 1));
+    }
+
+    @Override protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
+        CardView card = (CardView) child;
+        float contact = labels == null ? 0 : labels.contact(card.index);
+        if (contact == 0) return super.drawChild(canvas, child, drawingTime);
+        float scale = 1 - contact * .06f;
+        canvas.save();
+        canvas.scale(scale, scale, card.titleX, card.imageCenterY);
+        boolean more = super.drawChild(canvas, child, drawingTime);
+        canvas.restore();
+        return more;
+    }
+
+    @Override protected void dispatchDraw(Canvas canvas) {
+        super.dispatchDraw(canvas);
+        // During scene capture only the projected dishes are visible. Paint sharp glyphs last.
+        if (labels == null || GlassBackdrop.capturing) return;
+        for (int index : drawOrder) {
+            CardView card = (CardView) getChildAt(index);
+            card.positionCaption();
+            labels.drawBase(canvas, card.captionBounds, index, card.captionAlpha);
+        }
+        if (labels.selected() >= 0) {
+            CardView active = (CardView) getChildAt(labels.selected());
+            labels.drawSelection(canvas, active.captionBounds, active.captionAlpha);
+        }
+        for (int index : drawOrder) ((CardView) getChildAt(index)).drawCaption(canvas);
     }
 
     @Override protected int getChildDrawingOrder(int childCount, int drawingPosition) { return drawOrder[drawingPosition]; }
@@ -397,6 +461,7 @@ public final class CircularCarouselView extends ViewGroup {
             pointerId = event.getPointerId(0);
             downX = lastX = event.getX();
             downY = event.getY();
+            if (labels != null) touchLabel(downX, downY);
             velocityTracker = VelocityTracker.obtain();
             // Hold only until the gesture's direction is known, then yield vertical scrolling.
             disallowParent(true);
@@ -411,8 +476,10 @@ public final class CircularCarouselView extends ViewGroup {
             if (!horizontalDrag && !verticalDrag && Math.max(Math.abs(dx), Math.abs(dy)) > touchSlop) {
                 horizontalDrag = Math.abs(dx) > Math.abs(dy) * 1.15f;
                 verticalDrag = !horizontalDrag;
+                if (labels != null) labels.release();
                 disallowParent(horizontalDrag);
             }
+            if (labels != null && !horizontalDrag && !verticalDrag) touchLabel(x, y);
             if (horizontalDrag) moveTo(position - (x - lastX) / dragDistance);
             lastX = x;
         } else if (action == MotionEvent.ACTION_POINTER_UP) {
@@ -425,6 +492,7 @@ public final class CircularCarouselView extends ViewGroup {
                 if (velocityTracker != null) velocityTracker.clear();
             }
         } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            if (labels != null) labels.release();
             if (action == MotionEvent.ACTION_UP && horizontalDrag && velocityTracker != null) {
                 velocityTracker.computeCurrentVelocity(1000, maxVelocity);
                 float velocity = -velocityTracker.getXVelocity(pointerId) * inertia;
@@ -497,6 +565,10 @@ public final class CircularCarouselView extends ViewGroup {
 
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        if (labels != null) {
+            labels.attach();
+            labels.reset(selectedIndex);
+        }
         if (!observersRegistered) {
             getViewTreeObserver().addOnScrollChangedListener(scrollListener);
             accessibility.addTouchExplorationStateChangeListener(explorationListener);
@@ -512,6 +584,7 @@ public final class CircularCarouselView extends ViewGroup {
 
     @Override protected void onDetachedFromWindow() {
         stopMotion();
+        if (labels != null) labels.detach();
         if (observersRegistered) {
             if (getViewTreeObserver().isAlive()) getViewTreeObserver().removeOnScrollChangedListener(scrollListener);
             accessibility.removeTouchExplorationStateChangeListener(explorationListener);
@@ -572,6 +645,7 @@ public final class CircularCarouselView extends ViewGroup {
     }
     private void removeFrame() { removeCallbacks(frame); framePosted = false; lastFrame = 0; }
     private void stopMotion() {
+        if (labels != null) labels.reset(selectedIndex);
         pendingIndex = -1;
         spring.cancel();
         scroller.forceFinished(true);
@@ -607,6 +681,7 @@ public final class CircularCarouselView extends ViewGroup {
         super.onRestoreInstanceState(state.getSuperState());
         position = state.position;
         selectedIndex = state.selection >= -1 && state.selection < items.size() ? state.selection : -1;
+        if (labels != null) labels.reset(selectedIndex);
         autoRotate = state.auto;
         refreshSelectionTextures();
         project();
@@ -672,12 +747,11 @@ public final class CircularCarouselView extends ViewGroup {
         private Bitmap selectedTexture;
         private Bitmap depthTexture;
         private final android.text.TextPaint caption = new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint capsule = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF captionBounds = new RectF();
         private String title;
-        private float titleWidth, titleX, titleY, titleScale, baseline;
+        private float titleWidth, titleX, titleY, titleScale, baseline, imageCenterY, captionAlpha, slotAlpha;
         private final int ink = getContext().getColor(R.color.foody_ink);
-        private final int tint = getContext().getColor(R.color.foody_tint);
+        private final int selectedInk = getContext().getColor(R.color.glass_selected_ink);
         private float depth;
         private float facing;
         private final float pad = dp(10);
@@ -709,6 +783,7 @@ public final class CircularCarouselView extends ViewGroup {
             loading = false;
             texture = image;
             depthTexture = blurred;
+            if (labels != null) labels.contentChanged();
             if (getWidth() > 0) project(0);
         }
 
@@ -718,12 +793,18 @@ public final class CircularCarouselView extends ViewGroup {
                 float distance = Math.abs(offset);
                 float scale = fit / (1 + .12f * distance + .09f * distance * distance);
                 float rotation = (float) Math.toRadians(Math.max(-28, Math.min(28, -offset * 14)));
-                float centerX = getWidth() / 2f + offset * cardWidth * fit * .70f;
+                float centerX = getWidth() / 2f + offset * categoryStep;
                 float centerY = getHeight() / 2f + distance * dp(7);
                 float sin = (float) Math.sin(rotation), cos = (float) Math.cos(rotation);
                 titleScale = 1f / (1 + distance * .12f);
                 titleX = centerX;
-                titleY = centerY + (cardHeight * .5f - dp(12)) * scale;
+                imageCenterY = centerY - dp(15) * scale;
+                // Slight overlap lets the real lower edge of each dish refract through the glass.
+                float textHalf = (caption.descent() - caption.ascent()) * .5f;
+                titleY = Math.min(centerY + (cardHeight * .5f - dp(49)) * scale + Math.max(0, textHalf - dp(11)),
+                        getHeight() - dp(10) - textHalf);
+                float visible = clamp((sideSlots + .9f - distance) / .8f, 0, 1);
+                slotAlpha = visible * visible * (3 - 2 * visible);
                 facing = 1 - Math.min(2, distance * .66f);
                 depth = -distance;
                 float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
@@ -742,8 +823,9 @@ public final class CircularCarouselView extends ViewGroup {
                     minX = Math.min(minX, px); maxX = Math.max(maxX, px);
                     minY = Math.min(minY, py); maxY = Math.max(maxY, py);
                 }
-                bounds.set(Math.min(minX, titleX - titleWidth * .5f), minY,
-                        Math.max(maxX, titleX + titleWidth * .5f), Math.max(maxY, titleY + dp(18)));
+                positionCaption();
+                bounds.set(Math.min(minX, captionBounds.left), minY,
+                        Math.max(maxX, captionBounds.right), Math.max(maxY, captionBounds.bottom));
                 invalidate();
                 return;
             }
@@ -786,14 +868,23 @@ public final class CircularCarouselView extends ViewGroup {
             invalidate();
         }
 
-        boolean hitTest(float x, float y) { return facing > .12f && bounds.contains(x, y); }
+        boolean hitTest(float x, float y) {
+            return isCardVisible() && bounds.contains(x, y);
+        }
+
+        private boolean isCardVisible() {
+            return cutoutItems ? slotAlpha > 0 && facing > -.65f && bounds.intersects(0, 0, getWidth(), getHeight())
+                    : facing > .12f;
+        }
 
         void prepareTexture() {
             if (cutoutItems) {
                 requestCutout();
-                // Keep caption glyphs out of both projected food textures.
-                float width = Math.max(dp(44), cardWidth * fit * .68f - dp(5));
-                title = TextUtils.ellipsize(item.title, caption, width, TextUtils.TruncateAt.END).toString();
+                // Keep the complete localized label. Allow fewer side items at large font scales.
+                title = item.title.toString();
+                caption.setTextScaleX(1);
+                float limit = Math.max(dp(48), getWidth() - dp(48));
+                caption.setTextScaleX(Math.min(1, limit / Math.max(1, caption.measureText(title))));
                 titleWidth = caption.measureText(title);
             } else {
                 if (texture == null) buildTexture();
@@ -814,12 +905,12 @@ public final class CircularCarouselView extends ViewGroup {
         }
 
         @Override protected void onDraw(Canvas canvas) {
-            if (texture == null || cutoutItems && facing <= -.65f) return;
+            if (texture == null || cutoutItems && (slotAlpha == 0 || facing <= -.65f)) return;
             Bitmap image = index == selectedIndex && selectedTexture != null ? selectedTexture : texture;
             float distance = (1 - facing) / 2;
             // Fade out before wrapping from the far side, avoiding a jump across the viewport.
             float opacity = 1 - .45f * distance;
-            if (cutoutItems) opacity *= clamp((facing + .65f) / .42f, 0, 1);
+            if (cutoutItems) opacity *= slotAlpha * clamp((facing + .65f) / .42f, 0, 1);
             float blur = depthTexture == null ? 0 : clamp(distance * 1.45f, 0, 1);
             meshPaint.setAlpha(Math.round(255 * opacity * (1 - .55f * blur)));
             canvas.drawBitmapMesh(image, COLS, ROWS, mesh, 0, null, 0, meshPaint);
@@ -827,20 +918,25 @@ public final class CircularCarouselView extends ViewGroup {
                 meshPaint.setAlpha(Math.round(255 * opacity * blur));
                 canvas.drawBitmapMesh(depthTexture, COLS, ROWS, mesh, 0, null, 0, meshPaint);
             }
-            if (!cutoutItems || title == null) return;
+        }
+
+        void positionCaption() {
+            float halfWidth = (titleWidth * .5f + dp(11)) * titleScale;
+            float halfHeight = Math.max(dp(16), (caption.descent() - caption.ascent()) * .5f + dp(5)) * titleScale;
+            captionBounds.set(titleX - halfWidth, titleY - halfHeight, titleX + halfWidth, titleY + halfHeight);
+            labels.deform(captionBounds, index);
+            float clearance = Math.min(captionBounds.left, getWidth() - captionBounds.right);
+            captionAlpha = slotAlpha * clamp(clearance / dp(8), 0, 1) * clamp((facing + .65f) / .42f, 0, 1);
+        }
+
+        void drawCaption(Canvas canvas) {
+            if (title == null || captionAlpha <= 0) return;
+            if (hasFocus()) labels.drawFocus(canvas, captionBounds);
             canvas.save();
-            canvas.translate(titleX, titleY);
+            canvas.translate(captionBounds.centerX(), captionBounds.centerY());
             canvas.scale(titleScale, titleScale);
-            if (isSelected() || hasFocus()) {
-                float halfWidth = titleWidth / 2 + dp(10);
-                float halfHeight = Math.max(dp(14), (caption.descent() - caption.ascent()) * .5f + dp(4));
-                captionBounds.set(-halfWidth, -halfHeight, halfWidth, halfHeight);
-                capsule.setColor(hasFocus() ? accentColor : tint);
-                capsule.setAlpha(Math.round(255 * opacity));
-                canvas.drawRoundRect(captionBounds, halfHeight, halfHeight, capsule);
-            }
-            caption.setColor(ink);
-            caption.setAlpha(Math.round(255 * opacity));
+            caption.setColor(isSelected() ? selectedInk : ink);
+            caption.setAlpha(Math.round(255 * captionAlpha));
             canvas.drawText(title, 0, baseline, caption);
             canvas.restore();
         }
@@ -918,7 +1014,7 @@ public final class CircularCarouselView extends ViewGroup {
             CircularCarouselView.this.getLocationOnScreen(screenLocation);
             accessibilityBounds.offset(screenLocation[0], screenLocation[1]);
             info.setBoundsInScreen(accessibilityBounds);
-            info.setVisibleToUser(isShown() && facing > .12f);
+            info.setVisibleToUser(isShown() && isCardVisible());
         }
     }
 }

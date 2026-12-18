@@ -106,7 +106,17 @@ public final class ProfileFragment extends Fragment {
                             .putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName())
                     : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.parse("package:" + requireContext().getPackageName()));
-            startActivity(intent);
+            try {
+                startActivity(intent);
+            } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + requireContext().getPackageName())));
+                } catch (android.content.ActivityNotFoundException | SecurityException missing) {
+                    GlassNotice.make(view, R.string.settings_unavailable,
+                            com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+                }
+            }
         });
         updateReminderViews();
         for (int id : new int[]{R.id.profileAppearance,

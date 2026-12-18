@@ -1,14 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:name="logo" android:pivotX="54" android:pivotY="54"
-        android:scaleX="0.86" android:scaleY="0.86">
-        <path android:fillColor="#FFF4E9"
-            android:pathData="M32,51h44c-0.6,12 -7.4,20 -17,22h-10c-9.6,-2 -16.4,-10 -17,-22zM47,76h14v3H47z" />
-        <path android:fillColor="#00000000" android:strokeColor="#FFF4E9"
-            android:strokeWidth="3.5" android:strokeLineCap="round"
-            android:pathData="M44,44c-4,-6 6,-8 2,-14M54,44c-4,-6 6,-8 2,-14M64,44c-4,-6 6,-8 2,-14" />
-        <path android:fillColor="#FFFF6B00"
-            android:pathData="M40,56h28c-1,4 -4,7 -8,9h-12c-4,-2 -7,-5 -8,-9z" />
+    <group android:name="logo" android:pivotX="32" android:pivotY="32"
+        android:translateX="22" android:translateY="22" android:scaleX="0.86" android:scaleY="0.86">
+        <path android:name="pin" android:fillColor="@color/foody_ink" android:fillType="evenOdd"
+            android:pathData="M32,3 C18,3 7,13.6 7,27.5 C7,41 20.8,54 29.1,60.1 Q32,62.3 34.9,60.1 C43.2,54 57,41 57,27.5 C57,13.6 46,3 32,3 Z M22.6,16 C22.9,13.8 26,13.9 26.2,16 L26.9,25 Q27,26.6 28.5,26.6 Q30,26.6 30,25 L30.2,15 Q30.2,13.1 32,13.1 Q33.8,13.1 33.8,15 L34,25 Q34,26.6 35.5,26.6 Q37,26.6 37.1,25 L37.8,16 C38,13.9 41.1,13.8 41.4,16 L42.4,26.2 C42.8,30.8 40.3,34 36.9,35.2 Q35.2,35.8 35.3,38 L35.8,46.2 C36.1,51 27.9,51 28.2,46.2 L28.7,38 Q28.8,35.8 27.1,35.2 C23.7,34 21.2,30.8 21.6,26.2 Z" />
     </group>
 </vector>

@@ -18,7 +18,7 @@ final class RestaurantPresentation {
     static void bindPhoto(ImageView image, View placeholder, vn.edu.course.foody.data.Restaurant restaurant) {
         if (restaurant.coverPhoto.isEmpty()) { bindPhoto(image, placeholder, restaurant.id); return; }
         image.setVisibility(View.VISIBLE); placeholder.setVisibility(View.GONE);
-        image.setTransitionName(nameForTransition(restaurant.id));
+        image.setTag(R.id.restaurantPhotoId, restaurant.id);
         vn.edu.course.foody.data.ContributionPhotos.load(image, restaurant.coverPhoto, 1000);
     }
 
@@ -56,17 +56,13 @@ final class RestaurantPresentation {
         return 0;
     }
 
-    static String nameForTransition(long restaurantId) {
-        return "restaurant_photo_" + restaurantId;
-    }
-
     static void bindPhoto(ImageView image, View placeholder, long restaurantId) {
         int resource = photo(restaurantId);
         if (resource != 0) RestaurantPhotos.load(image, resource);
         else image.setImageDrawable(null);
         image.setVisibility(resource == 0 ? View.INVISIBLE : View.VISIBLE);
         placeholder.setVisibility(resource == 0 ? View.VISIBLE : View.GONE);
-        image.setTransitionName(resource == 0 ? null : nameForTransition(restaurantId));
+        image.setTag(R.id.restaurantPhotoId, restaurantId);
     }
 
     static void bindHours(TextView view, long restaurantId) {

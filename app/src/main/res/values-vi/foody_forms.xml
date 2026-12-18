@@ -1,0 +1,13 @@
+<resources>
+    <string name="form_picker_missing">Thiết bị này không mở được trình chọn ảnh.</string>
+    <string name="review_leave_title">Bỏ đánh giá này?</string>
+    <string name="review_leave_body">Số sao, nội dung và ảnh bạn đã chọn sẽ không được lưu.</string>
+    <string name="review_keep_editing">Viết tiếp</string>
+    <string name="review_discard">Bỏ đánh giá</string>
+    <string name="form_exit_title">Đóng bản nháp?</string>
+    <string name="form_exit_body">Thông tin và ảnh vẫn được lưu trên thiết bị. Mở mục Thêm quán để tiếp tục.</string>
+    <string name="form_exit_save">Lưu và đóng</string>
+    <string name="form_cancel">Hủy</string>
+    <string name="form_website_unavailable">Không có trình duyệt để mở liên kết này.</string>
+    <string name="form_price_range">Khoảng giá</string>
+</resources>

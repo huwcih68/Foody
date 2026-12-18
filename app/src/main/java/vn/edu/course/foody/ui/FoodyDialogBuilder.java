@@ -44,7 +44,17 @@ final class FoodyDialogBuilder extends MaterialAlertDialogBuilder {
         return dialog;
     }
 
-    private static void installPane(AlertDialog dialog, ViewGroup content) {
+    static void decorate(android.app.Dialog dialog) {
+        Window window = dialog.getWindow();
+        if (window == null) return;
+        ViewGroup content = window.findViewById(android.R.id.content);
+        if (content == null || content.getChildAt(0) instanceof LiquidGlassLayout) return;
+        window.setDimAmount(.30f);
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        installPane(dialog, content);
+    }
+
+    private static void installPane(android.app.Dialog dialog, ViewGroup content) {
         float density = content.getResources().getDisplayMetrics().density;
         LiquidGlassLayout glass = new LiquidGlassLayout(content.getContext(), null);
         glass.setMaterial(GlassBackdrop.Material.CARD);
@@ -61,7 +71,8 @@ final class FoodyDialogBuilder extends MaterialAlertDialogBuilder {
         content.setElevation(6 * density);
         for (int which : new int[]{AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL,
                 AlertDialog.BUTTON_POSITIVE}) {
-            Button button = dialog.getButton(which);
+            if (!(dialog instanceof AlertDialog)) break;
+            Button button = ((AlertDialog) dialog).getButton(which);
             if (button == null) continue;
             button.setMinHeight(Math.round(48 * density));
             button.setTextColor(content.getContext().getColor(R.color.foody_ink));
@@ -74,7 +85,7 @@ final class FoodyDialogBuilder extends MaterialAlertDialogBuilder {
         content.setScaleX(.92f);
         content.setScaleY(.92f);
         content.setAlpha(0f);
-        content.animate().alpha(1f).setDuration(180).start();
+        content.animate().alpha(1f).setDuration(FoodyMotion.MICRO).start();
         // 16 rad/s in the reference dialog corresponds to 256 stiffness at unit mass.
         SpringAnimation open = new SpringAnimation(content, SpringAnimation.SCALE_X)
                 .setSpring(new SpringForce(1).setDampingRatio(.68f).setStiffness(256f));

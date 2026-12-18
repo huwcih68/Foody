@@ -7,6 +7,21 @@
     <androidx.fragment.app.FragmentContainerView android:id="@+id/googleMapContainer"
         android:layout_width="match_parent" android:layout_height="match_parent" />
 
+    <LinearLayout android:id="@+id/mapFloatingActions"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="top|end" android:layout_marginTop="140dp"
+        android:layout_marginEnd="12dp" android:orientation="vertical" android:visibility="gone">
+        <vn.edu.course.foody.ui.GlassImageButton android:id="@+id/mapLocate"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:contentDescription="@string/map_position" app:srcCompat="@drawable/ic_foody_position" />
+        <vn.edu.course.foody.ui.GlassImageButton android:id="@+id/mapZoomIn"
+            android:layout_width="48dp" android:layout_height="48dp" android:layout_marginTop="12dp"
+            android:contentDescription="@string/map_zoom_in" app:srcCompat="@drawable/ic_map_zoom_in" />
+        <vn.edu.course.foody.ui.GlassImageButton android:id="@+id/mapZoomOut"
+            android:layout_width="48dp" android:layout_height="48dp" android:layout_marginTop="6dp"
+            android:contentDescription="@string/map_zoom_out" app:srcCompat="@drawable/ic_map_zoom_out" />
+    </LinearLayout>
+
     <!-- Limit its measured height from below. BottomSheetBehavior adds the expanded offset
          after CoordinatorLayout positions this child. A top margin would move it twice. -->
     <vn.edu.course.foody.ui.LiquidGlassLayout android:id="@+id/mapSheet"
@@ -37,6 +52,9 @@
                             android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="4dp"
                             android:contentDescription="@string/map_fit" app:srcCompat="@drawable/ic_foody_fit" />
                     </LinearLayout>
+                    <LinearLayout android:id="@+id/mapSelectedCard" android:visibility="gone"
+                        android:orientation="vertical" android:padding="4dp"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" />
                     <TextView android:id="@+id/mapSummary" style="@style/FoodyMeta"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp"
@@ -47,9 +65,6 @@
                     <TextView android:id="@+id/mapStatus" style="@style/FoodyMeta"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_margin="4dp" android:visibility="gone" android:accessibilityLiveRegion="polite" />
-                    <LinearLayout android:id="@+id/mapSelectedCard" android:visibility="gone"
-                        android:orientation="vertical" android:padding="4dp"
-                        android:layout_width="match_parent" android:layout_height="wrap_content" />
                     <vn.edu.course.foody.ui.LiquidGlassButton android:id="@+id/mapRadius"
                         style="@style/FoodySecondaryButton" android:layout_width="wrap_content"
                         android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layout_marginBottom="6dp"

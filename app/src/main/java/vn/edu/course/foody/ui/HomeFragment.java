@@ -154,7 +154,8 @@ public final class HomeFragment extends Fragment {
         for (int i = 0; i < rowIds.length; i++) {
             final int offset = horizontalOffsets[i];
             android.widget.HorizontalScrollView container = (android.widget.HorizontalScrollView) root.findViewById(rowIds[i]).getParent();
-            container.post(() -> { if (container.isAttachedToWindow()) container.scrollTo(offset, 0); });
+            // Restore before the first frame so the returning photo sees its final destination.
+            OneShotPreDrawListener.add(container, () -> container.scrollTo(offset, 0));
         }
         View feature = root.findViewById(R.id.homeFeature);
         feature.setVisibility(ranked.isEmpty() ? View.GONE : View.VISIBLE);
@@ -177,13 +178,13 @@ public final class HomeFragment extends Fragment {
         if (!animate || !row.isShown() || !FoodyMotion.enabled(row.getContext())) {
             bind.run(); row.setAlpha(1); row.setTranslationY(0); return;
         }
-        row.animate().alpha(0).translationY(-dp(6)).setStartDelay(0).setDuration(100)
+        row.animate().alpha(0).translationY(-dp(6)).setStartDelay(0).setDuration(FoodyMotion.PRESS)
                 .withEndAction(() -> {
                     bind.run();
                     if (row.getParent() instanceof android.widget.HorizontalScrollView)
                         ((android.widget.HorizontalScrollView) row.getParent()).scrollTo(0, 0);
                     row.setTranslationY(dp(10));
-                    row.animate().alpha(1).translationY(0).setDuration(260)
+                    row.animate().alpha(1).translationY(0).setDuration(FoodyMotion.COMPONENT)
                             .setInterpolator(new android.view.animation.PathInterpolator(.2f, 0, 0, 1)).start();
                 }).start();
     }
@@ -248,6 +249,7 @@ public final class HomeFragment extends Fragment {
     private void bindPhoto(View card, ImageView photo, Restaurant place, int size) {
         Restaurant old = (Restaurant) card.getTag();
         card.setTag(place);
+        photo.setTag(R.id.restaurantPhotoId, place.id);
         if (old != null && old.id == place.id && old.coverPhoto.equals(place.coverPhoto)) return;
         if (!place.coverPhoto.isEmpty()) {
             ContributionPhotos.load(photo, place.coverPhoto, size);
@@ -282,10 +284,7 @@ public final class HomeFragment extends Fragment {
 
     private void openDetail(NavController nav, long restaurantId, ImageView photo) {
         if (!canNavigate(nav)) return;
-        RestaurantPhotoReveal.prepare(photo, restaurantId);
-        Bundle args = new Bundle();
-        args.putLong("restaurantId", restaurantId);
-        nav.navigate(R.id.homeToDetail, args);
+        RestaurantPhotoReveal.open(this, photo, restaurantId, R.id.homeToDetail);
     }
 
     private void open(NavController nav, String filter) {

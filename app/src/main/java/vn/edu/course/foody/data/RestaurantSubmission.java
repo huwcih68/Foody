@@ -43,8 +43,11 @@ public final class RestaurantSubmission {
         if (website.trim().isEmpty()) return true;
         try {
             java.net.URI uri = new java.net.URI(normalizedWebsite());
+            int port = uri.getPort();
             return ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
-                    && uri.getHost() != null && uri.getHost().contains(".") && uri.getUserInfo() == null;
+                    && uri.getHost() != null && uri.getHost().contains(".") && uri.getUserInfo() == null
+                    && !uri.getRawAuthority().endsWith(":")
+                    && (port == -1 || (port > 0 && port <= 65535));
         } catch (Exception e) { return false; }
     }
     public static String normalized(String value) {

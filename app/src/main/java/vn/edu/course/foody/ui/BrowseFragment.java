@@ -66,8 +66,14 @@ public final class BrowseFragment extends Fragment {
         ViewCompat.setAccessibilityHeading(title, true);
         // Several tap transactions may already be queued when this view is inflated.
         // Never consume another destination's navigation events.
-        NavBackStackEntry entry = navigation.getCurrentBackStackEntry();
-        if (entry == null || entry.getDestination().getId() != R.id.browseFragment) return;
+        // Rotation can recreate this view underneath a still-open detail or review.
+        NavBackStackEntry entry;
+        try {
+            entry = navigation.getBackStackEntry(R.id.browseFragment);
+        } catch (IllegalArgumentException removed) {
+            return;
+        }
+        if (!entry.getId().equals(getTag())) return;
         SavedStateHandle scrollStates = entry.getSavedStateHandle();
         int contentInset = list.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
@@ -106,10 +112,8 @@ public final class BrowseFragment extends Fragment {
             if (navigation.getCurrentBackStackEntry() != entry || isStateSaved()) return;
             WindowInsetsControllerCompat controller = ViewCompat.getWindowInsetsController(view);
             if (controller != null) controller.hide(WindowInsetsCompat.Type.ime());
-            Bundle arguments = new Bundle();
-            arguments.putLong("restaurantId", restaurant.id);
-            RestaurantPhotoReveal.prepare(photo, restaurant.id);
-            navigation.navigate(R.id.openDetail, arguments);
+            if (photo.getId() == R.id.suggestionImage) searchBar.retainSuggestions();
+            RestaurantPhotoReveal.open(this, photo, restaurant.id, R.id.openDetail);
         };
         RestaurantAdapter items = new RestaurantAdapter(openDetail,
                 (restaurant, complete) -> ((vn.edu.course.foody.FoodyApplication) requireActivity()
@@ -129,7 +133,7 @@ public final class BrowseFragment extends Fragment {
         list.setAdapter(items);
         list.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
-                if (newState == RecyclerView.SCROLL_STATE_DRAGGING && search.hasFocus()) searchBar.dismiss();
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) searchBar.dismiss();
             }
         });
 
@@ -149,7 +153,6 @@ public final class BrowseFragment extends Fragment {
             filters.getChildAt(i).setSaveEnabled(false);
             FoodyMotion.press(filters.getChildAt(i));
         }
-        filterScroll.setSaveEnabled(false);
         filters.check(model.filter().chipId);
         filterScroll.post(() -> {
             if (getView() != view || navigation.getCurrentBackStackEntry() != entry) return;
@@ -224,7 +227,7 @@ public final class BrowseFragment extends Fragment {
             items.submitList(state.items, () -> {
                 if (getView() != view) return;
                 empty.setVisibility(state.items.isEmpty() ? View.VISIBLE : View.GONE);
-                if (!entered && !state.items.isEmpty()) {
+                if (!entered && savedState == null && !state.items.isEmpty()) {
                     entered = true;
                     items.setPlayEntry(true);
                     OneShotPreDrawListener.add(list, () -> items.setPlayEntry(false));

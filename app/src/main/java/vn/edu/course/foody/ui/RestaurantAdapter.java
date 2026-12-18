@@ -61,7 +61,14 @@ final class RestaurantAdapter extends ListAdapter<RestaurantSummary, RestaurantA
         super(DIFF);
         this.selection = selection;
         this.favorite = favorite;
+        setHasStableIds(true);
         setStateRestorationPolicy(StateRestorationPolicy.PREVENT_WHEN_EMPTY);
+    }
+
+    @Override public long getItemId(int position) {
+        // Bundled restaurant -1 is a valid record, but RecyclerView reserves -1.
+        long id = getItem(position).restaurant.id;
+        return id == RecyclerView.NO_ID ? 0 : id;
     }
 
     void setPlayEntry(boolean playEntry) {

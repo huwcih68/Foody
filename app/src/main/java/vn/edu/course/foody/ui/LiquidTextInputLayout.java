@@ -20,7 +20,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import vn.edu.course.foody.R;
 
-/** An active field borrows the shared scene. Labels, errors, cursor and menus stay native. */
+/** One optical field per visible editor. Material still owns the label, cursor and error outline. */
 public final class LiquidTextInputLayout extends TextInputLayout {
     private final Rect editBounds = new Rect();
     private final RectF surface = new RectF();
@@ -28,14 +28,14 @@ public final class LiquidTextInputLayout extends TextInputLayout {
     private final GlassBackdrop glass = new GlassBackdrop(this);
     private final SpringAnimation focus = new SpringAnimation(new FloatValueHolder())
             .setMinimumVisibleChange(.005f)
-            .setSpring(new SpringForce().setDampingRatio(.82f).setStiffness(485f));
+            .setSpring(new SpringForce().setDampingRatio(FoodyMotion.DAMPING)
+                    .setStiffness(FoodyMotion.STIFFNESS));
     private float amount, lightX = .3f;
 
     public LiquidTextInputLayout(Context context, AttributeSet attrs) {
         super(context, attrs);
         int accent = context.getColor(R.color.foody_primary);
         float dp = getResources().getDisplayMetrics().density;
-        paper.setColor(context.getColor(R.color.foody_surface));
         setBoxBackgroundColor(Color.TRANSPARENT);
         setBoxStrokeWidth(Math.round(dp));
         setBoxStrokeWidthFocused(Math.round(2 * dp));
@@ -49,9 +49,6 @@ public final class LiquidTextInputLayout extends TextInputLayout {
         focus.addUpdateListener((animation, value, velocity) -> {
             amount = Math.max(0, Math.min(1, value));
             invalidate();
-        });
-        focus.addEndListener((animation, canceled, value, velocity) -> {
-            if (!canceled && !hasFocus()) glass.detach();
         });
     }
 
@@ -67,7 +64,6 @@ public final class LiquidTextInputLayout extends TextInputLayout {
 
     private void changeFocus(boolean focused) {
         if (glass == null || !isAttachedToWindow()) return;
-        if (focused) glass.attach();
         float target = focused ? 1 : 0;
         if (FoodyMotion.enabled(getContext()) && isLaidOut()) {
             if (!focus.isRunning()) focus.setStartValue(amount);
@@ -75,7 +71,6 @@ public final class LiquidTextInputLayout extends TextInputLayout {
         } else {
             focus.cancel();
             amount = target;
-            if (!focused) glass.detach();
             invalidate();
         }
     }
@@ -89,17 +84,23 @@ public final class LiquidTextInputLayout extends TextInputLayout {
     }
 
     @Override public void draw(Canvas canvas) {
-        if (GlassBackdrop.capturing && (amount > 0 || hasFocus())) return;
+        if (GlassBackdrop.capturing) return;
         EditText editor = getEditText();
         if (editor != null) {
             editor.getDrawingRect(editBounds);
             offsetDescendantRectToMyCoords(editor, editBounds);
             surface.set(editBounds);
             float radius = getBoxCornerRadiusTopStart();
-            if (amount > 0) {
-                glass.draw(canvas, surface, radius, GlassBackdrop.Material.FIELD, lightX, .16f, amount);
-            }
-            paper.setAlpha(Math.round(255 * (1 - amount)));
+            boolean filled = editor.length() != 0;
+            boolean enabled = isEnabled() && editor.isEnabled();
+            float energy = enabled ? Math.max(amount, filled ? .13f : 0f) : 0f;
+            glass.draw(canvas, surface, radius, GlassBackdrop.Material.FIELD, lightX, .16f, energy);
+            // Diffuse the resting surface. The focused field lets the moving highlight through.
+            int tint = getError() != null ? getErrorCurrentTextColors()
+                    : getContext().getColor(enabled ? R.color.foody_surface : R.color.foody_line);
+            paper.setColor(tint);
+            paper.setAlpha(!enabled ? 100 : getError() != null ? 22
+                    : Math.round((filled ? 24 : 52) * (1 - amount)));
             canvas.drawRoundRect(surface, radius, radius, paper);
         }
         super.draw(canvas);
@@ -107,6 +108,7 @@ public final class LiquidTextInputLayout extends TextInputLayout {
 
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        glass.attach();
         if (hasFocus()) changeFocus(true);
     }
 

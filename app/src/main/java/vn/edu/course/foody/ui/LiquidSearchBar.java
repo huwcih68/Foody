@@ -93,6 +93,7 @@ public final class LiquidSearchBar extends FrameLayout {
             keyboard(true);
         });
         input.setOnFocusChangeListener((v, focused) -> {
+            if (focused) retainingSuggestions = false;
             if (motion()) {
                 if (!focusSpring.isRunning()) focusSpring.setStartValue(focus);
                 focusSpring.animateToFinalPosition(focused ? 1 : 0);
@@ -133,7 +134,13 @@ public final class LiquidSearchBar extends FrameLayout {
         });
     }
 
+    private boolean retainingSuggestions;
+
+    void retainSuggestions() { retainingSuggestions = showingPanel; }
+
     void dismiss() {
+        retainingSuggestions = false;
+        updatePanel();
         input.clearFocus();
         keyboard(false);
     }
@@ -176,7 +183,7 @@ public final class LiquidSearchBar extends FrameLayout {
     }
 
     private void updatePanel() {
-        boolean open = input.hasFocus() && input.length() != 0 && !matches.isEmpty();
+        boolean open = (input.hasFocus() || retainingSuggestions) && input.length() != 0 && !matches.isEmpty();
         if (open) {
             int count = Math.min(MAX_MATCHES, matches.size());
             for (int i = 0; i < count; i++) {
@@ -210,6 +217,7 @@ public final class LiquidSearchBar extends FrameLayout {
         row.setTag(place);
         ImageView image = row.findViewById(R.id.suggestionImage);
         image.setClipToOutline(true);
+        image.setTag(R.id.restaurantPhotoId, place.id);
         int resource = RestaurantPresentation.photo(place.id);
         if (!place.coverPhoto.isEmpty()) ContributionPhotos.load(image, place.coverPhoto, 180);
         else if (resource != 0) RestaurantPhotos.load(image, resource);

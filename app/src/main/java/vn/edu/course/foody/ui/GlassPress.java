@@ -29,7 +29,7 @@ final class GlassPress {
     private final Paint accent = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final SpringAnimation spring = new SpringAnimation(this, PRESS)
             .setMinimumVisibleChange(.003f)
-            .setSpring(new SpringForce(0f).setStiffness(530f).setDampingRatio(.7f));
+            .setSpring(new SpringForce(0f).setStiffness(FoodyMotion.STIFFNESS).setDampingRatio(FoodyMotion.DAMPING));
     private final Runnable swell = () -> spring.animateToFinalPosition(.52f);
     private final float density;
     private final int inset;
@@ -52,10 +52,10 @@ final class GlassPress {
                 int w = control.getWidth(), h = control.getHeight();
                 if (w <= 2 * inset || h <= 2 * inset) return;
                 outline.setRoundRect(inset, inset, w - inset, h - inset, Math.min(w, h) * .5f - inset);
-                outline.setAlpha(.26f);
+                outline.setAlpha(GlassBackdrop.SHADOW_ALPHA);
             }
         });
-        view.setElevation(2.5f * density);
+        view.setElevation(GlassBackdrop.SHADOW_DP * density);
     }
 
     void touch(MotionEvent event) {
@@ -74,7 +74,7 @@ final class GlassPress {
                 view.removeCallbacks(swell);
                 if (FoodyMotion.enabled(view.getContext())) {
                     spring.animateToFinalPosition(-1f);
-                    view.postDelayed(swell, 105);
+                    view.postDelayed(swell, FoodyMotion.PRESS);
                 }
             } else {
                 float frame = Math.max(8f, event.getEventTime() - lastTime) * density;

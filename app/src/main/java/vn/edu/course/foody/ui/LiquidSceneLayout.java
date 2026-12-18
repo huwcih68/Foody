@@ -12,6 +12,20 @@ import vn.edu.course.foody.R;
 /** Tracks actual changes beneath the controls. Moving a lens does not dirty the scene. */
 public final class LiquidSceneLayout extends FrameLayout {
     private long revision;
+    private View movingPhoto;
+
+    void holdBackdrop(View photo) { movingPhoto = photo; }
+
+    boolean hasMovingPhoto() { return movingPhoto != null && movingPhoto.getParent() == this; }
+
+    @Override public void onViewRemoved(View child) {
+        super.onViewRemoved(child);
+        if (movingPhoto == child) {
+            movingPhoto = null;
+            revision++;
+            invalidate();
+        }
+    }
 
     public LiquidSceneLayout(Context context, AttributeSet attrs) {
         super(context, attrs);

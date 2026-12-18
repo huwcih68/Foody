@@ -6,6 +6,11 @@ import android.view.View;
 import android.widget.EditText;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.ListAdapter;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import vn.edu.course.foody.data.RestaurantSummary;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -24,6 +29,7 @@ public class NativeDesignAcceptanceTest {
         vn.edu.course.foody.data.FoodyPreferences prefs = new vn.edu.course.foody.data.FoodyPreferences(context);
         prefs.markNotificationPermissionRequested();
         int originalTheme = prefs.themeMode();
+        long[] addedFavorite = {0};
         try (ActivityScenario<MainActivity> scene = ActivityScenario.launch(MainActivity.class)) {
             await(scene, a -> a.findViewById(R.id.homeFeature) != null && a.findViewById(R.id.homeFeature).isShown());
             shot("home");
@@ -35,11 +41,17 @@ public class NativeDesignAcceptanceTest {
             shot("empty");
             scene.onActivity(a -> a.findViewById(R.id.clearFilters).performClick());
             await(scene, this::rows);
-            boolean[] wasSaved = {false};
             scene.onActivity(a -> {
-                View row = ((RecyclerView)a.findViewById(R.id.restaurantList)).getChildAt(0);
-                wasSaved[0] = row.findViewById(R.id.rowFavorite).isSelected();
-                if (!wasSaved[0]) row.findViewById(R.id.rowFavorite).performClick();
+                RecyclerView list = a.findViewById(R.id.restaurantList);
+                View row = list.getChildAt(0);
+                View heart = row.findViewById(R.id.rowFavorite);
+                if (!heart.isSelected()) {
+                    int position = list.getChildAdapterPosition(row);
+                    RestaurantSummary item = (RestaurantSummary) ((ListAdapter<?, ?>) list.getAdapter())
+                            .getCurrentList().get(position);
+                    assertTrue(heart.performClick());
+                    addedFavorite[0] = item.restaurant.id;
+                }
             });
             await(scene, a -> rows(a) && ((RecyclerView)a.findViewById(R.id.restaurantList)).getChildAt(0).findViewById(R.id.rowFavorite).isSelected());
             scene.onActivity(a -> ((RecyclerView)a.findViewById(R.id.restaurantList)).getChildAt(0).performClick());
@@ -63,7 +75,21 @@ public class NativeDesignAcceptanceTest {
             await(scene, this::rows);
             shot("light-browse");
             scene.onActivity(a -> { prefs.setThemeMode(originalTheme); AppCompatDelegate.setDefaultNightMode(originalTheme); });
-        } finally { prefs.setThemeMode(originalTheme); }
+        } finally {
+            prefs.setThemeMode(originalTheme);
+            // Undo only this test's change, even if the selected row has moved or a shot failed.
+            if (addedFavorite[0] != 0) {
+                CountDownLatch done = new CountDownLatch(1);
+                AtomicBoolean restored = new AtomicBoolean();
+                ((FoodyApplication) context.getApplicationContext()).repository()
+                        .toggleFavorite(addedFavorite[0], success -> {
+                            restored.set(success);
+                            done.countDown();
+                        });
+                assertTrue(done.await(20, TimeUnit.SECONDS));
+                assertTrue(restored.get());
+            }
+        }
     }
     private boolean rows(MainActivity a) {
         RecyclerView list = a.findViewById(R.id.restaurantList);

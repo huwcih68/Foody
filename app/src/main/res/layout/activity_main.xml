@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:clipChildren="false" android:background="@color/foody_background">
     <androidx.fragment.app.FragmentContainerView android:id="@+id/main"
-        android:name="androidx.navigation.fragment.NavHostFragment"
+        android:name="vn.edu.course.foody.ui.FoodyNavHost"
         android:layout_width="match_parent" android:layout_height="match_parent"
         app:defaultNavHost="true" app:navGraph="@navigation/foody_nav" />
     <vn.edu.course.foody.ui.LiquidBottomNavigationView android:id="@+id/bottomNav"

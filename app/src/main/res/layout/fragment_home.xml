@@ -26,6 +26,12 @@
                 android:paddingBottom="8dp"
                 android:gravity="center_vertical"
                 android:paddingStart="20dp" android:paddingEnd="20dp">
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="10dp"
+                    android:src="@drawable/ic_foody_mark"
+                    android:importantForAccessibility="no" />
                 <TextView
                     android:id="@+id/homeBrand"
                     android:layout_width="0dp"
@@ -37,6 +43,11 @@
                     app:fontFamily="@font/be_vietnam_pro_bold"
                     android:textStyle="bold"
                     android:textSize="@dimen/foody_brand_size"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="24sp"
+                    app:autoSizeMaxTextSize="@dimen/foody_brand_size"
+                    app:autoSizeStepGranularity="1sp"
                     android:includeFontPadding="true"
                     android:letterSpacing="0" />
                 <vn.edu.course.foody.ui.GlassImageButton
@@ -135,9 +146,9 @@
                         android:gravity="center_vertical"
                         android:paddingStart="16dp"
                         android:paddingEnd="16dp"
-                        android:drawableStart="@drawable/ic_tab_browse"
+                        app:drawableStartCompat="@drawable/ic_tab_browse"
                         android:drawablePadding="12dp"
-                        android:drawableTint="@color/foody_primary"
+                        app:drawableTint="@color/foody_primary"
                         android:text="@string/search"
                         android:textColor="@color/foody_ink"
                         android:textSize="16sp"
@@ -162,7 +173,7 @@
             </LinearLayout>
             <vn.edu.course.foody.ui.CircularCarouselView
                 android:id="@+id/homeCategories"
-                android:layout_width="match_parent" android:layout_height="218dp"
+                android:layout_width="match_parent" android:layout_height="188dp"
                 android:contentDescription="@string/home_category_carousel"
                 app:carouselCardWidth="176dp" app:carouselCardHeight="194dp"
                 app:carouselCornerRadius="78dp" app:carouselGap="12dp"
@@ -175,7 +186,7 @@
                 app:carouselSpringStiffness="300" />
             <LinearLayout android:id="@+id/homeDishesSection"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" android:gravity="center_vertical"
+                android:layout_marginTop="4dp" android:gravity="center_vertical"
                 android:paddingStart="20dp" android:paddingEnd="20dp">
                 <TextView style="@style/FigmaSection" app:fontFamily="@font/be_vietnam_pro_bold" android:layout_width="0dp"
                     android:layout_height="wrap_content" android:layout_weight="1"

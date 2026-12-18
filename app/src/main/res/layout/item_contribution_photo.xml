@@ -12,7 +12,8 @@
             android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end"
             android:background="@drawable/foody_photo_remove_background" app:srcCompat="@drawable/ic_foody_close" />
         <vn.edu.course.foody.ui.LiquidGlassButton android:id="@+id/setContributionCover"
-            style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="48dp"
+            style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="@dimen/foody_touch_target" android:paddingTop="4dp" android:paddingBottom="4dp"
             android:layout_gravity="bottom" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:layout_marginBottom="4dp" android:textSize="12sp" android:paddingStart="2dp" android:paddingEnd="2dp" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

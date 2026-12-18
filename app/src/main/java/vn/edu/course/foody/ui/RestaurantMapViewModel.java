@@ -3,40 +3,34 @@ package vn.edu.course.foody.ui;
 import android.Manifest;
 import android.app.Application;
 import android.content.pm.PackageManager;
-import android.location.Address;
-import android.location.Geocoder;
 import android.location.Location;
-import android.os.Handler;
-import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.SavedStateHandle;
 import com.google.android.gms.location.CurrentLocationRequest;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 import com.google.android.gms.tasks.CancellationTokenSource;
 import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import vn.edu.course.foody.FoodyApplication;
 import vn.edu.course.foody.R;
-import vn.edu.course.foody.data.Restaurant;
-import vn.edu.course.foody.data.RestaurantRepository;
 import vn.edu.course.foody.data.RestaurantSummary;
 
 public final class RestaurantMapViewModel extends AndroidViewModel {
-    final RestaurantRepository repository;
+    final SavedStateHandle saved;
     final LiveData<List<RestaurantSummary>> places;
     final MutableLiveData<Location> position = new MutableLiveData<>();
     final MutableLiveData<String> status = new MutableLiveData<>("");
     double radiusKm;
     private CancellationTokenSource locationTask;
     private volatile boolean cleared;
-    public RestaurantMapViewModel(@NonNull Application app) {
-        super(app); repository = ((FoodyApplication) app).repository(); places = repository.observeAll();
+    public RestaurantMapViewModel(@NonNull Application app, SavedStateHandle saved) {
+        super(app);
+        this.saved = saved;
+        places = ((FoodyApplication) app).repository().observeAll();
     }
     boolean permitted() {
         return ContextCompat.checkSelfPermission(getApplication(), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -66,8 +60,17 @@ public final class RestaurantMapViewModel extends AndroidViewModel {
                             locationTask = null; status.setValue(getApplication().getString(R.string.map_no_fix));
                         }
                     });
-        } catch (SecurityException e) { position.setValue(null); status.setValue(getApplication().getString(R.string.map_denied)); }
+        } catch (SecurityException e) {
+            cancelLocation();
+            position.setValue(null);
+            status.setValue(getApplication().getString(R.string.map_denied));
+        }
     }
-    void cancelLocation() { if (locationTask != null) { locationTask.cancel(); locationTask = null; } }
+    void cancelLocation() {
+        if (locationTask == null) return;
+        locationTask.cancel();
+        locationTask = null;
+        status.setValue("");
+    }
     @Override protected void onCleared() { cleared = true; cancelLocation(); }
 }

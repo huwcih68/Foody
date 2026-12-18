@@ -1,0 +1,8 @@
+<resources>
+    <string name="settings_unavailable">Notification settings are unavailable on this device.</string>
+    <string name="review_filter_all">All ratings</string>
+    <plurals name="review_filter_stars">
+        <item quantity="one">%1$d star (%2$d)</item>
+        <item quantity="other">%1$d stars (%2$d)</item>
+    </plurals>
+</resources>

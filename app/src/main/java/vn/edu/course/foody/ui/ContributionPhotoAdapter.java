@@ -12,12 +12,14 @@ import vn.edu.course.foody.data.ContributionPhotos;
 final class ContributionPhotoAdapter extends RecyclerView.Adapter<ContributionPhotoAdapter.Holder> {
     interface Actions { void remove(int index); void cover(int index); void replace(int index); void preview(String uri); }
     final ArrayList<String> photos = new ArrayList<>();
+    private final Map<String, Long> stableIds = new HashMap<>();
+    private long nextPhotoId;
     private String cover = "";
     boolean dragging;
     private final Actions actions;
     ContributionPhotoAdapter(Actions actions) { this.actions = actions; setHasStableIds(true); }
     void setPhotos(List<String> values, String nextCover) {
-        if (dragging) return;
+        if (dragging || (photos.equals(values) && cover.equals(nextCover))) return;
         List<String> old = new ArrayList<>(photos), next = new ArrayList<>(values);
         DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             public int getOldListSize() { return old.size(); } public int getNewListSize() { return next.size(); }
@@ -28,7 +30,9 @@ final class ContributionPhotoAdapter extends RecyclerView.Adapter<ContributionPh
         if (!previous.equals(cover)) { int a = photos.indexOf(previous), b = photos.indexOf(cover); if (a >= 0) notifyItemChanged(a); if (b >= 0) notifyItemChanged(b); }
     }
     void move(int from, int to) { photos.add(to, photos.remove(from)); notifyItemMoved(from, to); }
-    public long getItemId(int position) { return photos.get(position).hashCode(); }
+    public long getItemId(int position) {
+        return stableIds.computeIfAbsent(photos.get(position), key -> nextPhotoId++);
+    }
     public int getItemCount() { return photos.size(); }
     @NonNull public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
         return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_contribution_photo, parent, false));
@@ -56,7 +60,7 @@ final class ContributionPhotoAdapter extends RecyclerView.Adapter<ContributionPh
     }
     public void onViewAttachedToWindow(@NonNull Holder holder) {
         super.onViewAttachedToWindow(holder);
-        if (FoodyMotion.enabled(holder.itemView.getContext())) { holder.itemView.setAlpha(.4f); holder.itemView.setScaleX(.96f); holder.itemView.setScaleY(.96f); holder.itemView.animate().alpha(1).scaleX(1).scaleY(1).setDuration(180).start(); }
+        if (FoodyMotion.enabled(holder.itemView.getContext())) { holder.itemView.setAlpha(.4f); holder.itemView.setScaleX(.96f); holder.itemView.setScaleY(.96f); holder.itemView.animate().alpha(1).scaleX(1).scaleY(1).setDuration(FoodyMotion.MICRO).start(); }
     }
     public void onViewRecycled(@NonNull Holder h) {
         h.photo.setTag(null);

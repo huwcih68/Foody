@@ -1,0 +1,13 @@
+<resources>
+    <string name="form_picker_missing">The photo picker is unavailable on this device.</string>
+    <string name="review_leave_title">Discard this review?</string>
+    <string name="review_leave_body">Your rating, comments and photo selections will be lost.</string>
+    <string name="review_keep_editing">Keep writing</string>
+    <string name="review_discard">Discard</string>
+    <string name="form_exit_title">Leave this draft?</string>
+    <string name="form_exit_body">Your changes and photos will stay on this device. Open Add restaurant to continue.</string>
+    <string name="form_exit_save">Save and close</string>
+    <string name="form_cancel">Cancel</string>
+    <string name="form_website_unavailable">No browser could open this link.</string>
+    <string name="form_price_range">Price range</string>
+</resources>

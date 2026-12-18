@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/foody_background">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="64dp" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp">
+    <vn.edu.course.foody.ui.LiquidGlassLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:id="@+id/formHeader"
+        android:layout_marginStart="12dp" android:layout_marginEnd="12dp"
+        android:layout_marginTop="4dp" android:layout_marginBottom="12dp" android:elevation="2dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:gravity="center_vertical" android:paddingStart="4dp" android:paddingEnd="4dp">
         <vn.edu.course.foody.ui.GlassImageButton android:id="@+id/back" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/back" app:srcCompat="@drawable/ic_foody_arrow"/>
         <TextView style="@style/FoodyCardTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:text="@string/add_restaurant"/>
         <vn.edu.course.foody.ui.LiquidGlassButton android:id="@+id/saveContributionDraft" style="@style/FoodySecondaryButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:text="@string/contribution_save_draft"/>
     </LinearLayout>
+    </vn.edu.course.foody.ui.LiquidGlassLayout>
+    <LinearLayout android:id="@+id/formSteps" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical">
     <TextView android:id="@+id/formStepTitle" style="@style/FoodyCardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="20dp" android:paddingEnd="20dp"/>
     <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/formStepProgress" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="12dp" android:layout_marginBottom="8dp" android:max="5" app:trackCornerRadius="4dp"/>
+    </LinearLayout>
     <ScrollView android:id="@+id/formScroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:scrollbars="none">
         <FrameLayout android:id="@+id/formPages" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:paddingStart="20dp"
@@ -41,14 +49,13 @@
                     </vn.edu.course.foody.ui.LiquidTextInputLayout>
 </LinearLayout>
                 <LinearLayout android:id="@+id/formStep2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                    <com.google.android.material.card.MaterialCardView android:id="@+id/photoUploadCard" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" app:cardCornerRadius="24dp" app:strokeWidth="1dp" app:strokeColor="@color/foody_line" app:cardBackgroundColor="@color/foody_surface">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:gravity="center_horizontal" android:orientation="vertical">
+                    <vn.edu.course.foody.ui.GlassCard android:id="@+id/photoUploadCard" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp" android:padding="16dp" android:gravity="center_horizontal" android:orientation="vertical">
                             <TextView android:id="@+id/uploadTitle" style="@style/FoodyCardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/contribution_upload"/>
                             <TextView android:id="@+id/uploadHint" style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/contribution_upload_hint"/>
                             <vn.edu.course.foody.ui.LiquidGlassButton android:id="@+id/pickRestaurantPhotos" style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="12dp" app:icon="@drawable/ic_foody_photo" android:text="@string/contribution_library"/>
                             <vn.edu.course.foody.ui.LiquidGlassButton android:id="@+id/captureRestaurantPhoto" style="@style/FoodySecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" app:icon="@drawable/ic_foody_camera" android:text="@string/contribution_camera"/>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
+                    </vn.edu.course.foody.ui.GlassCard>
                     <TextView android:id="@+id/restaurantPhotoCount" style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/contribution_upload_hint"/>
                     <TextView android:id="@+id/restaurantPhotoError" style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/colorError" android:visibility="gone"/>
                     <androidx.recyclerview.widget.RecyclerView android:id="@+id/restaurantPhotoGrid" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" android:layout_marginTop="12dp"/>
@@ -81,14 +88,14 @@
                 <LinearLayout android:id="@+id/formStep4" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
                     <vn.edu.course.foody.ui.ContributionPreviewView android:id="@+id/restaurantPreview" android:layout_width="match_parent" android:layout_height="wrap_content"/>
                 </LinearLayout>
-                <LinearLayout android:id="@+id/contributionSuccess" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:visibility="gone" android:paddingTop="32dp" android:paddingBottom="32dp">
+                <vn.edu.course.foody.ui.GlassCard android:id="@+id/contributionSuccess" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:visibility="gone" android:padding="20dp" android:layout_marginTop="12dp">
                     <FrameLayout android:layout_width="match_parent" android:layout_height="160dp">
                         <vn.edu.course.foody.ui.CelebrationView android:id="@+id/contributionConfetti" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no"/>
                         <ImageView android:id="@+id/contributionCheck" android:layout_width="72dp" android:layout_height="72dp" android:layout_gravity="center" android:importantForAccessibility="no" app:srcCompat="@drawable/ic_foody_check_animated"/>
                     </FrameLayout>
                     <TextView style="@style/FoodySection" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="@string/contribution_success" android:accessibilityLiveRegion="polite"/>
                     <TextView style="@style/FoodyBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="16dp" android:text="@string/contribution_saved_local"/>
-                </LinearLayout>
+                </vn.edu.course.foody.ui.GlassCard>
         </FrameLayout>
     </ScrollView>
     <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/contributionWorkProgress" android:layout_width="match_parent" android:layout_height="4dp" android:visibility="gone"/>

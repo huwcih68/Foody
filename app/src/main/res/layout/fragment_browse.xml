@@ -60,7 +60,7 @@
                 android:paddingBottom="112dp"
                 android:contentDescription="@string/figma_top_places" />
             <vn.edu.course.foody.ui.FoodySkeletonView android:id="@+id/loading" android:layout_width="match_parent" android:layout_height="match_parent" />
-            <LinearLayout
+            <vn.edu.course.foody.ui.GlassCard
                 android:id="@+id/empty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -70,7 +70,7 @@
                 android:orientation="vertical"
                 android:gravity="center"
                 android:padding="12dp"
-                android:background="@drawable/foody_card_background"
+
                 android:visibility="gone">
                 <TextView
                     style="@style/FoodyCardTitle"
@@ -85,7 +85,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/clear_filters" />
-            </LinearLayout>
+            </vn.edu.course.foody.ui.GlassCard>
         </FrameLayout>
 
         <vn.edu.course.foody.ui.LiquidFilterIndicator

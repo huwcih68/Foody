@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/foody_surface">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/foody_background">
     <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
         <vn.edu.course.foody.ui.FoodySkeletonView android:id="@+id/loading" android:layout_width="match_parent" android:layout_height="match_parent" />
         <TextView android:id="@+id/detailMissing" style="@style/FoodyBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:text="@string/detail_missing" android:visibility="gone" />
@@ -13,7 +13,7 @@
                 <TextView android:id="@+id/detailCategory" style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" />
                 <TextView android:id="@+id/detailName" style="@style/FoodyHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:accessibilityHeading="true" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" />
                 <TextView android:id="@+id/detailScore" style="@style/FoodyScore" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:background="@drawable/foody_card_background" android:orientation="vertical" android:padding="14dp" android:layout_marginStart="20dp" android:layout_marginEnd="20dp">
+                <vn.edu.course.foody.ui.GlassCard android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="vertical" android:padding="14dp" android:layout_marginStart="20dp" android:layout_marginEnd="20dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false">
                         <TextView style="@style/FoodyMeta" android:layout_width="96dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="8dp" android:text="@string/address" />
                         <TextView android:id="@+id/detailAddress" style="@style/FoodyLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
@@ -22,7 +22,7 @@
                         <TextView style="@style/FoodyMeta" android:layout_width="96dp" android:layout_height="wrap_content" android:paddingStart="0dp" android:paddingEnd="8dp" android:text="@string/opening_hours" />
                         <TextView android:id="@+id/detailHours" style="@style/FoodyLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
                     </LinearLayout>
-                </LinearLayout>
+                </vn.edu.course.foody.ui.GlassCard>
                 <com.google.android.material.chip.ChipGroup android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="8dp" android:layout_marginStart="20dp" android:layout_marginEnd="20dp">
                     <vn.edu.course.foody.ui.LiquidGlassButton android:id="@+id/call" style="@style/FoodySecondaryButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/call" />
                     <vn.edu.course.foody.ui.LiquidGlassButton android:id="@+id/detailDirections" style="@style/FoodySecondaryButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/directions" />
@@ -30,6 +30,13 @@
                 <vn.edu.course.foody.ui.ContributionPreviewView android:id="@+id/detailContribution" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:visibility="gone" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" />
                 <TextView style="@style/FoodySection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" android:accessibilityHeading="true" android:text="@string/reviews" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" />
                 <LinearLayout android:id="@+id/ratingDistribution" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="16dp" android:contentDescription="@string/rating_distribution" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" />
+                <HorizontalScrollView android:id="@+id/reviewFilterScroll"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:scrollbars="none" android:clipToPadding="false"
+                    android:paddingStart="18dp" android:paddingEnd="18dp" android:layout_marginBottom="10dp">
+                    <LinearLayout android:id="@+id/reviewFilters" android:orientation="horizontal"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </HorizontalScrollView>
                 <LinearLayout android:id="@+id/reviewList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" />
                 <TextView style="@style/FoodySection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:layout_marginBottom="8dp" android:accessibilityHeading="true" android:text="@string/menu" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" />
                 <LinearLayout android:id="@+id/dishes" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" />

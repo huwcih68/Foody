@@ -1,23 +1,30 @@
 package vn.edu.course.foody.ui;
 
+import android.animation.ValueAnimator;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Animatable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.View;
-import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.AppCompatImageButton;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -48,7 +55,7 @@ public final class ReviewFragment extends Fragment {
                     });
 
     private ReviewViewModel model;
-    private int starAnimationGeneration;
+    private AlertDialog discardDialog;
 
     public ReviewFragment() {
         super(R.layout.fragment_review);
@@ -62,6 +69,7 @@ public final class ReviewFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedState) {
+        FormViewport.install(view);
         View back = view.findViewById(R.id.back);
         for (int id : new int[]{R.id.reviewTitle, R.id.reviewQuestionTitle,
                 R.id.reviewPhotosTitle, R.id.reviewSavedMessage}) {
@@ -84,10 +92,17 @@ public final class ReviewFragment extends Fragment {
         ChipGroup photos = view.findViewById(R.id.reviewPhotos);
 
         back.setOnClickListener(v -> goBack());
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new OnBackPressedCallback(true) {
+                    @Override public void handleOnBackPressed() { goBack(); }
+                });
         addPhoto.setOnClickListener(v -> launchPicker());
         submit.setOnClickListener(v -> {
             if (model.status().getValue() == ReviewViewModel.Status.SAVED) goBack();
-            else model.submit();
+            else {
+                hideKeyboard(view);
+                model.submit();
+            }
         });
         addStarButtons(rating);
         comment.setText(model.comment());
@@ -120,33 +135,40 @@ public final class ReviewFragment extends Fragment {
                 name.setText(restaurant.name);
                 address.setText(restaurant.address);
                 int photo = RestaurantPresentation.photo(restaurant.id);
-                venuePhoto.setImageResource(photo == 0 ? R.drawable.ic_foody_photo : photo);
-                venuePhoto.setScaleType(photo == 0 ? ImageView.ScaleType.CENTER_INSIDE
-                        : ImageView.ScaleType.CENTER_CROP);
+                venuePhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
                 if (!restaurant.coverPhoto.isEmpty()) {
-                    venuePhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                    vn.edu.course.foody.data.ContributionPhotos.load(venuePhoto, restaurant.coverPhoto, 600);
+                    vn.edu.course.foody.data.ContributionPhotos.load(venuePhoto, restaurant.coverPhoto, 320);
+                } else if (photo != 0) {
+                    RestaurantPhotos.load(venuePhoto, photo);
+                } else {
+                    venuePhoto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                    venuePhoto.setImageResource(R.drawable.ic_foody_photo);
                 }
             } else {
                 GlassNotice.make(view, R.string.detail_missing, Snackbar.LENGTH_LONG).setAnchorView(submit).show();
             }
             updateButtons.run();
         });
+        int[] previousRating = {-1};
         model.rating().observe(getViewLifecycleOwner(), selected -> {
             TextView mood = view.findViewById(R.id.ratingMood);
             mood.setText(new int[]{R.string.rating_0, R.string.rating_1, R.string.rating_2, R.string.rating_3, R.string.rating_4, R.string.rating_5}[Math.max(0, Math.min(5, selected))]);
             mood.setTextColor(requireContext().getColor(selected >= 4 ? R.color.foody_success : R.color.foody_primary));
-            FoodyMotion.fade(mood);
+            int previous = previousRating[0];
+            previousRating[0] = selected;
+            boolean animate = previous >= 0 && FoodyMotion.enabled(requireContext());
+            if (animate) FoodyMotion.fade(mood);
             for (int i = 0; i < rating.getChildCount(); i++) {
-                ImageView button = (ImageView) rating.getChildAt(i);
-                button.setImageResource(i < selected ? R.drawable.ic_foody_star_full
-                        : R.drawable.ic_foody_star_outline);
-                button.setSelected(i + 1 == selected);
+                RatingStar button = (RatingStar) rating.getChildAt(i);
+                int order = selected >= previous ? i - previous : previous - i - 1;
+                button.update(i < selected, i + 1 == selected, animate, Math.max(0, order) * 32L);
             }
             updateButtons.run();
         });
         model.photos().observe(getViewLifecycleOwner(), values -> {
-            ReviewPhotos.show(photos, values, model::removePhoto);
+            ReviewPhotos.show(photos, values, uri -> {
+                if (model.status().getValue() == ReviewViewModel.Status.EDITING) model.removePhoto(uri);
+            });
             updateButtons.run();
         });
 
@@ -177,14 +199,14 @@ public final class ReviewFragment extends Fragment {
     }
 
     private void addStarButtons(LinearLayout row) {
-        int size = ReviewPhotos.dp(requireContext(), 49);
-        int gap = ReviewPhotos.dp(requireContext(), 6);
+        int size = getResources().getDimensionPixelSize(R.dimen.foody_touch_target);
+        int gap = getResources().getDimensionPixelSize(R.dimen.foody_space_1);
         TypedValue ripple = new TypedValue();
         requireContext().getTheme().resolveAttribute(
                 android.R.attr.selectableItemBackgroundBorderless, ripple, true);
         for (int value = 1; value <= 5; value++) {
             final int stars = value;
-            AppCompatImageButton button = new AppCompatImageButton(requireContext());
+            RatingStar button = new RatingStar(requireContext());
             button.setBackgroundResource(ripple.resourceId);
             button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             button.setContentDescription(getResources().getQuantityString(R.plurals.rating_choice, value, value));
@@ -194,37 +216,63 @@ public final class ReviewFragment extends Fragment {
             button.setOnClickListener(v -> {
                 FoodyMotion.confirm(v);
                 model.rate(stars);
-                playStars(row, stars);
+                if (FoodyMotion.enabled(v.getContext())) {
+                    CelebrationView sparkles = ((View) row.getParent()).findViewById(R.id.starSparkles);
+                    sparkles.burst(v.getLeft() + v.getWidth() / 2f, v.getHeight() / 2f, false);
+                }
             });
         }
     }
 
-    private void playStars(LinearLayout row, int count) {
-        if (!FoodyMotion.enabled(row.getContext())) return;
-        int generation = ++starAnimationGeneration;
-        CelebrationView sparkles = ((View) row.getParent()).findViewById(R.id.starSparkles);
-        for (int i = 0; i < row.getChildCount(); i++) {
-            ImageView star = (ImageView) row.getChildAt(i);
-            star.animate().cancel();
-            star.setScaleX(1f);
-            star.setScaleY(1f);
-            star.setImageResource(R.drawable.ic_foody_star_outline);
+    /** Crossfade only the changed stars, even when a second tap interrupts the first wave. */
+    private static final class RatingStar extends AppCompatImageButton {
+        private final Drawable empty, full;
+        private final ValueAnimator motion = ValueAnimator.ofFloat(0, 1);
+        private float fill, from, to, initialScale;
+        private boolean pulse;
+
+        RatingStar(Context context) {
+            super(context);
+            empty = AppCompatResources.getDrawable(context, R.drawable.ic_foody_star_outline).mutate();
+            full = AppCompatResources.getDrawable(context, R.drawable.ic_foody_star_full).mutate();
+            empty.setTint(context.getColor(R.color.foody_muted));
+            setImageDrawable(new LayerDrawable(new Drawable[]{empty, full}));
+            render(0, 1);
+            motion.setDuration(FoodyMotion.MICRO);
+            motion.addUpdateListener(a -> {
+                float t = (float) a.getAnimatedValue();
+                float bounce = (float) Math.sin(Math.PI * t) * (pulse ? .13f : .055f);
+                render(from + (to - from) * t, initialScale + (1 - initialScale) * t + bounce);
+            });
         }
-        for (int i = 0; i < count; i++) {
-            final int index = i;
-            ImageView star = (ImageView) row.getChildAt(i);
-            star.postDelayed(() -> {
-                if (!star.isAttachedToWindow() || generation != starAnimationGeneration) return;
-                star.setImageResource(R.drawable.ic_foody_star_full);
-                star.setScaleX(.78f);
-                star.setScaleY(.78f);
-                star.animate().scaleX(1f).scaleY(1f).setDuration(230)
-                        .setInterpolator(new OvershootInterpolator(2f)).start();
-                if (index == count - 1) {
-                    sparkles.burst(star.getLeft() + star.getWidth() / 2f,
-                            star.getTop() + star.getHeight() / 2f, false);
-                }
-            }, i * 55L);
+
+        void update(boolean filled, boolean selected, boolean animate, long delay) {
+            setSelected(selected);
+            motion.cancel();
+            from = fill;
+            to = filled ? 1 : 0;
+            initialScale = getScaleX();
+            pulse = selected;
+            if (!animate || (!selected && from == to && initialScale == 1)) {
+                render(to, 1);
+            } else {
+                motion.setStartDelay(delay);
+                motion.start();
+            }
+        }
+
+        private void render(float amount, float scale) {
+            fill = amount;
+            full.setAlpha(Math.round(255 * fill));
+            empty.setAlpha(255 - full.getAlpha());
+            setScaleX(scale);
+            setScaleY(scale);
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            motion.cancel();
+            render(to, 1);
+            super.onDetachedFromWindow();
         }
     }
 
@@ -233,8 +281,13 @@ public final class ReviewFragment extends Fragment {
         if (remaining <= 0) return;
         PickVisualMediaRequest.Builder request = new PickVisualMediaRequest.Builder()
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE);
-        if (remaining == 1) pickPhoto.launch(request.build());
-        else pickPhotos.launch(request.setMaxItems(remaining).build());
+        hideKeyboard(requireView());
+        try {
+            if (remaining == 1) pickPhoto.launch(request.build());
+            else pickPhotos.launch(request.setMaxItems(remaining).build());
+        } catch (ActivityNotFoundException | SecurityException error) {
+            GlassNotice.make(requireView(), R.string.form_picker_missing, Snackbar.LENGTH_LONG).show();
+        }
     }
 
     private void onPhotosPicked(List<Uri> uris) {
@@ -272,13 +325,40 @@ public final class ReviewFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        starAnimationGeneration++;
+        if (discardDialog != null) {
+            discardDialog.dismiss();
+            discardDialog = null;
+        }
         super.onDestroyView();
     }
 
     private void goBack() {
         hideKeyboard(requireView());
-        NavHostFragment.findNavController(this).popBackStack();
+        ReviewViewModel.Status status = model.status().getValue();
+        if (status == ReviewViewModel.Status.SAVING) {
+            GlassNotice.make(requireView(), R.string.contribution_wait, Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        boolean hasInput = !model.comment().trim().isEmpty() || !model.photoUris().isEmpty()
+                || !Integer.valueOf(0).equals(model.rating().getValue());
+        if (status == ReviewViewModel.Status.SAVED || !hasInput) {
+            exitReview();
+        } else if (discardDialog == null || !discardDialog.isShowing()) {
+            discardDialog = new FoodyDialogBuilder(requireContext())
+                    .setTitle(R.string.review_leave_title)
+                    .setMessage(R.string.review_leave_body)
+                    .setNegativeButton(R.string.review_keep_editing, null)
+                    .setPositiveButton(R.string.review_discard, (d, which) -> exitReview())
+                    .show();
+        }
+    }
+
+    private void exitReview() {
+        androidx.navigation.NavController controller = NavHostFragment.findNavController(this);
+        if (controller.getCurrentDestination() != null
+                && controller.getCurrentDestination().getId() == R.id.reviewFragment) {
+            controller.popBackStack();
+        }
     }
 
     private static void hideKeyboard(View view) {

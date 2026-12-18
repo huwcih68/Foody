@@ -1,4 +1,5 @@
-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:gravity="center_vertical" android:layout_marginTop="10dp" android:layout_marginBottom="10dp">
         <ImageView android:id="@+id/mapPlacePhoto" android:layout_width="84dp"
@@ -16,11 +17,15 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content" />
         </LinearLayout>
     </LinearLayout>
-    <vn.edu.course.foody.ui.LiquidGlassButton android:id="@+id/mapPlaceDetail"
-        style="@style/FoodyPrimaryButton" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:text="@string/map_open_detail" />
     <vn.edu.course.foody.ui.LiquidGlassButton android:id="@+id/mapPlaceDirections"
+        style="@style/FoodyPrimaryButton" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="@string/map_open_external"
+        app:icon="@drawable/ic_map_directions" />
+    <vn.edu.course.foody.ui.LiquidGlassButton android:id="@+id/mapPlaceDetail"
         style="@style/FoodySecondaryButton" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="4dp"
-        android:text="@string/map_open_external" />
+        android:text="@string/map_open_detail" />
+    <TextView android:id="@+id/mapAddressNote" style="@style/FoodyMeta"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:text="@string/map_address_only" />
 </merge>

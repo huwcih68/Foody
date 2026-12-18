@@ -6,12 +6,20 @@
     android:background="@color/foody_background"
     android:focusableInTouchMode="true"
     android:orientation="vertical">
+    <vn.edu.course.foody.ui.LiquidGlassLayout
+        android:id="@+id/formHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="4dp"
+        android:elevation="2dp">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="56dp"
         android:gravity="center_vertical"
-        android:paddingStart="20dp" android:paddingEnd="20dp">
+        android:paddingStart="4dp" android:paddingEnd="16dp">
         <vn.edu.course.foody.ui.GlassImageButton
             android:id="@+id/back"
             android:layout_width="48dp"
@@ -27,6 +35,7 @@
             android:id="@+id/reviewTitle"
             android:text="@string/write_review" />
     </LinearLayout>
+    </vn.edu.course.foody.ui.LiquidGlassLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -45,13 +54,12 @@
                 android:paddingTop="12dp"
                 android:paddingBottom="22dp">
 
-                <LinearLayout
+                <vn.edu.course.foody.ui.GlassCard
                     android:id="@+id/reviewVenue"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/foody_card_background"
                     android:gravity="center_vertical"
-                    android:padding="14dp">
+                    android:padding="12dp">
                     <ImageView
                         android:id="@+id/reviewVenuePhoto"
                         android:layout_width="64dp"
@@ -76,7 +84,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content" />
                     </LinearLayout>
-                </LinearLayout>
+                </vn.edu.course.foody.ui.GlassCard>
 
                 <TextView
                     style="@style/FoodySection"
@@ -85,9 +93,10 @@
                     android:layout_marginTop="20dp"
                     android:id="@+id/reviewQuestionTitle"
                     android:text="@string/review_question" />
-                <FrameLayout
+                <vn.edu.course.foody.ui.LiquidGlassLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:padding="4dp"
                     android:layout_marginTop="8dp">
                 <LinearLayout
                     android:id="@+id/rating"
@@ -98,9 +107,9 @@
                 <vn.edu.course.foody.ui.CelebrationView
                     android:id="@+id/starSparkles"
                     android:layout_width="match_parent"
-                    android:layout_height="49dp"
+                    android:layout_height="@dimen/foody_touch_target"
                     android:importantForAccessibility="no" />
-                </FrameLayout>
+                </vn.edu.course.foody.ui.LiquidGlassLayout>
 
                 <TextView android:id="@+id/ratingMood" style="@style/FoodyCardTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/rating_0" android:accessibilityLiveRegion="polite" />
                 <TextView style="@style/FoodyMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/review_hint" />
@@ -163,14 +172,13 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone">
-            <LinearLayout
+            <vn.edu.course.foody.ui.GlassCard
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="20dp" android:layout_marginEnd="20dp"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/foody_card_background"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:padding="20dp">
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="140dp">
@@ -197,7 +205,7 @@
                     android:layout_marginTop="10dp"
                     android:accessibilityLiveRegion="polite"
                     android:text="@string/review_saved" />
-            </LinearLayout>
+            </vn.edu.course.foody.ui.GlassCard>
         </ScrollView>
     </FrameLayout>
 

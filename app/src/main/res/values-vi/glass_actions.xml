@@ -1,0 +1,7 @@
+<resources>
+    <string name="settings_unavailable">Thiết bị không hỗ trợ mở cài đặt thông báo.</string>
+    <string name="review_filter_all">Tất cả</string>
+    <plurals name="review_filter_stars">
+        <item quantity="other">%1$d sao (%2$d)</item>
+    </plurals>
+</resources>

@@ -16,6 +16,9 @@ import vn.edu.course.foody.R;
 
 /** One reduced, glass-free scene per content host. The foreground never enters the optics. */
 final class GlassBackdrop implements ViewTreeObserver.OnPreDrawListener {
+    static final float SHADOW_ALPHA = .26f, SHADOW_DP = 2.5f;
+    private static final float BORDER_ALPHA = .40f, HIGHLIGHT_ALPHA = .75f;
+    private static final float LIGHT_GLINT = 1f, DARK_GLINT = .78f;
     enum Material {
         // tint, refraction in dp, diffusion in dp, central zoom
         BAR(.42f, 10, 3.4f, 1.008f), LENS(.58f, 13, 1.5f, 1.055f),
@@ -211,9 +214,10 @@ final class GlassBackdrop implements ViewTreeObserver.OnPreDrawListener {
         paint.setStrokeWidth(density);
         inner.set(bounds);
         inner.inset(.6f * density, .6f * density);
-        paint.setColor(0x65ffffff);
+        paint.setColor(Color.WHITE);
+        paint.setAlpha(Math.round(255 * BORDER_ALPHA));
         canvas.drawRoundRect(inner, r, r, paint);
-        paint.setColor(0xc0ffffff);
+        paint.setAlpha(Math.round(255 * HIGHLIGHT_ALPHA));
         float diameter = Math.min(inner.width(), inner.height());
         float start = lightX < .5f ? 180 : 270;
         if (lightY > .5f) start = lightX < .5f ? 90 : 0;
@@ -280,7 +284,9 @@ final class GlassBackdrop implements ViewTreeObserver.OnPreDrawListener {
         }
 
         void refresh() {
-            if (external) return;
+            // The moving image is a sibling above this scene. Repainting both fragment
+            // hierarchies to sample their changing opacity would capture neither endpoint.
+            if (external || (image != null && host != null && host.hasMovingPhoto())) return;
             long current = host == null ? 0 : host.revision();
             if (!dirty && current == lastRevision) return;
             int w = source.getWidth(), h = source.getHeight();
@@ -361,7 +367,7 @@ final class GlassBackdrop implements ViewTreeObserver.OnPreDrawListener {
             shader.setFloatUniform("tint", Color.red(tint) / 255f, Color.green(tint) / 255f,
                     Color.blue(tint) / 255f, material.frost);
             shader.setFloatUniform("finish", dark ? 1 : 0, material.blur * density,
-                    material == Material.LENS ? 1 : .25f, dark ? .78f : 1);
+                    material == Material.LENS ? 1 : .25f, dark ? DARK_GLINT : LIGHT_GLINT);
             paint.setColor(Color.WHITE);
             paint.setShader(shader);
             canvas.drawRoundRect(box, radius, radius, paint);
